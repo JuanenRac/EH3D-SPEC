@@ -12,4 +12,4 @@ Laser work. Program record `laser.json` (`common-rules.md`).
 
 Drawings are SVG, DXF, LBRN2, LBRN, or HP-GL (`plt`, `hpgl`). Programs are G-code, at most 256 MiB; settings files at most 4 MiB.
 
-The three `.cfg` files are the settings formats of PHOENIX-LASER (UTF-8 text, a byte order mark is accepted); their keys are not fixed by this version. `laser.cfg` MUST NOT hold `server_token`. A program that opens a project MUST NOT let its settings loosen the limits, interlocks or forbidden zones of the person.
+The three `.cfg` files are specified in [`../formats/laser.md`](../formats/laser.md). `laser.cfg` MUST NOT hold `server_token` or `server_station_key`. A program that opens a project MUST NOT let its settings loosen the limits, interlocks or forbidden zones of the person.

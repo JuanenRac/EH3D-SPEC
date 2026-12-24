@@ -20,4 +20,4 @@ Each program reads the job of `manufacturing` and keeps its results in its own b
 
 `<layer>` is the file name of the layer without extension. When two layers would give the same name, the prefix is followed by `+` and the whole path of the layer under `layers/`, with `/` written as `+`.
 
-The text of the plans and of the programs is not fixed by this version. Nothing in a result is run.
+The result files are described in [`../formats/cam-results.md`](../formats/cam-results.md). Nothing in a result is run.

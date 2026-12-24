@@ -39,7 +39,7 @@ def schema_for(entry):
         "attachments/index.json": "attachment-index", "pcb/board.json": "pcb-board",
         "pcb/outline2d.json": "outline2d", "cad/board/outline2d.json": "outline2d",
         "cad/mounts2d.json": "mounts2d", "3dp/3dp.json": "program-record", "3dp/plate/plate.json": "3dp-plate",
-        "manufacturing/manufacturing.json": "program-record", "manufacturing/project.json": "manufacturing-job",
+        "manufacturing/project.json": "manufacturing-job",
     }
     if entry in exact:
         return exact[entry]

@@ -2,7 +2,6 @@
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "title": "pcb/board.json, format 1.0",
   "type": "object",
-  "additionalProperties": false,
   "required": ["name", "outline", "layers", "nets", "footprints", "components", "pad_nets", "tracks", "vias", "zones"],
   "properties": {
     "name": {"type": "string"},
@@ -28,12 +27,11 @@
     "net_tie_copper": {"type": "object", "additionalProperties": {"type": "array", "items": {"type": "object", "required": ["layer", "points", "width"]}}}
   },
   "$defs": {
-    "point": {"type": "object", "additionalProperties": false, "required": ["x_nm", "y_nm"], "properties": {"x_nm": {"type": "integer"}, "y_nm": {"type": "integer"}}},
+    "point": {"type": "object", "required": ["x_nm", "y_nm"], "properties": {"x_nm": {"type": "integer"}, "y_nm": {"type": "integer"}}},
     "points": {"type": "array", "items": {"$ref": "#/$defs/point"}},
     "pad": {
       "type": "object",
-      "additionalProperties": false,
-      "required": ["number", "shape", "at", "rotation", "layers"],
+          "required": ["number", "shape", "at", "rotation", "layers"],
       "properties": {
         "number": {"type": "string"},
         "shape": {"type": "object", "required": ["shape"], "properties": {"shape": {"enum": ["circle", "rect", "oblong"]}, "diameter": {"type": "integer"}, "width": {"type": "integer"}, "height": {"type": "integer"}}},

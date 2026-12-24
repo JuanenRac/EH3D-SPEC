@@ -17,20 +17,21 @@ The record schema (`schema`) numbers each JSON record. The program version (`app
 
 **Minor** (1.x): only additions that an implementation of the previous version can live with:
 
-* new optional members in records whose readers ignore and keep unknown members;
+* new optional members in records, and new keys in text files whose readers ignore what they do not know;
 * new branch names, artifact names, attachment kinds, document kinds that readers may treat as unknown;
 * new diagnostic codes;
 * new optional files in a branch;
-* a new minor of a branch format.
+* a new minor of a branch format or of the file format.
 
 **Major** (2.0): anything else: a change of meaning, removal or rename of a member, a new required member or entry, a new compression method, a new hash or signature algorithm that older readers cannot skip, ZIP64.
 
 ## 6.3 Readers and newer versions
 
-* **File format.** A 1.0 reader MUST refuse a `format_version` of another major **and** of a greater minor (`013`). The container is strict on purpose: a newer minor of the file format is therefore not forward compatible, and a new minor of the file SHOULD be issued only when older readers must not open the file. Additions that older readers may open MUST NOT raise `format_version`.
-* **Records.** A `schema` greater than 1 is refused for `project.json` (`013`) and reported for a branch (`024`).
-* **Branch formats.** A program declares the branch formats it handles. In version 1.0 the programs of the suite handle exactly `1.0` of their own branch and refuse another (`024`), leaving it untouched. A program that only reads an artifact of another branch SHOULD accept a greater minor of the same major.
-* **Unknown members.** Readers MUST ignore members they do not know in `project.json`, `branch.json`, the branch index, dependencies and the optional records, and writers MUST write them back. **Exception:** the board and schematic models of the `pcb` branch refuse unknown members (chapter `branches/pcb.md`); adding a member there needs a new major of that branch format.
+* **File format.** A reader of version 1 MUST read every `format_version` 1.x.y and MUST refuse another major (`013`).
+* **Records.** `schema` numbers the shape of a record; an addition does not raise it. A `schema` greater than 1 is refused for `project.json` (`013`) and reported for a branch (`024`), so it is raised only with a new major.
+* **Branch formats.** A program MUST accept every minor of the major of a branch format it handles, and MUST refuse another major (`024`), leaving the branch untouched. When it rewrites a branch of a newer minor it keeps that number.
+* **Unknown members.** Readers MUST ignore members they do not know in every JSON record, board and schematic models included, and writers MUST write them back.
+* **Unknown keys in text files** follow the chapter of the format (`formats/`). Several text formats of version 1.0 refuse an unknown key; a key added to one of those needs a new major of the branch format until its readers ignore it.
 * **Unknown branches and files.** Always kept byte for byte.
 
 ## 6.4 How to propose a change

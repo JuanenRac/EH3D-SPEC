@@ -22,6 +22,8 @@
 
 `audit` and `docs` alone are not branches.
 
+The text files inside the branches are specified in [`formats/`](formats/).
+
 ## 7.2 Artifact names used in `depends`
 
 | Artifact | Version | Meaning |

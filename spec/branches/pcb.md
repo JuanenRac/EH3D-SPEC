@@ -20,7 +20,7 @@ Every file is optional. A writer keeps the files it does not know.
 * A path is a list of segments `{"kind":"line","start":P,"end":P}` or `{"kind":"arc","start":P,"end":P,"sweep":angle}`.
 * Optional members and empty lists or maps shown as "optional" are left out when empty.
 
-**Unknown members are refused** in the board and schematic models. A member added to them needs format 2.0 of this branch.
+A reader MUST ignore members it does not know, in every object of the board and schematic models, and a writer MUST keep them. (PHOENIX-PCB releases made before this rule refuse them, see chapter 8.)
 
 ## board.json
 
@@ -58,7 +58,7 @@ Schema: `schemas/pcb-schematic.schema.json`.
 
 `name`; `symbols` Id to `{name, pins: Id to {number, at?}}`; `parts` Id to `{refdes, value, symbol, footprint?, placement?}` with placement `{sheet, at, rotation}`; `nets` Id to `{name, pins:[{part, pin}]}`. Optional maps: `sheets` `{name, width, height}`; `wires` `{sheet, path}`; `pin_kinds` pin Id to `input`, `output`, `bidirectional`, `tri_state`, `passive`, `power_in`, `power_out`, `open_collector`, `not_connected`; `labels`, `power_ports` `{sheet, at, name}`; `junctions` `{sheet, at}`; `mirrored` list of Ids; `sheet_blocks` `{sheet, child, name, at, width, height}`; `hier_pins` `{block, name, dir, at}`; `sheet_ports` `{sheet, name, dir, at}`; `buses` `{sheet, at, spec, path?}`; `bus_entries` `{bus, at, member}`; `bus_aliases` `{name, members}`; `bus_join` `pins` or `name`.
 
-The values of `dir` are those of the program; this version does not fix them.
+`dir` is `input`, `output`, `bidirectional` or `passive`.
 
 ## outline2d.json
 

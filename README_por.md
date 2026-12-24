@@ -12,6 +12,7 @@ Idiomas: [English](README.md) | [Español](README_spa.md) | [Deutsch](README_deu
 | --- | --- |
 | [`spec/`](spec/) | Os capítulos: contentor, registos, segurança, limites e códigos, versões, registo e pontos em aberto |
 | [`spec/branches/`](spec/branches/) | Um capítulo por formato de ramo |
+| [`spec/formats/`](spec/formats/) | As chaves de cada ficheiro de texto dos ramos |
 | [`schemas/`](schemas/) | Esquemas JSON |
 | [`vectors/`](vectors/) | Ficheiros válidos e inválidos com o resultado esperado (`vectors.json`) |
 | [`tools/`](tools/) | Gerador de vetores e validador (Python 3, apenas a biblioteca padrão) |

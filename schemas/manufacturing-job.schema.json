@@ -1,22 +1,32 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "title": "manufacturing/project.json (both shapes)",
+  "title": "manufacturing/project.json (.eh3dproj 1.0.0)",
   "type": "object",
-  "required": ["layers"],
+  "required": ["format_version", "id", "name", "created", "modified", "layers"],
   "properties": {
-    "name": {"type": "string"},
+    "format_version": {"type": "string", "pattern": "^1\\.[0-9]+\\.[0-9]+$"},
+    "id": {"type": "string", "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$"},
+    "name": {"type": "string", "minLength": 1},
+    "created": {"type": "string"},
+    "modified": {"type": "string"},
+    "units": {"enum": ["millimetres", "inches"]},
+    "zero_piece": {"anyOf": [{"type": "null"}, {"type": "object", "required": ["x", "y", "z"], "properties": {"x": {"type": "number"}, "y": {"type": "number"}, "z": {"type": "number"}}}]},
     "layers": {
       "type": "array",
       "maxItems": 256,
       "items": {
         "type": "object",
-        "required": ["path"],
+        "required": ["path", "kind", "name"],
         "properties": {
           "path": {"type": "string", "pattern": "^layers/.+"},
           "kind": {"enum": ["copper", "solder_mask", "silkscreen", "paste", "outline", "drill", "other"]},
           "name": {"type": "string"}
         }
       }
-    }
+    },
+    "tools": {"type": "array", "items": {"type": "object", "required": ["id", "name"], "properties": {"id": {"type": "string", "minLength": 1}, "name": {"type": "string"}, "diameter_mm": {"type": ["number", "null"]}}}},
+    "toolpaths": {"type": "array", "items": {"type": "object", "required": ["path", "dialect"], "properties": {"path": {"type": "string", "pattern": "^toolpaths/.+"}, "dialect": {"enum": ["grbl", "marlin", "planet_cnc", "hpgl"]}, "tool_id": {"type": ["string", "null"]}}}},
+    "fiducials": {"type": "array", "items": {"type": "object", "required": ["name", "x", "y"]}},
+    "notes": {"type": ["string", "null"]}
   }
 }

@@ -1,12 +1,27 @@
 # Branch `manufacturing`, format 1.0
 
-The manufacturing job that other programs make results from.
+The manufacturing job that other programs make results from. Its `project.json` is the one of the `.eh3dproj` 1.0.0 package: the branch holds the entries of such a package (`project.json`, `layers/`, `toolpaths/`, `vision/`), without its `integrity.json`, byte for byte.
 
-A reader of the job needs `manufacturing/project.json` with a member `layers`: a list of `{path, kind?, name?}`. `path` is under `layers/` and MUST name a file of the branch; `kind` is one of `copper`, `solder_mask`, `silkscreen`, `paste`, `outline`, `drill`, `other` (default `other`); `name` defaults to the file name. At most 256 layers and 256 MiB of layer bytes. Schema: `schemas/manufacturing-job.schema.json`.
+## manufacturing/project.json
 
-Two shapes of `project.json` exist and a reader MUST accept both:
+Schema: `schemas/manufacturing-job.schema.json`. JSON, not required to be canonical.
 
-1. **Package shape.** The entries of a `.eh3dproj` 1.0.0 package (`project.json`, `layers/`, `toolpaths/`, `vision/`), without its `integrity.json`, byte for byte: `format_version`, `id`, `name`, `created`, `modified`, `units` (`millimetres` or `inches`), `zero_piece`, `layers`, `tools`, `toolpaths`, `fiducials`, `notes`.
-2. **Launcher shape.** `{"name", "layers", "zero": {"x","y"}}`, written indented by SUITE-LAUNCHER, with the program record `manufacturing.json`. Layer entries MAY hold more members; they are kept.
+| Member | Rule |
+| --- | --- |
+| `format_version` | `1.0.0` (required) |
+| `id` | UUID (required); a new one is version 7 |
+| `name` | not empty (required) |
+| `created`, `modified` | RFC 3339 times, `modified` not before `created` (required) |
+| `units` | `millimetres` (default) or `inches` |
+| `zero_piece` | optional `{x, y, z}`, finite numbers |
+| `layers` | list of `{path, kind, name}`; `path` under `layers/`; `kind`: `copper`, `solder_mask`, `silkscreen`, `paste`, `outline`, `drill`, `other` |
+| `tools` | list of `{id, name, diameter_mm?}`, unique `id`, diameter above 0 |
+| `toolpaths` | list of `{path, dialect, tool_id?}`; `path` under `toolpaths/`; `dialect`: `grbl`, `marlin`, `planet_cnc`, `hpgl`; `tool_id` one of `tools` |
+| `fiducials` | list of `{name, x, y}` |
+| `notes` | optional text |
 
-A writer of the launcher shape MUST NOT rewrite a job of the package shape into it. A tool that exports a `.eh3dproj` MUST only do so from the package shape.
+Every `path` listed MUST be a file of the branch. A program that only needs the layers reads `layers`: at most 256 layers and 256 MiB of layer bytes.
+
+## Older files
+
+Early versions of SUITE-LAUNCHER wrote a shorter object (`name`, `layers`, `zero`) with a program record `manufacturing.json`. A writer MUST NOT write that shape. A reader SHOULD still take the layers of such a file.

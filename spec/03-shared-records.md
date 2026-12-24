@@ -18,7 +18,7 @@ Schema: `schemas/conversion-report.schema.json`. A program that imports a file o
 
 ## 3.4 The attachments branch
 
-`attachments/` is shared. Format `1.0`; a program that handles attachments MUST refuse another major, or a greater minor (`024`).
+`attachments/` is shared. Format `1.0`; a program that handles attachments MUST read every 1.x and refuse another major (`024`).
 
 ```
 attachments/branch.json

@@ -23,9 +23,9 @@ Schema: `schemas/project.schema.json`.
 | Field | Type | Rule |
 | --- | --- | --- |
 | `schema` | integer | Version of the record. 1. Absent means 1. A greater value is refused (`013`). |
-| `format_version` | string `major.minor.patch` | Version of the file format. MUST be `1.0.0` for this specification. Missing or unreadable is `015`; a major other than 1 or a minor above 0 is refused (`013`). |
+| `format_version` | string `major.minor.patch` | Version of the file format. A writer of this specification writes `1.0.0`. Missing or unreadable is `015`; a major other than 1 is refused (`013`). Any minor and patch of major 1 MUST be read. |
 | `container_version` | string `major.minor` | Version of the container rules. `1.0`. A major other than 1, or unreadable, is refused (`013`). |
-| `id` | string | Identifier of the project, 1 to 128 characters. |
+| `id` | string | Identifier of the project, 1 to 128 characters. A new project gets a UUID version 7 (2.6). |
 | `name` | string | Name of the project, not empty. |
 | `units` | string | Units of the project. The suite writes `millimetres`. |
 | `created`, `modified` | string, optional | Written by the caller, RFC 3339 recommended. The library reads no clock. |
@@ -46,7 +46,7 @@ Schema: `schemas/branch.schema.json`.
 | `schema` | integer | 1. A greater value is reported `024` for the branch; 0 is `015`. |
 | `branch` | string | MUST equal the folder (`015`). |
 | `app` | string | Program that wrote the branch, not empty (`015`). The suite uses the branch identifier. |
-| `format` | string `major.minor` | Format of the content of the branch (`015` if not of this form). |
+| `format` | string `major.minor` | Format of the content of the branch (`015` if not of this form). A program handles every minor of the major it knows; another major is `024` for that branch. |
 | `app_version` | string | Version of the program, not empty (`015`). |
 | `content_hash` | string | 64 lower-case hexadecimal digits (`015`), see 2.5 (`016`). |
 | `depends` | array, left out when empty | References to other branches (2.7). |
@@ -66,6 +66,8 @@ Schema: `schemas/integrity.schema.json`.
 
 It MUST list every entry except itself, with the size and SHA-256 of its uncompressed bytes. A reader MUST refuse (`010`) a file when the record is missing or invalid, the algorithm is not `sha256`, a listed entry is missing, the record lists itself, a size or hash differs, or an entry is not listed. `project.json` MUST be present (`009`).
 
+Every reader MUST verify it before using the content of any entry, also a reader that reads only a part of the file or only shows it. A program that only displays MAY offer to show a file that fails, after a clear warning, and MUST NOT write it or hand its content to a machine.
+
 Integrity detects damage. It does not prove who wrote a file.
 
 ## 2.5 Content hashes
@@ -77,7 +79,8 @@ The **content hash of a set of files** is the SHA-256 of the canonical JSON (wit
 
 ## 2.6 Identities
 
-* The project `id` is a string. A new project SHOULD use a random UUID (version 4 shape) or a time-ordered UUID (version 7, RFC 9562). A reader MUST treat it as an opaque string.
+* A program that creates a project MUST give it a UUID version 7 (RFC 9562) in lower-case hyphenated form as `id`.
+* A reader MUST treat `id` as an opaque string: projects made earlier have other identifiers, which stay as they are. A writer MUST NOT change the `id` of an existing project.
 * Identifiers of objects inside a branch are defined by the chapter of the branch. The shared object identifier of the suite is a UUID version 7 in lower-case hyphenated form.
 * An attachment is identified by the SHA-256 of its content (chapter 3).
 
@@ -100,7 +103,7 @@ When `hash` differs from the current branch hash of the source, the derived bran
 
 1. A program writes its own branch and `docs/<its name>`. `common`, `docs/project` and `attachments` are shared. A write to a branch of another program MUST be refused (`017`).
 2. A writer MUST NOT change the bytes of any entry it does not own. It copies them through.
-3. A writer MUST NOT write a sealed project or branch (`020`), nor a branch whose `format` it does not handle (`024`), nor over a file that changed since it was read (`025`).
+3. A writer MUST NOT write a sealed project or branch (`020`), nor a branch whose `format` has another major than the one it handles (`024`), nor over a file that changed since it was read (`025`). A writer of an older minor that rewrites a branch of a newer minor MUST keep the newer number.
 4. A writer MUST replace the file in one step (temporary file, then rename) (`014` when that fails), and SHOULD verify the new file before replacing.
 5. A writer that changes a branch MUST drop the project signature, and MUST drop the branch signature unless it signs again. It SHOULD tell the person.
 6. A writer MUST keep unknown members of records and unknown files of a branch it rewrites.

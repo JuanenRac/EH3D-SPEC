@@ -12,6 +12,7 @@ Langues : [English](README.md) | [Español](README_spa.md) | [Deutsch](README_de
 | --- | --- |
 | [`spec/`](spec/) | Les chapitres : conteneur, enregistrements, sécurité, limites et codes, versions, registre et points ouverts |
 | [`spec/branches/`](spec/branches/) | Un chapitre par format de branche |
+| [`spec/formats/`](spec/formats/) | Les clés de chaque fichier texte des branches |
 | [`schemas/`](schemas/) | Schémas JSON |
 | [`vectors/`](vectors/) | Fichiers valides et non valides avec le résultat attendu (`vectors.json`) |
 | [`tools/`](tools/) | Générateur de vecteurs et validateur (Python 3, bibliothèque standard seule) |

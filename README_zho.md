@@ -12,6 +12,7 @@
 | --- | --- |
 | [`spec/`](spec/) | 各章节：容器、记录、安全、限制与代码、版本、登记表和未定事项 |
 | [`spec/branches/`](spec/branches/) | 每种分支格式一章 |
+| [`spec/formats/`](spec/formats/) | 分支中每个文本文件的键 |
 | [`schemas/`](schemas/) | JSON Schema |
 | [`vectors/`](vectors/) | 有效和无效的文件及预期结果（`vectors.json`） |
 | [`tools/`](tools/) | 向量生成器和校验器（Python 3，仅用标准库） |

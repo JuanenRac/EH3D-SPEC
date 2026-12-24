@@ -23,7 +23,7 @@ A program MUST NOT take from its own branch. A copy is never updated on its own.
 
 ## Format check
 
-A program handles exactly format `1.0` of its branch. Any other value is refused (`024`) and the branch is left untouched. A branch whose `branch.json` cannot be read is not written (`015`).
+A program handles major 1 of its branch. Every 1.x is read and what is not known is kept; another major is refused (`024`) and the branch is left untouched. A branch whose `branch.json` cannot be read is not written (`015`).
 
 ## Secrets
 

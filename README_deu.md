@@ -12,6 +12,7 @@ Sprachen: [English](README.md) | [Español](README_spa.md) | **Deutsch** | [Fran
 | --- | --- |
 | [`spec/`](spec/) | Die Kapitel: Container, Datensätze, Sicherheit, Grenzen und Codes, Versionen, Register und offene Punkte |
 | [`spec/branches/`](spec/branches/) | Ein Kapitel je Zweigformat |
+| [`spec/formats/`](spec/formats/) | Die Schlüssel jeder Textdatei in den Zweigen |
 | [`schemas/`](schemas/) | JSON-Schemas |
 | [`vectors/`](vectors/) | Gültige und ungültige Dateien mit erwartetem Ergebnis (`vectors.json`) |
 | [`tools/`](tools/) | Vektorgenerator und Prüfprogramm (Python 3, nur Standardbibliothek) |

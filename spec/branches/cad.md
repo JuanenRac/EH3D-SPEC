@@ -22,7 +22,7 @@ domain <name> <critical|optional> <length>
 <exactly length bytes>
 ```
 
-One header line with the version of the envelope, then, for each domain in name order, the `domain` line, `length` bytes and a line end. A reader keeps unknown domains byte for byte; a file with an unknown **critical** domain is opened read-only; a newer envelope version is refused. The contents of the domains are defined by the program and are not fixed by this version of the specification.
+One header line with the version of the envelope, then, for each domain in name order, the `domain` line, `length` bytes and a line end. A reader keeps unknown domains byte for byte; a file with an unknown **critical** domain is opened read-only; a newer envelope version is refused. The domains are specified in [`../formats/cad.md`](../formats/cad.md).
 
 ## mounts2d.json
 

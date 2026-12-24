@@ -5,7 +5,7 @@
   "required": ["format_version", "container_version", "id", "name", "units", "branches"],
   "properties": {
     "schema": {"type": "integer", "const": 1},
-    "format_version": {"type": "string", "pattern": "^1\\.0\\.[0-9]{1,9}$"},
+    "format_version": {"type": "string", "pattern": "^1\\.[0-9]{1,9}\\.[0-9]{1,9}$"},
     "container_version": {"type": "string", "pattern": "^1\\.[0-9]+$"},
     "id": {"type": "string", "minLength": 1, "maxLength": 128},
     "name": {"type": "string", "minLength": 1},

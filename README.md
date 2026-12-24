@@ -19,6 +19,7 @@ Languages: **English** | [Español](README_spa.md) | [Deutsch](README_deu.md) | 
 | [`spec/07-registry.md`](spec/07-registry.md) | Branch names, artifacts, identifiers |
 | [`spec/08-open-points.md`](spec/08-open-points.md) | What version 1.0 leaves open |
 | [`spec/branches/`](spec/branches/) | One chapter per branch format |
+| [`spec/formats/`](spec/formats/) | The keys of every text file inside the branches |
 | [`schemas/`](schemas/) | JSON Schemas |
 | [`vectors/`](vectors/) | Valid and invalid files with the expected result (`vectors.json`) |
 | [`tools/`](tools/) | Vector maker and validator (Python 3, standard library only) |

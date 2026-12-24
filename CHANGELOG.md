@@ -10,3 +10,12 @@ All notable changes to this project are documented here.
 - One chapter for every branch format, and the list of open points.
 - JSON Schemas of the JSON records.
 - Conformance vectors with the expected result of each, the script that makes them, a validator written with the Python standard library and its tests.
+- The keys and grammar of every text file inside the branches (`spec/formats/`).
+- A workflow that runs the tests and compares the vectors with the reference reader.
+
+### Changed
+
+- A reader reads every 1.x of the file format and of each branch format, and keeps what it does not know, board and schematic models included.
+- New projects are identified by a UUID version 7.
+- The `manufacturing` job is the `project.json` of `.eh3dproj`.
+- Every reader verifies integrity.

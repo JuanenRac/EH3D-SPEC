@@ -12,6 +12,7 @@
 | --- | --- |
 | [`spec/`](spec/) | 各章: コンテナ、レコード、セキュリティ、上限とコード、バージョン、登録簿、未確定事項 |
 | [`spec/branches/`](spec/branches/) | ブランチ形式ごとの章 |
+| [`spec/formats/`](spec/formats/) | ブランチ内の各テキストファイルのキー |
 | [`schemas/`](schemas/) | JSON スキーマ |
 | [`vectors/`](vectors/) | 正しいファイルと誤ったファイル、期待される結果 (`vectors.json`) |
 | [`tools/`](tools/) | ベクター生成ツールと検証ツール (Python 3、標準ライブラリのみ) |

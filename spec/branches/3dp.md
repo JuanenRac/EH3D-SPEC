@@ -20,7 +20,7 @@ Schema: `schemas/3dp-plate.schema.json`. `{"parts":[{"file","name","pos","rot","
 
 ## Text files
 
-`settings/slice.txt` and `profiles/printer.txt` are the settings and printer-profile text formats of PHOENIX-3DP; their keys are not fixed by this version. A start or end block is UTF-8 text without control characters other than tab, carriage return and line feed. A printer profile carried by a project can only lower the limits of the same printer.
+`settings/slice.txt` and `profiles/printer.txt` are specified in [`../formats/3dp.md`](../formats/3dp.md). A start or end block is UTF-8 text without control characters other than tab, carriage return and line feed. A printer profile carried by a project can only lower the limits of the same printer.
 
 ## Behaviour
 

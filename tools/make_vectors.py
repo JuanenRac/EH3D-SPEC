@@ -94,7 +94,7 @@ def project(branches=None, record=None, index=None, extra=None, sign=(), sign_pr
             listing.append({"id": branch, "app": body["app"], "format": body["format"],
                             "app_version": body["app_version"], "content_hash": hashes[branch]})
     head = {"schema": 1, "format_version": "1.0.0", "container_version": "1.0",
-            "id": "00000000-0000-4000-8000-000000000001", "name": "Synthetic test project",
+            "id": "00dc6acf-ac00-7000-8000-000000000001", "name": "Synthetic test project",
             "units": "millimetres", "created": "2000-01-01T00:00:00Z", "modified": "2000-01-01T00:00:00Z",
             "branches": sorted(listing, key=lambda i: i["id"])}
     head.update(index or {})
@@ -129,6 +129,13 @@ def board():
                                               {"x_nm": 40000000, "y_nm": 30000000}],
             "layers": {}, "nets": {}, "footprints": {}, "components": {}, "pad_nets": [], "tracks": {},
             "vias": {}, "zones": {}}
+
+
+def job():
+    return {"format_version": "1.0.0", "id": "00dc6acf-ac00-7000-8000-000000000002", "name": "job",
+            "created": "2000-01-01T00:00:00Z", "modified": "2000-01-01T00:00:00Z", "units": "millimetres",
+            "zero_piece": None, "layers": [{"path": "layers/top.gbr", "kind": "copper", "name": "top.gbr"}],
+            "tools": [], "toolpaths": [], "fiducials": [], "notes": None}
 
 
 def pcb_branch():
@@ -202,11 +209,13 @@ def vectors():
     yield ok("attachments", "One file inside and one link", build(project(attachment_branch())))
     yield ok("origin-report", "An import with its original and report", build(project(origin_branch())))
     yield ok("manufacturing-job", "A job in the launcher shape", build(project(
-        {"manufacturing": {"files": {"manufacturing.json": pretty({"schema": 1}),
-                                     "project.json": pretty({"name": "job", "layers": [{"path": "layers/top.gbr",
-                                                                                        "kind": "copper"}],
-                                                             "zero": {"x": 0, "y": 0}}),
-                                     "layers/top.gbr": b"M02*\n"}}})))
+        {"manufacturing": {"files": {"project.json": pretty(job()), "layers/top.gbr": b"M02*\n"}}})))
+    yield ok("newer-minor", "format_version 1.1.0 with unknown members is read",
+             build(project(record={"format_version": "1.1.0", "added_later": {"k": 1}})))
+    yield ok("newer-branch-minor", "A branch of format 1.3 with unknown members", build(project(
+        {"cnc": {"files": {"a.txt": b"a\n"}, "record": {"format": "1.3", "added_later": True}}})))
+    yield ok("old-identifier", "A project made before UUID version 7 keeps its identifier",
+             build(project(record={"id": "00000000-0000-4000-8000-000000000001"})))
     audit = canonical.data({"action": "save", "app": "pcb", "app_version": "0.1.0",
                             "at": "2000-01-01T00:00:00Z", "branch": "pcb"})
     yield ok("audit-log", "With audit/log.jsonl", build(project({"pcb": pcb_branch()}, extra={"audit/log.jsonl": audit})))
@@ -274,7 +283,6 @@ def vectors():
     yield refused("unlisted-entry", "An entry that is not listed",
                   zip_bytes(seal_entries(extra, skip_listing=("x-a/b",))), 10)
     yield refused("newer-major", "format_version 2.0.0", build(project(record={"format_version": "2.0.0"})), 13)
-    yield refused("newer-minor", "format_version 1.1.0", build(project(record={"format_version": "1.1.0"})), 13)
     yield refused("newer-schema", "project.json schema 2", build(project(record={"schema": 2})), 13)
     yield refused("newer-container", "container_version 2.0", build(project(record={"container_version": "2.0"})), 13)
     broken = project()

@@ -436,7 +436,7 @@ def open_project(blob, keys=None, require_signed=(), require_project=False):
         require(version)
     except (KeyError, ValueError, TypeError):
         raise Refused(15, "project.json or its format_version")
-    if int(version[1]) != 1 or int(version[2]) > 0:
+    if int(version[1]) != 1:
         raise Refused(13, "format version " + version[0])
     try:
         project_record(project)
