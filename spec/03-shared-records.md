@@ -4,17 +4,17 @@ Every record of this chapter is optional. When one is present it MUST be valid, 
 
 ## 3.1 common/meta/meta.json
 
-Schema: `schemas/meta.schema.json`. Title and description (texts), authors `{name, contact?}` (the name not empty), licence (SPDX identifier or expression: letters, digits, space, `.-+()`, at most 128), tags, revision, customer, standards, materials, links `{title, url}` with an `http://` or `https://` address without spaces or control characters.
+Schema: `schemas/meta.schema.json`. Title and description (texts), authors `{name, contact?}` (the name not empty), licence (SPDX identifier or expression: letters, digits, space, `.-+()`, 1 to 128), tags, revision, customer, standards, materials, links `{title, url}` where the title is a text by language and the address is an `http://` or `https://` address without spaces or control characters.
 
 `common` MAY hold other files (a passport, notes). Their formats are not fixed by this version.
 
 ## 3.2 docs/<name>/index.json
 
-Schema: `schemas/doc-index.schema.json`. Each document: `path` (a safe name of a file of that branch), `kind`, `title`, `lang?`, `translation_of?`. The kind MUST agree with the extension: `markdown` (md), `pdf`, `image` (png, jpg, jpeg, webp, svg), `text` (txt), `report` (json). A path is listed once. A translation names another document of the index in another language.
+Schema: `schemas/doc-index.schema.json`. Each document: `path` (a safe name of a file of that branch), `kind`, `title` (a text by language, required), `lang?` (one of the eight languages), `translation_of?`. The kind MUST agree with the extension: `markdown` (md), `pdf`, `image` (png, jpg, jpeg, webp, svg), `text` (txt), `report` (json). A path is listed once. A translation names another document of the index in another language.
 
 ## 3.3 <branch>/origin/report.json
 
-Schema: `schemas/conversion-report.schema.json`. A program that imports a file of another format SHOULD keep the original under `origin/` in its own branch and write this report: `source {format, name, sha256, size}`, `converter {name, version}`, `original?` (the name under `origin/`), `read`, `not_read`, `export_losses` (lists of `{item, count, reason?}`). When `original` is present, that file MUST be in the branch with the announced size and hash, and `source.name` and `converter.name` MUST NOT be empty.
+Schema: `schemas/conversion-report.schema.json`. A program that imports a file of another format SHOULD keep the original under `origin/` in its own branch and write this report: `source {format, name, sha256, size}`, `converter {name, version}` (all six members required), `original?` (the full name inside the branch, starting with `origin/`), `read`, `not_read`, `export_losses` (lists of `{item, count, reason?}`). When `original` is present, that file MUST be in the branch with the announced size and hash, and `source.name` and `converter.name` MUST NOT be empty.
 
 ## 3.4 The attachments branch
 
@@ -29,7 +29,7 @@ attachments/blobs/<sha256>/00000, 00001, ...
 Schema: `schemas/attachment-index.schema.json`. The index MUST exist whenever the branch exists (`015`).
 
 * The identifier is the SHA-256 of the content; it is listed once.
-* `name` is a safe file name (no folder, at most 150 bytes of UTF-8).
+* `name` is a safe file name (no folder, at most 150 bytes of UTF-8). `title`, when present, is a text by language.
 * `storage` is `inside` or `link`. A link has an `url`. An `url` starts with `https://` or `http://`, has no user or password, no space and no control character, and is at most 2048 bytes.
 * An attachment inside is stored in parts of 32 MiB by default (a part is never above 256 MiB), numbered with five digits from 0. The sizes of the parts MUST add up to `size`; with one part its hash MUST equal the identifier.
 * `kind`: `pdf`, `markdown`, `text`, `image`, `report`, `office`, `project`, `cad`, `video`, `audio`, `archive`, `other`. A reader MUST treat an unknown kind as `other`.

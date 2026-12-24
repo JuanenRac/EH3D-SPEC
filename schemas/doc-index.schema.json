@@ -13,10 +13,20 @@
         "properties": {
           "path": {"type": "string", "minLength": 1},
           "kind": {"enum": ["markdown", "pdf", "image", "text", "report"]},
-          "title": {"type": ["string", "object"]},
-          "lang": {"type": ["string", "null"]},
+          "title": {"$ref": "#/$defs/text"},
+          "lang": {"enum": ["en", "es", "de", "fr", "it", "ja", "zh", "pt-PT", null]},
           "translation_of": {"type": ["string", "null"]}
         }
+      }
+    }
+  },
+  "$defs": {
+    "text": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "en": {"type": "string"}, "es": {"type": "string"}, "de": {"type": "string"}, "fr": {"type": "string"},
+        "it": {"type": "string"}, "ja": {"type": "string"}, "zh": {"type": "string"}, "pt-PT": {"type": "string"}
       }
     }
   }

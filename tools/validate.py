@@ -233,9 +233,10 @@ def check_meta(files):
     for author in record.get("authors", []):
         require(author["name"].strip())
     licence = record.get("license")
-    require(licence is None or re.fullmatch(r"[A-Za-z0-9 .+()-]{0,128}", licence))
+    require(licence is None or re.fullmatch(r"[A-Za-z0-9 .+()-]{1,128}", licence))
     for link in record.get("links", []):
-        strings(link, "title", "url")
+        strings(link, "url")
+        localized(link["title"])
         web_address(link["url"])
 
 
@@ -246,6 +247,8 @@ def check_doc_index(files):
         strings(item, "path", "kind")
         path = item["path"]
         require(path in files and path not in documents)
+        localized(item["title"])
+        require(item.get("lang") is None or item["lang"] in LANGUAGES)
         require(KINDS.get(path.rsplit(".", 1)[-1].lower()) == item["kind"])
         documents[path] = item
     for item in documents.values():
@@ -263,6 +266,7 @@ def check_attachments(files):
         digest, name = item["sha256"], item["name"]
         require(HEX64.fullmatch(digest) and digest not in seen)
         seen.add(digest)
+        localized(item.get("title", {}))
         require("/" not in name and "\\" not in name and name not in ("", ".", "..") and len(name.encode()) <= 150)
         if item["storage"] == "link":
             web_address(item.get("url"))
@@ -285,15 +289,19 @@ def check_attachments(files):
 def check_report(files):
     record = parse_json(files["origin/report.json"])
     source, converter = record["source"], record["converter"]
-    strings(source, "name", "sha256")
-    strings(converter, "name")
+    strings(source, "format", "name", "sha256")
+    strings(converter, "name", "version")
+    require(isinstance(source.get("size"), int) and source["size"] >= 0)
     require(source["name"] and converter["name"] and HEX64.fullmatch(source["sha256"]))
+    for key in ("read", "not_read", "export_losses"):
+        for item in record.get(key, []):
+            strings(item, "item")
+            require(isinstance(item.get("count"), int) and item["count"] >= 0)
     original = record.get("original")
     if original is not None:
-        require(original.startswith("origin/") or "origin/" + original in files)
-        path = original if original.startswith("origin/") else "origin/" + original
-        require(path in files and len(files[path]) == source.get("size"))
-        require(canonical.sha256(files[path]) == source["sha256"])
+        require(original.startswith("origin/") and original in files)
+        require(len(files[original]) == source["size"])
+        require(canonical.sha256(files[original]) == source["sha256"])
 
 
 def signature_status(record, label, keys):

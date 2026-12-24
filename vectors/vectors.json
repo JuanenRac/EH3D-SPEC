@@ -34,7 +34,7 @@
    "description": "common/meta and docs/project",
    "open": "ok",
    "findings": [],
-   "sha256": "99715057384d9f452afb70d2b153526a4b2647e332b4fbcfd9d6b53c49e77270"
+   "sha256": "92dd68dbceb97b70cf1a4f77ff7678d7419f906fa46a30a0e44a13a8cf033347"
   },
   {
    "file": "valid/attachments.eh3d",
@@ -430,7 +430,19 @@
      "docs/project"
     ]
    ],
-   "sha256": "738851c73178386a59b6c50e5d118a739a646be4f7ed2c09cec8ebecd9c8e1c4"
+   "sha256": "b47a65b9a6f97a6a2f6337463a0f38065ba5d7604bf10259e47993eef1028399"
+  },
+  {
+   "file": "invalid/plain-text-title.eh3d",
+   "description": "A title that is not a text by language",
+   "open": "ok",
+   "findings": [
+    [
+     "EH3D-PKG-015",
+     "docs/project"
+    ]
+   ],
+   "sha256": "1f7f1cdd82234ad4b4cfa8b27ef6111a876bc8aa393cc5841893d8f5f1cb4ac6"
   },
   {
    "file": "invalid/attachments-without-index.eh3d",

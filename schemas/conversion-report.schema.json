@@ -7,7 +7,7 @@
     "schema": {"type": "integer"},
     "source": {
       "type": "object",
-      "required": ["name", "sha256"],
+      "required": ["format", "name", "sha256", "size"],
       "properties": {
         "format": {"type": "string"},
         "name": {"type": "string", "minLength": 1},
@@ -15,8 +15,8 @@
         "size": {"type": "integer", "minimum": 0}
       }
     },
-    "converter": {"type": "object", "required": ["name"], "properties": {"name": {"type": "string", "minLength": 1}, "version": {"type": "string"}}},
-    "original": {"type": ["string", "null"]},
+    "converter": {"type": "object", "required": ["name", "version"],"properties": {"name": {"type": "string", "minLength": 1}, "version": {"type": "string"}}},
+    "original": {"type": ["string", "null"], "pattern": "^origin/.+"},
     "read": {"$ref": "#/$defs/items"},
     "not_read": {"$ref": "#/$defs/items"},
     "export_losses": {"$ref": "#/$defs/items"}

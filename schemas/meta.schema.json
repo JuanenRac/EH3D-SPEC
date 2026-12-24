@@ -7,13 +7,13 @@
     "title": {"$ref": "#/$defs/text"},
     "description": {"$ref": "#/$defs/text"},
     "authors": {"type": "array", "items": {"type": "object", "required": ["name"], "properties": {"name": {"type": "string", "minLength": 1}, "contact": {"type": ["string", "null"]}}}},
-    "license": {"type": ["string", "null"], "pattern": "^[A-Za-z0-9 .+()-]{0,128}$"},
+    "license": {"type": ["string", "null"], "pattern": "^[A-Za-z0-9 .+()-]{1,128}$"},
     "tags": {"type": "array", "items": {"type": "string"}},
     "revision": {"type": ["string", "null"]},
     "customer": {"type": ["string", "null"]},
     "standards": {"type": "array", "items": {"type": "string"}},
     "materials": {"type": "array", "items": {"type": "string"}},
-    "links": {"type": "array", "items": {"type": "object", "required": ["title", "url"], "properties": {"title": {"type": "string"}, "url": {"type": "string", "pattern": "^https?://[^ \\t\\r\\n]+$"}}}}
+    "links": {"type": "array", "items": {"type": "object", "required": ["title", "url"], "properties": {"title": {"$ref": "#/$defs/text"}, "url":{"type": "string", "pattern": "^https?://[^ \\t\\r\\n]+$"}}}}
   },
   "$defs": {
     "text": {

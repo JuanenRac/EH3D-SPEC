@@ -147,10 +147,11 @@ def two():
 
 def docs_branches():
     meta = {"schema": 1, "title": {"en": "Synthetic", "es": "Sintetico"}, "authors": [{"name": "Test"}],
-            "license": "CC-BY-4.0", "links": [{"title": "site", "url": "https://example.com/"}]}
+            "license": "CC-BY-4.0", "links": [{"title": {"en": "site"}, "url": "https://example.com/"}]}
     index = {"schema": 1, "documents": [
-        {"path": "guide.en.md", "kind": "markdown", "title": "Guide", "lang": "en"},
-        {"path": "guide.es.md", "kind": "markdown", "title": "Guia", "lang": "es", "translation_of": "guide.en.md"}]}
+        {"path": "guide.en.md", "kind": "markdown", "title": {"en": "Guide"}, "lang": "en"},
+        {"path": "guide.es.md", "kind": "markdown", "title": {"en": "Guide", "es": "Guia"}, "lang": "es",
+         "translation_of": "guide.en.md"}]}
     return {"common": {"files": {"meta/meta.json": pretty(meta)}},
             "docs/project": {"files": {"index.json": js(index), "guide.en.md": b"# Guide\n",
                                        "guide.es.md": b"# Guia\n"}}}
@@ -299,7 +300,10 @@ def vectors():
         {"common": {"files": {"meta/meta.json": pretty({"title": {"es": "x"}})}}})), [(15, "common")])
     yield finding("bad-document-index", "A document that is not there", build(project(
         {"docs/project": {"files": {"index.json": pretty(
-            {"documents": [{"path": "no.md", "kind": "markdown", "title": "x"}]})}}})), [(15, "docs/project")])
+            {"documents": [{"path": "no.md", "kind": "markdown", "title": {"en": "x"}}]})}}})), [(15, "docs/project")])
+    yield finding("plain-text-title", "A title that is not a text by language", build(project(
+        {"docs/project": {"files": {"a.md": b"a\n", "index.json": pretty(
+            {"documents": [{"path": "a.md", "kind": "markdown", "title": "x"}]})}}})), [(15, "docs/project")])
     yield finding("attachments-without-index", "attachments without index.json", build(project(
         {"attachments": {"files": {"other": b"1"}}})), [(15, "attachments")])
     yield finding("bad-origin-report", "The report does not match the original",

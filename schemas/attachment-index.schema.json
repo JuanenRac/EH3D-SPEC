@@ -19,7 +19,7 @@
           "danger": {"type": ["string", "boolean", "null"]},
           "storage": {"enum": ["inside", "link"]},
           "url": {"type": ["string", "null"], "maxLength": 2048, "pattern": "^https?://[^ \\t\\r\\n]+$"},
-          "title": {"type": ["object", "null"]},
+          "title": {"type": "object", "additionalProperties": {"type": "string"}},
           "added": {"type": ["string", "null"]},
           "components": {
             "type": "array",
