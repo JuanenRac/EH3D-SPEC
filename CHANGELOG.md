@@ -4,6 +4,8 @@ All notable changes to this project are documented here.
 
 ## [Unreleased]
 
+## [1.0.0] - The .eh3d format, version 1.0
+
 ### Added
 
 - Version 1.0 of the `.eh3d` specification: container, project records, integrity, content hashes, references, shared records, signatures and encryption, limits and diagnostic codes, versioning policy and registry.
