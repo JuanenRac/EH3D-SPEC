@@ -6,7 +6,7 @@
 usage: compare_reader.py PATH_TO_eh3d-project
 
 The program must take `verify FILE [options]` as the reference command line does.
-Exit 0 when everything agrees, 2 when not, 64 on a usage error.
+Exit 0 when everything agrees, 2 when not or on a usage error.
 """
 import json
 import os
@@ -36,7 +36,7 @@ def run(program, vector):
 def main(argv):
     if len(argv) != 1:
         print(__doc__, file=sys.stderr)
-        return 64
+        return 2
     with open(os.path.join(VECTORS, "vectors.json"), encoding="utf-8") as handle:
         vectors = json.load(handle)["vectors"]
     different = 0

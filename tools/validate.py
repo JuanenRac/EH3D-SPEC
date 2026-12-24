@@ -6,7 +6,7 @@
 usage: validate.py FILE [--require-signed BRANCH[,BRANCH]]
                    [--require-project-signature] [--pubkey KEY.pub]...
 
-Exit 0 when the file opens without errors, 2 when not, 64 on a usage error.
+Exit 0 when the file opens without errors, 2 when not or on a usage error.
 It does not decrypt branches and does not check the content of program files.
 """
 import json
@@ -483,7 +483,7 @@ def main(argv):
             blob = handle.read()
     except (ValueError, IndexError, TypeError, OSError) as error:
         print("usage error: %s" % error, file=sys.stderr)
-        return 64
+        return 2
     try:
         findings = open_project(blob, keys, signed, project_signature)
     except Refused as error:
