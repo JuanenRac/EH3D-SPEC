@@ -155,6 +155,51 @@
    "sha256": "5ba947c3ae752218e4717a0fb69c27b6a39ef04734c653a8d01bc40b6de6c7de"
   },
   {
+   "file": "valid/newer-document-kind-and-language.eh3d",
+   "description": "A document kind and languages of a later version are ignored",
+   "open": "ok",
+   "findings": [],
+   "sha256": "32a507cb83b9742116c82c476f4475dca7a2bb50cc64a751396408ea8fa616ec"
+  },
+  {
+   "file": "valid/translation-without-lang.eh3d",
+   "description": "A translation where neither document states a language",
+   "open": "ok",
+   "findings": [],
+   "sha256": "33d9f1e0d71be34abbe3a2533884e280546afc79c11aba9d069155efaa4db42e"
+  },
+  {
+   "file": "valid/attachments-without-schema.eh3d",
+   "description": "An attachment index without schema, with danger and added",
+   "open": "ok",
+   "findings": [],
+   "sha256": "974987fa93c6c48e88b7c16d76e407d6b1a6a0e06719f8135ea215ddfb3d2ff8"
+  },
+  {
+   "file": "valid/signed-newer-members.eh3d",
+   "description": "Signatures over members of a later version",
+   "open": "ok",
+   "findings": [],
+   "sha256": "307e68c1e27d4ad3a892b9d52c2402e916283f52dc5572fabe9585e11cc19259",
+   "options": {
+    "pubkey": true,
+    "require_signed": [
+     "cad"
+    ],
+    "require_project": true
+   }
+  },
+  {
+   "file": "valid/unknown-signature-algorithm.eh3d",
+   "description": "An algorithm of a later version is not judged, with the key at hand",
+   "open": "ok",
+   "findings": [],
+   "sha256": "f5790f3e2e8fded849316a313b395f308652cc6d57048d99de1f0339de9e3cae",
+   "options": {
+    "pubkey": true
+   }
+  },
+  {
    "file": "invalid/data-after-end.eh3d",
    "description": "Bytes after the end record",
    "open": "EH3D-PKG-007",
@@ -230,6 +275,62 @@
    "open": "EH3D-PKG-005",
    "findings": [],
    "sha256": "fcc8c49b37ed71c8ba2b31ef97c563575d204ce3058037a834f5986ea53abfb5"
+  },
+  {
+   "file": "invalid/local-name-mismatch.eh3d",
+   "description": "The local header has another name",
+   "open": "EH3D-PKG-007",
+   "findings": [],
+   "sha256": "d61f628015d34e5879e5219d1731d33a96c519b2c81e55d0671bde6b8a913b81"
+  },
+  {
+   "file": "invalid/integrity-too-large.eh3d",
+   "description": "integrity.json announced above its limit",
+   "open": "EH3D-PKG-011",
+   "findings": [],
+   "sha256": "d384bdb8ce46275b1640f6f7dcf19576f63b5ccbaf8c5dfc6e06cf9620995a68"
+  },
+  {
+   "file": "invalid/branch-record-too-large.eh3d",
+   "description": "branch.json announced above 16 MiB",
+   "open": "EH3D-PKG-011",
+   "findings": [],
+   "sha256": "732a015f4f461400b0f9d35bf918aaed389683a532b466ba55304765d24f27dc"
+  },
+  {
+   "file": "invalid/optional-record-too-large.eh3d",
+   "description": "An optional record announced above 16 MiB",
+   "open": "EH3D-PKG-011",
+   "findings": [],
+   "sha256": "e38ee4b071f4acd391edbd99cb2e7352caac40df15d1dd66ab35fc5445819a6f"
+  },
+  {
+   "file": "invalid/audit-log-too-large.eh3d",
+   "description": "The audit log announced above 64 MiB",
+   "open": "EH3D-PKG-011",
+   "findings": [],
+   "sha256": "fc42e32b11a2d4170f2088ff9d4132f2ccd3565782903fbd8ccae4edc5a58e22"
+  },
+  {
+   "file": "invalid/empty-id.eh3d",
+   "description": "An empty identifier",
+   "open": "EH3D-PKG-015",
+   "findings": [],
+   "sha256": "8f809219958c278ee356091f1fa2d025ef8d72e4ab02232bfd65d73b707cac40"
+  },
+  {
+   "file": "invalid/long-id.eh3d",
+   "description": "An identifier of 129 characters",
+   "open": "EH3D-PKG-015",
+   "findings": [],
+   "sha256": "004ba6231ab04b97d3fd3117cee7e4935fea4bccca3ea81662a692c1653ebbe8"
+  },
+  {
+   "file": "invalid/empty-name.eh3d",
+   "description": "An empty name",
+   "open": "EH3D-PKG-015",
+   "findings": [],
+   "sha256": "9e7056e7081bc1e2489d3a5fc285aeb50324c32d80a9797caed117ef5bda9d4a"
   },
   {
    "file": "invalid/directory-entry.eh3d",
@@ -481,6 +582,72 @@
     ]
    ],
    "sha256": "afda04018166fe02757fcd937cf849c0a8973a32d8e4fcd7032982f9641e3163"
+  },
+  {
+   "file": "invalid/translation-same-language.eh3d",
+   "description": "A translation into the language of its original",
+   "open": "ok",
+   "findings": [
+    [
+     "EH3D-PKG-015",
+     "docs/project"
+    ]
+   ],
+   "sha256": "91112f634760efdaaa80b94ee71c0a1c16014b6636de6141bc29df0ff76295cb"
+  },
+  {
+   "file": "invalid/translation-of-itself.eh3d",
+   "description": "A document that translates itself",
+   "open": "ok",
+   "findings": [
+    [
+     "EH3D-PKG-015",
+     "docs/project"
+    ]
+   ],
+   "sha256": "7407ff4b5a962af30550a7b7cd93a0f01e022d3f14a535dbe937c0fdc0a37c1d"
+  },
+  {
+   "file": "invalid/attachments-newer-schema.eh3d",
+   "description": "An attachment index of schema 2",
+   "open": "ok",
+   "findings": [
+    [
+     "EH3D-PKG-015",
+     "attachments"
+    ]
+   ],
+   "sha256": "9699bca39a34e95ed9dd203a2980e98ad2aef28d7a2a7de6a55e360d5b55f0ff"
+  },
+  {
+   "file": "invalid/danger-not-a-text.eh3d",
+   "description": "danger that is not a word",
+   "open": "ok",
+   "findings": [
+    [
+     "EH3D-PKG-015",
+     "attachments"
+    ]
+   ],
+   "sha256": "da69c4c0e91b3beaf5d637a3693ce42ae69c3353da77f637a8f8bc40a04a9fde"
+  },
+  {
+   "file": "invalid/unknown-algorithm-required.eh3d",
+   "description": "A required signature of an algorithm nobody has",
+   "open": "ok",
+   "findings": [
+    [
+     "EH3D-PKG-022",
+     "cnc"
+    ]
+   ],
+   "sha256": "f5790f3e2e8fded849316a313b395f308652cc6d57048d99de1f0339de9e3cae",
+   "options": {
+    "pubkey": true,
+    "require_signed": [
+     "cnc"
+    ]
+   }
   },
   {
    "file": "invalid/broken-signature.eh3d",

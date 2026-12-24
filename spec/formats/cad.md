@@ -33,7 +33,7 @@ domain ...
 - A reader MUST refuse a truncated domain, a domain without its closing LF, a CR in a header line, or any other kind word.
 - A reader MUST keep a domain it does not know byte for byte. If such a domain is `critical`, the project MUST be opened read-only.
 
-PHOENIX-CAD refuses a project larger than the `mechanical.max_bytes` setting plus 1 MiB (17 MiB by default) when its window opens it.
+(Informative: the window of PHOENIX-CAD refuses a project larger than its `mechanical.max_bytes` setting plus 1 MiB, 17 MiB by default.)
 
 ### 2.1 Domains
 
@@ -49,7 +49,7 @@ PHOENIX-CAD refuses a project larger than the `mechanical.max_bytes` setting plu
 | `variable-links` | optional | Variables that follow a dimension | 11 |
 | `drawing` | optional | Drawing sheet | 12 |
 
-The main window of PHOENIX-CAD needs `mechanical` or `mechanical-parameters` to open a project. It treats only those two as understood critical domains, so it opens a project that has `history` read-only.
+Which critical domains are understood depends on the program. (Informative: the window of PHOENIX-CAD needs `mechanical` or `mechanical-parameters` and does not edit `history`, so it opens a project that has `history` read-only; its commands for the history read and write it.)
 
 Example:
 

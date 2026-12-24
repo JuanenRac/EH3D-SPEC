@@ -68,7 +68,7 @@ The `header_*` names are keys of the configuration (section 5). With `position =
 ### 2.2 KiCad `.pos`
 
 - Blank lines are ignored. Lines starting with `#` are comments. `;` and `//` are not.
-- Unit: a comment whose text after the `#` signs starts with `unit` selects inches when it contains `inch`, or contains `in` and not `mm`; otherwise millimetres. The default is millimetres. `mil` is not recognised here and is read as millimetres; a writer MUST NOT use it.
+- Unit: a comment whose text after the `#` signs is `unit`, then `=` or `:`, then a unit word (`mm`, `mil`, `mils`, `in`, `inch` or `inches`, any case) sets the unit of the rows that follow. The default is millimetres. Another word there is an error. (Informative: PHOENIX-PNP before 0.2.7 reads `mil` as millimetres.)
 - Every other line has exactly 7 fields separated by white space: `Ref Val Package PosX PosY Rot Side`. A field with spaces is in double quotes (`""` for a quote).
 - `PosX`, `PosY`: plain numbers without a unit suffix, within 10 000 mm. `Rot` and `Side`: as in 2.1. `bottom_rotation` applies.
 - There is no mounting column: every part is mounted.
@@ -79,7 +79,7 @@ The `#` first line is what identifies the format, so a stored `.pos` MUST start 
 
 An import of a CSV, EAGLE or KiCad file stores `parts/<stem>.csv`: UTF-8 without byte order mark, LF, comma, header `ref,val,package,x,y,rot,side,dnp`. `x` and `y` are millimetres with at most four decimals, `rot` is 0 up to 360, `side` is `top` or `bottom`, `dnp` is `yes` or empty. Text cells are guarded (1.2) and quoted when they hold `,`, `;`, `"`, CR or LF.
 
-The import has already applied `import_unit`, `import_bottom_mirror_width_mm` and `bottom_rotation`. The reader applies `bottom_rotation` again to this table, so with `mirror` or `half_turn` the angle of a bottom part ends as it was in the original.
+The import applies `import_unit` and `import_bottom_mirror_width_mm` and leaves the angle as the file has it. `bottom_rotation` is applied once, when the table is read. (Informative: PHOENIX-PNP before 0.2.7 applied it at both steps; a table imported by such a version with a rule other than `keep` has to be imported again.)
 
 ### 2.4 Examples
 

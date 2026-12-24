@@ -1,6 +1,6 @@
 # Rules shared by the branches of the programs
 
-These apply to `pnp`, `3dp`, `laser`, `cnc`, `autolevel`, `camdebug`, `manufacturing` and the manufacturing result branches, which are written the same way.
+These apply to `pnp`, `3dp`, `laser`, `cnc`, `autolevel`, `camdebug` and the manufacturing result branches, which are written the same way. The branch `manufacturing` has no program record (`manufacturing.md`); only the format check and the rule about secrets below apply to it.
 
 ## The program record
 

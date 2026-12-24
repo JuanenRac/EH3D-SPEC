@@ -1,6 +1,6 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "title": "<branch>/<branch>.json of pnp, 3dp, laser, cnc, autolevel, camdebug, manufacturing and the result branches",
+  "title": "<branch>/<branch>.json of pnp, 3dp, laser, cnc, autolevel, camdebug and the result branches",
   "type": "object",
   "required": ["schema"],
   "properties": {"schema": {"type": "integer", "const": 1}},

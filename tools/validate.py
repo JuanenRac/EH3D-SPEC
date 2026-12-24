@@ -25,11 +25,16 @@ MIB = 1024 * 1024
 MAX_ENTRIES = 50000
 MAX_TOTAL = 4 * 1024 * MIB - 1
 MAX_RECORD = 16 * MIB
+MAX_INTEGRITY = 64 * MIB
+MAX_AUDIT = 64 * MIB
+MAX_DIRECTORY = 64 * MIB
 BIG_ROOTS = ("cad/", "3dp/", "cnc/", "pnp/", "laser/", "manufacturing/")
 SEGMENT = r"[a-z0-9](?:[a-z0-9-]{0,30}[a-z0-9])?"
 LANGUAGES = {"en", "es", "de", "fr", "it", "ja", "zh", "pt-PT"}
 KINDS = {"md": "markdown", "pdf": "pdf", "png": "image", "jpg": "image", "jpeg": "image",
          "webp": "image", "svg": "image", "txt": "text", "json": "report"}
+RECORD = re.compile(r"project\.json|common/meta/meta\.json|attachments/index\.json|docs/%s/index\.json|"
+                    r"(docs/%s|(?!x-|docs/|audit/)%s)/(branch\.json|origin/report\.json)" % (SEGMENT, SEGMENT, SEGMENT))
 RESERVED = {"con", "prn", "aux", "nul", "conin$", "conout$"}
 RESERVED |= {base + digit for base in ("com", "lpt") for digit in "123456789\u00b9\u00b2\u00b3"}
 HEX64 = re.compile(r"[0-9a-f]{64}")
@@ -53,6 +58,12 @@ def check_name(name):
 
 
 def entry_limit(name):
+    if RECORD.fullmatch(name):
+        return MAX_RECORD
+    if name == "integrity.json":
+        return MAX_INTEGRITY
+    if name == "audit/log.jsonl":
+        return MAX_AUDIT
     return 1024 * MIB if name.startswith(BIG_ROOTS) else 256 * MIB
 
 
@@ -74,6 +85,8 @@ def read_zip(blob):
         raise Refused(7, "central directory misplaced")
     if count > MAX_ENTRIES:
         raise Refused(11, "too many entries")
+    if cd_size > MAX_DIRECTORY:
+        raise Refused(11, "central directory too large")
     entries, seen, total, position = [], set(), 0, cd_offset
     for _ in range(count):
         if position + 46 > end or blob[position:position + 4] != b"PK\x01\x02":
@@ -116,14 +129,16 @@ def read_zip(blob):
             raise Refused(11, "size limit")
         if local >= cd_offset:
             raise Refused(7, "local header offset")
-        entries.append((name, local, packed, size, crc))
+        entries.append((name, raw, local, packed, size, crc))
     if position != end:
         raise Refused(7, "central directory size")
     files = {}
-    for name, local, packed, size, crc in entries:
+    for name, raw, local, packed, size, crc in entries:
         if blob[local:local + 4] != b"PK\x03\x04":
             raise Refused(7, "bad local header")
         name_len, extra_len = struct.unpack("<2H", blob[local + 26:local + 30])
+        if blob[local + 30:local + 30 + name_len] != raw:
+            raise Refused(7, "the local header of %r has another name" % name)
         start = local + 30 + name_len + extra_len
         inflater = zlib.decompressobj(-15)
         try:
@@ -179,6 +194,7 @@ def check_optional_members(record):
 
 def project_record(record):
     strings(record, "format_version", "container_version", "id", "name", "units")
+    require(1 <= len(record["id"]) <= 128 and record["name"])
     require(isinstance(record.get("schema", 1), int))
     require(isinstance(record.get("branches"), list))
     for item in record["branches"]:
@@ -213,10 +229,13 @@ def check_integrity(files):
 
 
 def localized(value):
-    require(isinstance(value, dict) and set(value) <= LANGUAGES)
+    require(isinstance(value, dict))
     require(not value or "en" in value)
-    for item in value.values():
-        require(isinstance(item, str) and not any(unicodedata.category(c) == "Cc" and c != "\n" for c in item))
+    for language, item in value.items():
+        require(isinstance(item, str))
+        # a language of a later version is ignored
+        if language in LANGUAGES:
+            require(not any(unicodedata.category(c) == "Cc" and c != "\n" for c in item))
 
 
 def web_address(value):
@@ -248,18 +267,21 @@ def check_doc_index(files):
         path = item["path"]
         require(path in files and path not in documents)
         localized(item["title"])
-        require(item.get("lang") is None or item["lang"] in LANGUAGES)
-        require(KINDS.get(path.rsplit(".", 1)[-1].lower()) == item["kind"])
+        require(item.get("lang") is None or isinstance(item["lang"], str))
+        if item["kind"] in KINDS.values():
+            require(KINDS.get(path.rsplit(".", 1)[-1].lower()) == item["kind"])
         documents[path] = item
     for item in documents.values():
         source = item.get("translation_of")
         if source is not None:
-            require(source in documents and documents[source].get("lang") != item.get("lang"))
+            require(source in documents and source != item["path"])
+            require(item.get("lang") is None or documents[source].get("lang") != item["lang"])
 
 
 def check_attachments(files):
     record = parse_json(files["index.json"])
     seen = set()
+    require(type(record.get("schema", 1)) is int and record.get("schema", 1) == 1)
     require(len(record["attachments"]) <= 10000)
     for item in record["attachments"]:
         strings(item, "sha256", "name", "kind", "storage")
@@ -267,6 +289,8 @@ def check_attachments(files):
         require(HEX64.fullmatch(digest) and digest not in seen)
         seen.add(digest)
         localized(item.get("title", {}))
+        for key in ("danger", "added"):
+            require(item.get(key) is None or isinstance(item[key], str))
         require("/" not in name and "\\" not in name and name not in ("", ".", "..") and len(name.encode()) <= 150)
         if item["storage"] == "link":
             web_address(item.get("url"))
@@ -308,12 +332,14 @@ def signature_status(record, label, keys):
     signature = record.get("signature")
     if signature is None:
         return "unsigned"
+    if signature["algorithm"] != "ed25519":
+        return "unknown"
     key = keys.get(signature["key_id"])
     if key is None:
         return "unknown"
     try:
-        value = bytes.fromhex(signature["value"])
-        good = signature["algorithm"] == "ed25519" and ed25519.verify(key, canonical.signing_message(label, record), value)
+        require(re.fullmatch(r"[0-9a-f]{128}", signature["value"]))
+        good = ed25519.verify(key, canonical.signing_message(label, record), bytes.fromhex(signature["value"]))
     except ValueError:
         good = False
     return "valid" if good else "invalid"
@@ -427,8 +453,6 @@ def open_project(blob, keys=None, require_signed=(), require_project=False):
         raise Refused(10, "no integrity.json")
     if "project.json" not in files:
         raise Refused(9, "no project.json")
-    if len(files["project.json"]) > MAX_RECORD:
-        raise Refused(11, "project.json too large")
     try:
         project = parse_json(files["project.json"])
         require(isinstance(project, dict))

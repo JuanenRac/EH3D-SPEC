@@ -44,7 +44,8 @@ def zip_bytes(entries, change=None, count=None, tail=b""):
         packed = item["packed"] if item["packed"] is not None else (deflate_stored(data) if item["method"] == 8 else data)
         common = struct.pack("<5H3I", 20, item["flags"], item["method"], 0, 0x0021, item["crc"], len(packed), item["size"])
         offset = len(body)
-        body += b"PK\x03\x04" + common + struct.pack("<2H", len(raw), 0) + raw + packed
+        local = item.get("local_name", raw)
+        body += b"PK\x03\x04" + common + struct.pack("<2H", len(local), 0) + local + packed
         directory += b"PK\x01\x02" + struct.pack("<H", 0x0314) + common
         directory += struct.pack("<5H2I", len(raw), len(item["extra"]), 0, 0, 0, item["external"], offset)
         directory += raw + item["extra"]
@@ -185,6 +186,42 @@ def origin_branch(size_error=0):
                               "origin/report.json": js(report)}}}
 
 
+def docs_of(documents, names):
+    files = {name: b"x\n" for name in names}
+    files["index.json"] = js({"schema": 1, "documents": documents})
+    return build(project({"docs/project": {"files": files}}))
+
+
+def attachment_index(**changes):
+    branch = attachment_branch()
+    index = json.loads(branch["attachments"]["files"]["index.json"])
+    index.pop("schema")
+    index.update(changes.pop("index", {}))
+    index["attachments"][0].update(changes)
+    branch["attachments"]["files"]["index.json"] = pretty(index)
+    return build(project(branch))
+
+
+def signed_newer_members():
+    """Members of a later minor inside seal, encryption and signature, all signatures still valid."""
+    seal = {"by": "test", "at": "2000-01-01", "later": 1}
+    encryption = {"algorithm": "xchacha20-poly1305", "key_id": "test", "later": 2,
+                  "parameters": {"kdf": "argon2id-v19", "m": 65536, "t": 3, "p": 1, "salt": "0" * 32}}
+    files = project({"cad": {"files": {"a.bin": b"\x01" + bytes(56)},
+                             "record": {"seal": seal, "encryption": encryption}}},
+                    record={"seal": seal}, sign=("cad",), sign_project=True)
+    for name in ("cad/branch.json", "project.json"):
+        record = json.loads(files[name])
+        record["signature"]["later"] = 3
+        files[name] = js(record)
+    return build(files)
+
+
+def other_algorithm():
+    signature = {"algorithm": "later-algorithm", "key_id": KEY_ID, "value": "later"}
+    return build(project({"cnc": {"files": {"a.txt": b"a\n"}, "record": {"signature": signature}}}))
+
+
 def vectors():
     """Yield (group, name, description, bytes, open, findings, options)."""
     def ok(name, description, blob, findings=(), **options):
@@ -242,6 +279,18 @@ def vectors():
     yield ok("stale-reference", "The source changed after the data was derived", build(stale),
              [["EH3D-PKG-019", "cad"]])
 
+    yield ok("newer-document-kind-and-language", "A document kind and languages of a later version are ignored",
+             docs_of([{"path": "a.stl", "kind": "model", "title": {"en": "Part", "ko": "x"}, "lang": "ko"}], ["a.stl"]))
+    yield ok("translation-without-lang", "A translation where neither document states a language", docs_of(
+        [{"path": "a.md", "kind": "markdown", "title": {"en": "A"}},
+         {"path": "b.md", "kind": "markdown", "title": {"en": "B"}, "translation_of": "a.md"}], ["a.md", "b.md"]))
+    yield ok("attachments-without-schema", "An attachment index without schema, with danger and added",
+             attachment_index(danger="later-danger", added="2000-01-01T00:00:00Z"))
+    yield ok("signed-newer-members", "Signatures over members of a later version", signed_newer_members(),
+             pubkey=True, require_signed=["cad"], require_project=True)
+    yield ok("unknown-signature-algorithm", "An algorithm of a later version is not judged, with the key at hand",
+             other_algorithm(), pubkey=True)
+
     good = seal_entries(base)
     yield refused("data-after-end", "Bytes after the end record", zip_bytes(good, tail=b"x"), 7)
     yield refused("truncated", "The file is cut", zip_bytes(good)[:-30], 7)
@@ -258,6 +307,24 @@ def vectors():
                   zip_bytes(good, change={"project.json": {"external": 0o120777 << 16}}), 3)
     yield refused("zip64-extra", "A ZIP64 extra field", zip_bytes(
         good, change={"project.json": {"extra": struct.pack("<2HQ", 1, 8, 1)}}), 5)
+
+    yield refused("local-name-mismatch", "The local header has another name",
+                  zip_bytes(good, change={"project.json": {"local_name": b"projekt.json"}}), 7)
+    yield refused("integrity-too-large", "integrity.json announced above its limit",
+                  zip_bytes(good, change={"integrity.json": {"size": 64 * 1024 * 1024 + 1}}), 11)
+    for name, entry, description, files in (
+            ("branch-record-too-large", "cnc/branch.json", "branch.json announced above 16 MiB",
+             project({"cnc": {"files": {"a.txt": b"a\n"}}})),
+            ("optional-record-too-large", "common/meta/meta.json", "An optional record announced above 16 MiB",
+             project(docs_branches()))):
+        yield refused(name, description, zip_bytes(seal_entries(files),
+                                                   change={entry: {"size": 16 * 1024 * 1024 + 1}}), 11)
+    audit_files = project(extra={"audit/log.jsonl": audit})
+    yield refused("audit-log-too-large", "The audit log announced above 64 MiB", zip_bytes(
+        seal_entries(audit_files), change={"audit/log.jsonl": {"size": 64 * 1024 * 1024 + 1}}), 11)
+    yield refused("empty-id", "An empty identifier", build(project(record={"id": ""})), 15)
+    yield refused("long-id", "An identifier of 129 characters", build(project(record={"id": "a" * 129})), 15)
+    yield refused("empty-name", "An empty name", build(project(record={"name": ""})), 15)
 
     def with_entry(name, data=b"x", **change):
         files = project()
@@ -316,6 +383,19 @@ def vectors():
         {"attachments": {"files": {"other": b"1"}}})), [(15, "attachments")])
     yield finding("bad-origin-report", "The report does not match the original",
                   build(project(origin_branch(size_error=1))), [(15, "pcb")])
+    yield finding("translation-same-language", "A translation into the language of its original", docs_of(
+        [{"path": "a.md", "kind": "markdown", "title": {"en": "A"}, "lang": "en"},
+         {"path": "b.md", "kind": "markdown", "title": {"en": "B"}, "lang": "en", "translation_of": "a.md"}],
+        ["a.md", "b.md"]), [(15, "docs/project")])
+    yield finding("translation-of-itself", "A document that translates itself", docs_of(
+        [{"path": "a.md", "kind": "markdown", "title": {"en": "A"}, "translation_of": "a.md"}], ["a.md"]),
+        [(15, "docs/project")])
+    yield finding("attachments-newer-schema", "An attachment index of schema 2",
+                  attachment_index(index={"schema": 2}), [(15, "attachments")])
+    yield finding("danger-not-a-text", "danger that is not a word", attachment_index(danger=True),
+                  [(15, "attachments")])
+    yield finding("unknown-algorithm-required", "A required signature of an algorithm nobody has", other_algorithm(),
+                  [(22, "cnc")], pubkey=True, require_signed=["cnc"])
     yield finding("broken-signature", "A record changed after signing", build(project(
         one, sign=("cnc",), after_sign={"cnc": {"later": 1}})), [(21, "cnc")], pubkey=True)
     yield finding("signature-required", "A required signature is missing", build(project(one)),

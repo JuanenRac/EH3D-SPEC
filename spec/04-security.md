@@ -19,6 +19,8 @@ The signed message is a label, a line feed, and the canonical JSON (without trai
 | `branch.json` | `eh3d-branch-signature-v1` |
 | `project.json` | `eh3d-project-signature-v1` |
 
+"Unknown members included" means at any depth, those of `seal`, `encryption` and `depends` too.
+
 A record with an integer that no double holds exactly has no canonical form: it cannot be signed and a signature on it is invalid.
 
 A reader that judges signatures MUST apply:
@@ -26,6 +28,7 @@ A reader that judges signatures MUST apply:
 * A branch signature covers the branch only if `branch` equals the folder and `content_hash` equals the computed branch hash; otherwise it is invalid.
 * A project signature is valid only if the index matches the file: it states every non-extension branch with its current hash and nothing else.
 * Status is one of unsigned, valid, invalid, unknown key, unchecked (no key available, or integrity not verified). Invalid is finding `021`. When a signature is required, unsigned, unknown key and unchecked are finding `022`.
+* A signature whose `algorithm` the reader does not have cannot be judged: its status is unknown key, also when the reader has a key of that `key_id`, and never invalid for that reason. The `value` of an `ed25519` signature that is not 128 lower-case hexadecimal digits is invalid.
 * A wrong signature does not stop the opening; the program decides.
 
 A writer MUST NOT replace a signature of another key, or one that does not verify, without an explicit agreement (`026`). A writer MUST NOT sign a sealed project or a branch whose hash does not match.

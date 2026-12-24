@@ -4,7 +4,7 @@
   "type": "object",
   "required": ["attachments"],
   "properties": {
-    "schema": {"type": "integer"},
+    "schema": {"type": "integer", "const": 1},
     "attachments": {
       "type": "array",
       "maxItems": 10000,
@@ -16,7 +16,7 @@
           "name": {"type": "string", "minLength": 1},
           "size": {"type": ["integer", "null"], "minimum": 0},
           "kind": {"type": "string"},
-          "danger": {"type": ["string", "boolean", "null"]},
+          "danger": {"type": ["string", "null"]},
           "storage": {"enum": ["inside", "link"]},
           "url": {"type": ["string", "null"], "maxLength": 2048, "pattern": "^https?://[^ \\t\\r\\n]+$"},
           "title": {"type": "object", "additionalProperties": {"type": "string"}},

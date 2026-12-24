@@ -53,6 +53,6 @@ A reader passes when, for every entry of `vectors/vectors.json`, it refuses the 
 
 ## License
 
-The text of the specification (`spec/`, the README files and `schemas/`) is licensed [CC BY 4.0](LICENSE-DOCS). The scripts in `tools/` and `tests/`, and the vectors they make, are [GPL-3.0-or-later](LICENSE).
+The text of the specification (`spec/`, the README files and `schemas/`) is licensed [CC BY 4.0](LICENSE-DOCS). The scripts in `tools/` and `tests/` are [GPL-3.0-or-later](LICENSE). The test vectors in `vectors/` are dedicated to the public domain under [CC0-1.0](vectors/LICENSE): any program, whatever its licence, may use them.
 
 Copyright (C) 2026 JuanenRac (Electro Hobby 3D) <electrohobby3d@gmail.com>
