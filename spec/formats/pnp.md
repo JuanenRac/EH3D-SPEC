@@ -162,7 +162,7 @@ S1,100nF,C_0402,90,200,30,strip,,,,,4,0
 - One `key = value` per line, split at the first `=`. Key and value are trimmed. Keys are matched without regard to case.
 - A blank line, or a line whose first character is `#`, is ignored. There are no end-of-line comments and no quoting: a `#` or a quote after the `=` is part of the value.
 - A line that is not a comment and has no `=`, or is longer than 4096 characters, is an error.
-- Every key is optional. **An unknown key, a key written twice, an invalid value or a value outside its range refuses the whole file.** Only `rotation`, `sim_part_fail`, `sim_feeder_fail`, `actuator`, `head` and `tip_compat` MAY repeat; they add entries, in order.
+- Every key is optional. **An unknown key, a key written twice, an invalid value or a value outside its range refuses the whole file.** A file read from a project is the exception for unknown keys only: they are ignored (`../branches/common-rules.md`), even written twice. Only `rotation`, `sim_part_fail`, `sim_feeder_fail`, `actuator`, `head` and `tip_compat` MAY repeat; they add entries, in order.
 
 ### 5.2 Secrets
 
