@@ -11,7 +11,7 @@
 | Line | `[section]` or `key = value`. Spaces around the line, the key and the value are removed. The first `=` separates key and value. |
 | Comments | Only whole lines whose first non-blank character is `#` or `;`. There is no comment after a value or a section: it becomes part of it. |
 | Blank lines | Ignored. |
-| Errors | An unknown section, an unknown key, a setting outside every section, a line that is neither form, or a value of the wrong type or out of range refuses the whole file. Nothing is clipped unless stated. |
+| Errors | An unknown section, an unknown key, a setting outside every section, a line that is neither form, or a value of the wrong type or out of range refuses the whole file. Nothing is clipped unless stated. In a file read from a project an unknown key of a known section is ignored instead (`../branches/common-rules.md`). |
 
 A switch is `on`, `true`, `yes` or `1`, or `off`, `false`, `no` or `0`, in any case. `num` is a finite decimal number; `int` is a whole number of 0 or more without a decimal point. Words of a list of choices are accepted in any case.
 

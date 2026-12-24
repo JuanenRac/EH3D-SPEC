@@ -31,7 +31,7 @@ The record schema (`schema`) numbers each JSON record. The program version (`app
 * **Records.** `schema` numbers the shape of a record; an addition does not raise it. A `schema` greater than 1 is refused for `project.json` (`013`) and reported for a branch (`024`), so it is raised only with a new major.
 * **Branch formats.** A program MUST accept every minor of the major of a branch format it handles, and MUST refuse another major (`024`), leaving the branch untouched. When it rewrites a branch of a newer minor it keeps that number.
 * **Unknown members.** Readers MUST ignore members they do not know in every JSON record, board and schematic models included, and writers MUST write them back.
-* **Unknown keys in text files** follow the chapter of the format (`formats/`). Several text formats of version 1.0 refuse an unknown key; a key added to one of those needs a new major of the branch format until its readers ignore it.
+* **Unknown keys in text files.** Readers MUST ignore a key they do not know in a text file read from a project (`branches/common-rules.md`), so a new key is a minor change of the branch format. Programs released before this rule may refuse such a file.
 * **Unknown branches and files.** Always kept byte for byte.
 
 ## 6.4 How to propose a change

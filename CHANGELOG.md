@@ -15,6 +15,7 @@ All notable changes to this project are documented here.
 
 ### Changed
 
+- A key that a reader does not know in a text file read from a project is ignored, told and kept, no longer a reason to refuse the file. Files of the person on disk are not covered.
 - A reader reads every 1.x of the file format and of each branch format, and keeps what it does not know, board and schematic models included.
 - New projects are identified by a UUID version 7.
 - The `manufacturing` job is the `project.json` of `.eh3dproj`.

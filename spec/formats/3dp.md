@@ -18,14 +18,14 @@
 
 Numbers are decimal (`0.2`, `200`, `1e2`) and finite. A whole number takes no decimal point. A switch is `on`, `true`, `yes` or `1`, or `off`, `false`, `no` or `0`, in any case. A word of a list of choices is accepted in any case. A value out of range is an error: it is never clipped.
 
-Neither format has a key for a secret, and an unknown key is refused in both. A writer SHOULD NOT put passwords, tokens or access codes in comments or free text.
+Neither format has a key for a secret, and an unknown key is refused in both, except in a file read from a project, where it is ignored (`../branches/common-rules.md`). A writer SHOULD NOT put passwords, tokens or access codes in comments or free text.
 
 ## 2. settings/slice.txt
 
 ### 2.1 Reading
 
 * Every key is optional. An absent key has the default below. An empty file is all defaults.
-* An unknown key, a line without `=`, or a bad value is an error that names the line. The branch `3dp` is then not opened.
+* An unknown key, a line without `=`, or a bad value is an error that names the line. The branch `3dp` is then not opened. In a file read from a project an unknown key is ignored instead.
 * A key given more than once takes its last value. Every occurrence must be valid.
 * After all lines, the rules of 2.3 are checked on the whole set, defaults included.
 
@@ -169,7 +169,7 @@ pause_at_layers = 10,25
 ### 3.1 Reading
 
 * At most 16 KiB (16384 bytes).
-* Every key is one of the table. An unknown key is an error.
+* Every key is one of the table. An unknown key is an error, except in a profile read from a project, where it is ignored.
 * A key given more than once takes its **first** value. This is the opposite of `slice.txt`.
 * A missing required key or a bad value refuses the profile. A profile that is refused does not stop the opening of the project: the reader reports it and leaves it out.
 * A profile from a project can only lower the build volume and the temperature limits of the person's printer profile with the same `id`. Higher figures, and every other key, are not taken. A profile of another `id` has no effect.
