@@ -1,0 +1,52 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "pcb/board.json, format 1.0",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["name", "outline", "layers", "nets", "footprints", "components", "pad_nets", "tracks", "vias", "zones"],
+  "properties": {
+    "name": {"type": "string"},
+    "outline": {"$ref": "#/$defs/points"},
+    "outline_cutouts": {"type": "array", "items": {"$ref": "#/$defs/points"}},
+    "outline_arcs": {"type": "array", "items": {"type": "object", "required": ["edge", "sweep"], "properties": {"edge": {"type": "integer", "minimum": 0}, "sweep": {"type": "integer"}}}},
+    "cutout_arcs": {"type": "array", "items": {"type": "object", "required": ["cutout", "edge", "sweep"], "properties": {"cutout": {"type": "integer", "minimum": 0}, "edge": {"type": "integer", "minimum": 0}, "sweep": {"type": "integer"}}}},
+    "layers": {"type": "object", "additionalProperties": {"type": "object", "required": ["name", "kind"], "properties": {"name": {"type": "string"}, "kind": {"enum": ["copper", "silkscreen", "solder_mask", "paste", "outline", "documentation"]}, "side": {"enum": ["top", "bottom", null]}}}},
+    "copper_stack": {"type": "array", "items": {"type": "string"}},
+    "nets": {"type": "object", "additionalProperties": {"type": "object", "required": ["name"], "properties": {"name": {"type": "string"}}}},
+    "footprints": {"type": "object", "additionalProperties": {"type": "object", "required": ["name", "pads"], "properties": {"name": {"type": "string"}, "pads": {"type": "object", "additionalProperties": {"$ref": "#/$defs/pad"}}}}},
+    "components": {"type": "object", "additionalProperties": {"type": "object", "required": ["refdes", "value", "footprint", "at", "rotation", "side"], "properties": {"refdes": {"type": "string"}, "value": {"type": "string"}, "symbol": {"type": ["string", "null"]}, "footprint": {"type": "string"}, "at": {"$ref": "#/$defs/point"}, "rotation": {"type": "integer"}, "side": {"enum": ["top", "bottom"]}}}},
+    "pad_nets": {"type": "array", "items": {"type": "object", "required": ["component", "pad", "net"]}},
+    "tracks": {"type": "object", "additionalProperties": {"type": "object", "required": ["net", "layer", "width", "path"], "properties": {"width": {"type": "integer"}, "path": {"type": "array", "items": {"type": "object", "required": ["kind", "start", "end"], "properties": {"kind": {"enum": ["line", "arc"]}, "start": {"$ref": "#/$defs/point"}, "end": {"$ref": "#/$defs/point"}, "sweep": {"type": "integer"}}}}}}},
+    "vias": {"type": "object", "additionalProperties": {"type": "object", "required": ["net", "at", "drill", "diameter", "from_layer", "to_layer"]}},
+    "zones": {"type": "object", "additionalProperties": {"type": "object", "required": ["net", "layer", "outline", "clearance"]}},
+    "silkscreen": {"type": "object", "additionalProperties": {"type": "object", "required": ["kind", "layer"], "properties": {"kind": {"enum": ["text", "stroke"]}}}},
+    "test_points": {"type": "array", "items": {"type": "object", "required": ["component", "pad"]}},
+    "dimensions": {"type": "object", "additionalProperties": {"type": "object", "required": ["layer", "kind", "from", "to"], "properties": {"kind": {"enum": ["aligned", "horizontal", "vertical", "radius", "diameter", "angle"]}}}},
+    "zone_priorities": {"type": "object", "additionalProperties": {"type": "integer"}},
+    "zone_reliefs": {"type": "object", "additionalProperties": {"type": "object", "properties": {"connection": {"enum": ["thermal", "solid", "none", null]}}}},
+    "net_ties": {"type": "object", "additionalProperties": {"type": "array", "items": {"type": "array", "items": {"type": "string"}}}},
+    "net_tie_copper": {"type": "object", "additionalProperties": {"type": "array", "items": {"type": "object", "required": ["layer", "points", "width"]}}}
+  },
+  "$defs": {
+    "point": {"type": "object", "additionalProperties": false, "required": ["x_nm", "y_nm"], "properties": {"x_nm": {"type": "integer"}, "y_nm": {"type": "integer"}}},
+    "points": {"type": "array", "items": {"$ref": "#/$defs/point"}},
+    "pad": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["number", "shape", "at", "rotation", "layers"],
+      "properties": {
+        "number": {"type": "string"},
+        "shape": {"type": "object", "required": ["shape"], "properties": {"shape": {"enum": ["circle", "rect", "oblong"]}, "diameter": {"type": "integer"}, "width": {"type": "integer"}, "height": {"type": "integer"}}},
+        "at": {"$ref": "#/$defs/point"},
+        "rotation": {"type": "integer"},
+        "drill": {"type": ["integer", "null"]},
+        "layers": {"type": "array", "items": {"type": "string"}},
+        "roundness": {"type": "integer", "minimum": 0, "maximum": 65535},
+        "plated": {"type": "boolean"},
+        "slot": {"type": ["object", "null"]},
+        "margins": {"type": ["object", "null"]},
+        "copper": {"type": ["object", "null"]}
+      }
+    }
+  }
+}

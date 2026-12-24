@@ -1,0 +1,14 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "one line of audit/log.jsonl",
+  "type": "object",
+  "required": ["action", "at", "branch"],
+  "properties": {
+    "action": {"type": "string"},
+    "app": {"type": "string"},
+    "app_version": {"type": "string"},
+    "at": {"type": "string"},
+    "branch": {"type": "string"},
+    "key": {"type": "string"}
+  }
+}

@@ -1,0 +1,24 @@
+{
+  "schema_version": "1.0",
+  "ecosystem": "EH3D",
+  "name": "EH3D-SPEC",
+  "version": "1.0.0",
+  "role": "docs",
+  "stack": "docs",
+  "technologies": [
+    "Markdown",
+    "JSON Schema",
+    "Python"
+  ],
+  "deployment_target": "user-pc",
+  "maturity": "functional",
+  "evidence": "host-test",
+  "family": "Documentation",
+  "parent": null,
+  "build": "py -3 tests/test_validate.py",
+  "notes": "Version 1.0 of the specification of the .eh3d project file: the container, the records, every branch format, JSON Schemas, conformance vectors made by a script and a small validator with tests. Encryption has no conformance vector and the validator does not decrypt.",
+  "native_version": {
+    "file": "VERSION",
+    "pattern": "^(\\d+\\.\\d+\\.\\d+)"
+  }
+}

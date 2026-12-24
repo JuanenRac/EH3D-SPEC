@@ -1,0 +1,22 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "3dp/plate/plate.json",
+  "type": "object",
+  "required": ["parts"],
+  "properties": {
+    "parts": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["file", "name", "pos", "rot", "scale"],
+        "properties": {
+          "file": {"type": "string", "minLength": 1},
+          "name": {"type": "string"},
+          "pos": {"anyOf": [{"type": "null"}, {"type": "array", "minItems": 2, "maxItems": 2, "items": {"type": "number", "minimum": -10000, "maximum": 10000}}]},
+          "rot": {"type": "array", "minItems": 3, "maxItems": 3, "items": {"type": "number", "minimum": -360, "maximum": 360}},
+          "scale": {"type": "array", "minItems": 3, "maxItems": 3, "items": {"type": "number"}}
+        }
+      }
+    }
+  }
+}

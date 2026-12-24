@@ -1,0 +1,41 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "attachments/index.json",
+  "type": "object",
+  "required": ["attachments"],
+  "properties": {
+    "schema": {"type": "integer"},
+    "attachments": {
+      "type": "array",
+      "maxItems": 10000,
+      "items": {
+        "type": "object",
+        "required": ["sha256", "name", "kind", "storage"],
+        "properties": {
+          "sha256": {"type": "string", "pattern": "^[0-9a-f]{64}$"},
+          "name": {"type": "string", "minLength": 1},
+          "size": {"type": ["integer", "null"], "minimum": 0},
+          "kind": {"type": "string"},
+          "danger": {"type": ["string", "boolean", "null"]},
+          "storage": {"enum": ["inside", "link"]},
+          "url": {"type": ["string", "null"], "maxLength": 2048, "pattern": "^https?://[^ \\t\\r\\n]+$"},
+          "title": {"type": ["object", "null"]},
+          "added": {"type": ["string", "null"]},
+          "components": {
+            "type": "array",
+            "maxItems": 10000,
+            "items": {
+              "type": "object",
+              "properties": {
+                "reference": {"type": "string", "minLength": 1, "maxLength": 256},
+                "value": {"type": "string", "minLength": 1, "maxLength": 256},
+                "part_number": {"type": "string", "minLength": 1, "maxLength": 256},
+                "manufacturer": {"type": "string", "minLength": 1, "maxLength": 256}
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,40 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "branch.json",
+  "type": "object",
+  "required": ["branch", "app", "format", "app_version", "content_hash"],
+  "properties": {
+    "schema": {"type": "integer", "const": 1},
+    "branch": {"type": "string", "pattern": "^(docs/)?[a-z0-9]([a-z0-9-]{0,30}[a-z0-9])?$"},
+    "app": {"type": "string", "minLength": 1},
+    "format": {"type": "string", "pattern": "^[0-9]+\\.[0-9]+$"},
+    "app_version": {"type": "string", "minLength": 1},
+    "content_hash": {"type": "string", "pattern": "^[0-9a-f]{64}$"},
+    "depends": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["branch", "hash", "format", "artifact", "artifact_version"],
+        "properties": {
+          "branch": {"type": "string"},
+          "hash": {"type": "string", "pattern": "^[0-9a-f]{64}$"},
+          "format": {"type": "string", "pattern": "^[0-9]+\\.[0-9]+$"},
+          "artifact": {"type": "string", "minLength": 1},
+          "artifact_version": {"type": "integer", "minimum": 0},
+          "uses": {"type": "array", "items": {"type": "string"}}
+        }
+      }
+    },
+    "seal": {"type": ["object", "null"]},
+    "signature": {"type": ["object", "null"]},
+    "encryption": {
+      "type": ["object", "null"],
+      "required": ["algorithm", "key_id"],
+      "properties": {
+        "algorithm": {"type": "string"},
+        "key_id": {"type": "string"},
+        "parameters": {"type": ["object", "null"]}
+      }
+    }
+  }
+}

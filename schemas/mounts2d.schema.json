@@ -1,0 +1,12 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "mounts2d, version 1",
+  "type": "object",
+  "required": ["artifact", "version", "units", "mounts"],
+  "properties": {
+    "artifact": {"const": "mounts2d"},
+    "version": {"const": 1},
+    "units": {"const": "nm"},
+    "mounts": {"type": "array", "items": {"type": "object", "required": ["id", "name", "x", "y", "bore_diameter", "outer_diameter", "height"], "properties": {"id": {"type": "string"}, "name": {"type": "string"}, "x": {"type": "integer"}, "y": {"type": "integer"}, "bore_diameter": {"type": "integer"}, "outer_diameter": {"type": "integer"}, "height": {"type": "integer"}, "board_hole": {"type": ["string", "null"]}}}}
+  }
+}

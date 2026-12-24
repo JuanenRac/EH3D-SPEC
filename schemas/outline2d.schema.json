@@ -1,0 +1,18 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "outline2d, version 1",
+  "type": "object",
+  "required": ["artifact", "version", "units", "outline", "thickness"],
+  "properties": {
+    "artifact": {"const": "outline2d"},
+    "version": {"const": 1},
+    "units": {"const": "nm"},
+    "outline": {"type": "array", "minItems": 3, "items": {"$ref": "#/$defs/pair"}},
+    "thickness": {"type": "integer"},
+    "tallest": {"type": "integer"},
+    "holes": {"type": "array", "items": {"type": "object", "required": ["name", "x", "y", "diameter"], "properties": {"id": {"type": "string"}, "name": {"type": "string", "maxLength": 64}, "x": {"type": "integer"}, "y": {"type": "integer"}, "diameter": {"type": "integer"}}}},
+    "parts": {"type": "array", "maxItems": 10000, "items": {"type": "object", "required": ["name", "x", "y", "width", "depth", "height"], "properties": {"name": {"type": "string", "maxLength": 64}, "x": {"type": "integer"}, "y": {"type": "integer"}, "width": {"type": "integer"}, "depth": {"type": "integer"}, "height": {"type": "integer"}, "side": {"enum": ["top", "bottom"]}}}},
+    "connectors": {"type": "array", "maxItems": 1000, "items": {"type": "object", "required": ["name", "edge", "at", "width", "height", "above"], "properties": {"name": {"type": "string", "maxLength": 64}, "edge": {"enum": ["front", "back", "left", "right"]}, "at": {"type": "integer"}, "width": {"type": "integer"}, "height": {"type": "integer"}, "above": {"type": "integer"}}}}
+  },
+  "$defs": {"pair": {"type": "array", "minItems": 2, "maxItems": 2, "items": {"type": "integer"}}}
+}

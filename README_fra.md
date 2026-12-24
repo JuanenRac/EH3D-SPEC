@@ -1,0 +1,43 @@
+# EH3D-SPEC
+
+La spécification du fichier de projet `.eh3d`, version 1.0 : un seul fichier qui contient tout le projet, avec une branche pour chaque programme.
+
+Le texte normatif est en anglais, dans [`spec/`](spec/). Ce README n'est qu'une traduction de la page d'accueil.
+
+Langues : [English](README.md) | [Español](README_spa.md) | [Deutsch](README_deu.md) | **Français** | [Italiano](README_ita.md) | [日本語](README_jpn.md) | [Português](README_por.md) | [中文](README_zho.md)
+
+## Contenu
+
+| Chemin | Ce que c'est |
+| --- | --- |
+| [`spec/`](spec/) | Les chapitres : conteneur, enregistrements, sécurité, limites et codes, versions, registre et points ouverts |
+| [`spec/branches/`](spec/branches/) | Un chapitre par format de branche |
+| [`schemas/`](schemas/) | Schémas JSON |
+| [`vectors/`](vectors/) | Fichiers valides et non valides avec le résultat attendu (`vectors.json`) |
+| [`tools/`](tools/) | Générateur de vecteurs et validateur (Python 3, bibliothèque standard seule) |
+
+## Utilisation
+
+```
+py -3 tools/validate.py project.eh3d
+py -3 tools/make_vectors.py
+py -3 tests/test_validate.py
+```
+
+Le validateur se termine par `VERIFY=PASS` (code 0) ou `VERIFY=FAIL` (code 2). Il ne déchiffre pas les branches et ne juge pas le contenu des fichiers des programmes.
+
+## État du projet
+
+| Domaine | État |
+| --- | --- |
+| Spécification 1.0 | 🟡 |
+| Schémas | 🟡 |
+| Vecteurs de conformité (hors chiffrement) | 🟢 |
+| Validateur | 🟢 |
+| Vecteurs de chiffrement | ⚪ |
+
+## Licence
+
+Le texte de la spécification (`spec/`, les README et `schemas/`) est sous licence [CC BY 4.0](LICENSE-DOCS). Les scripts de `tools/` et `tests/`, et les vecteurs qu'ils produisent, sont sous [GPL-3.0-or-later](LICENSE).
+
+Copyright (C) 2026 JuanenRac (Electro Hobby 3D) <electrohobby3d@gmail.com>

@@ -1,0 +1,12 @@
+# Shared branches: `common`, `docs/<name>`, `attachments`, extensions and audit
+
+| Branch | Who writes | Content |
+| --- | --- | --- |
+| `common` | any program | `meta/meta.json` (chapter 3.1) and other files of the project as a whole |
+| `docs/project` | any program | documents of the project, with `index.json` (chapter 3.2) |
+| `docs/<program>` | that program | its documents, with `index.json` |
+| `attachments` | any program, only through the rules of chapter 3.4 | files attached to the project |
+| `x-<name>` | anybody | anything; no `branch.json` is required, it is not listed in the index, not hashed per branch, not judged |
+| `audit/` | writers that are asked to | `log.jsonl` (chapter 2.9); not a branch |
+
+Extension folders and `audit/` are listed in `integrity.json` like every entry. Extension folders are covered by the project content hash; a signature does not cover them.

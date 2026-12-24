@@ -1,0 +1,39 @@
+# 3. Shared branches and optional records
+
+Every record of this chapter is optional. When one is present it MUST be valid, or the finding is `015`. Records of an encrypted branch are not checked. A text in several languages is an object whose keys are `en`, `es`, `de`, `fr`, `it`, `ja`, `zh` and `pt-PT`; other keys are not allowed, a non-empty text MUST have `en`, and a text MUST NOT contain control characters other than a line feed.
+
+## 3.1 common/meta/meta.json
+
+Schema: `schemas/meta.schema.json`. Title and description (texts), authors `{name, contact?}` (the name not empty), licence (SPDX identifier or expression: letters, digits, space, `.-+()`, at most 128), tags, revision, customer, standards, materials, links `{title, url}` with an `http://` or `https://` address without spaces or control characters.
+
+`common` MAY hold other files (a passport, notes). Their formats are not fixed by this version.
+
+## 3.2 docs/<name>/index.json
+
+Schema: `schemas/doc-index.schema.json`. Each document: `path` (a safe name of a file of that branch), `kind`, `title`, `lang?`, `translation_of?`. The kind MUST agree with the extension: `markdown` (md), `pdf`, `image` (png, jpg, jpeg, webp, svg), `text` (txt), `report` (json). A path is listed once. A translation names another document of the index in another language.
+
+## 3.3 <branch>/origin/report.json
+
+Schema: `schemas/conversion-report.schema.json`. A program that imports a file of another format SHOULD keep the original under `origin/` in its own branch and write this report: `source {format, name, sha256, size}`, `converter {name, version}`, `original?` (the name under `origin/`), `read`, `not_read`, `export_losses` (lists of `{item, count, reason?}`). When `original` is present, that file MUST be in the branch with the announced size and hash, and `source.name` and `converter.name` MUST NOT be empty.
+
+## 3.4 The attachments branch
+
+`attachments/` is shared. Format `1.0`; a program that handles attachments MUST refuse another major, or a greater minor (`024`).
+
+```
+attachments/branch.json
+attachments/index.json
+attachments/blobs/<sha256>/00000, 00001, ...
+```
+
+Schema: `schemas/attachment-index.schema.json`. The index MUST exist whenever the branch exists (`015`).
+
+* The identifier is the SHA-256 of the content; it is listed once.
+* `name` is a safe file name (no folder, at most 150 bytes of UTF-8).
+* `storage` is `inside` or `link`. A link has an `url`. An `url` starts with `https://` or `http://`, has no user or password, no space and no control character, and is at most 2048 bytes.
+* An attachment inside is stored in parts of 32 MiB by default (a part is never above 256 MiB), numbered with five digits from 0. The sizes of the parts MUST add up to `size`; with one part its hash MUST equal the identifier.
+* `kind`: `pdf`, `markdown`, `text`, `image`, `report`, `office`, `project`, `cad`, `video`, `audio`, `archive`, `other`. A reader MUST treat an unknown kind as `other`.
+* `components` links it to parts of a design. Each link names exactly one of `reference` (compared without case), `value` (exact) or `part_number` (without case); `manufacturer` goes only with `part_number`. Each text is at most 256 bytes. A link with none of these but with unknown members is kept.
+* At most 10000 attachments, and 10000 links each. One attachment is at most 1 GiB by default (a program MAY change that limit).
+
+A program MUST NOT run, open or download anything by itself. A file that is dangerous or of an unknown kind (decided from the record and again from the name and content) is extracted or opened only after a person agrees.

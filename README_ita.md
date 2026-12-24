@@ -1,0 +1,43 @@
+# EH3D-SPEC
+
+La specifica del file di progetto `.eh3d`, versione 1.0: un solo file con l'intero progetto e un ramo per ogni programma.
+
+Il testo normativo è in inglese, in [`spec/`](spec/). Questo README è solo una traduzione della pagina iniziale.
+
+Lingue: [English](README.md) | [Español](README_spa.md) | [Deutsch](README_deu.md) | [Français](README_fra.md) | **Italiano** | [日本語](README_jpn.md) | [Português](README_por.md) | [中文](README_zho.md)
+
+## Contenuto
+
+| Percorso | Che cos'è |
+| --- | --- |
+| [`spec/`](spec/) | I capitoli: contenitore, record, sicurezza, limiti e codici, versioni, registro e punti aperti |
+| [`spec/branches/`](spec/branches/) | Un capitolo per formato di ramo |
+| [`schemas/`](schemas/) | Schemi JSON |
+| [`vectors/`](vectors/) | File validi e non validi con il risultato atteso (`vectors.json`) |
+| [`tools/`](tools/) | Generatore dei vettori e validatore (Python 3, solo libreria standard) |
+
+## Uso
+
+```
+py -3 tools/validate.py project.eh3d
+py -3 tools/make_vectors.py
+py -3 tests/test_validate.py
+```
+
+Il validatore termina con `VERIFY=PASS` (uscita 0) o `VERIFY=FAIL` (uscita 2). Non decifra i rami e non giudica il contenuto dei file dei programmi.
+
+## Stato del progetto
+
+| Area | Stato |
+| --- | --- |
+| Specifica 1.0 | 🟡 |
+| Schemi | 🟡 |
+| Vettori di conformità (esclusa la cifratura) | 🟢 |
+| Validatore | 🟢 |
+| Vettori di cifratura | ⚪ |
+
+## Licenza
+
+Il testo della specifica (`spec/`, i README e `schemas/`) è concesso con licenza [CC BY 4.0](LICENSE-DOCS). Gli script di `tools/` e `tests/`, e i vettori che producono, con [GPL-3.0-or-later](LICENSE).
+
+Copyright (C) 2026 JuanenRac (Electro Hobby 3D) <electrohobby3d@gmail.com>

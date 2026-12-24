@@ -1,0 +1,43 @@
+# EH3D-SPEC
+
+プロジェクトファイル `.eh3d` の仕様、バージョン 1.0 です。1つのファイルにプロジェクト全体を収め、プログラムごとに1つのブランチを持ちます。
+
+規定となる本文は英語で、[`spec/`](spec/) にあります。この README はトップページの翻訳にすぎません。
+
+言語: [English](README.md) | [Español](README_spa.md) | [Deutsch](README_deu.md) | [Français](README_fra.md) | [Italiano](README_ita.md) | **日本語** | [Português](README_por.md) | [中文](README_zho.md)
+
+## 内容
+
+| パス | 説明 |
+| --- | --- |
+| [`spec/`](spec/) | 各章: コンテナ、レコード、セキュリティ、上限とコード、バージョン、登録簿、未確定事項 |
+| [`spec/branches/`](spec/branches/) | ブランチ形式ごとの章 |
+| [`schemas/`](schemas/) | JSON スキーマ |
+| [`vectors/`](vectors/) | 正しいファイルと誤ったファイル、期待される結果 (`vectors.json`) |
+| [`tools/`](tools/) | ベクター生成ツールと検証ツール (Python 3、標準ライブラリのみ) |
+
+## 使い方
+
+```
+py -3 tools/validate.py project.eh3d
+py -3 tools/make_vectors.py
+py -3 tests/test_validate.py
+```
+
+検証ツールは `VERIFY=PASS` (終了コード 0) または `VERIFY=FAIL` (終了コード 2) で終わります。ブランチの復号はせず、各プログラムのファイルの中身は判定しません。
+
+## プロジェクトの状況
+
+| 分野 | 状況 |
+| --- | --- |
+| 仕様 1.0 | 🟡 |
+| スキーマ | 🟡 |
+| 適合性テストベクター (暗号化を除く) | 🟢 |
+| 検証ツール | 🟢 |
+| 暗号化のベクター | ⚪ |
+
+## ライセンス
+
+仕様の文章 (`spec/`、README、`schemas/`) は [CC BY 4.0](LICENSE-DOCS) です。`tools/` と `tests/` のスクリプト、およびそれらが生成するベクターは [GPL-3.0-or-later](LICENSE) です。
+
+Copyright (C) 2026 JuanenRac (Electro Hobby 3D) <electrohobby3d@gmail.com>

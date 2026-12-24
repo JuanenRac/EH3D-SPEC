@@ -1,0 +1,23 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "docs/<name>/index.json",
+  "type": "object",
+  "required": ["documents"],
+  "properties": {
+    "schema": {"type": "integer"},
+    "documents": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["path", "kind", "title"],
+        "properties": {
+          "path": {"type": "string", "minLength": 1},
+          "kind": {"enum": ["markdown", "pdf", "image", "text", "report"]},
+          "title": {"type": ["string", "object"]},
+          "lang": {"type": ["string", "null"]},
+          "translation_of": {"type": ["string", "null"]}
+        }
+      }
+    }
+  }
+}

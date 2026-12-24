@@ -1,0 +1,55 @@
+# 5. Limits and diagnostic codes
+
+## 5.1 Limits of a `.eh3d` file (version 1.0)
+
+| Limit | Value | Code |
+| --- | --- | --- |
+| Entries | 50000 | `011` |
+| Bytes of a name | 240 | `001` |
+| Total uncompressed bytes | 4 GiB minus 1 | `011` |
+| One entry | 256 MiB | `011` |
+| One entry under `cad/`, `3dp/`, `cnc/`, `pnp/`, `laser/`, `manufacturing/` | 1 GiB | `011` |
+| A record read into memory (`project.json`, `branch.json`, optional records) | 16 MiB | `011` |
+| Audit log | 64 MiB | `011` |
+| Time and memory of a strict reading in the suite | 120 s, 256 MiB | `012` |
+
+A reader MUST enforce the size limits on the announced sizes before decompressing and again while decompressing; an entry that gives another size than announced is `007`. The time and memory budget is a property of a reader and not of a file.
+
+## 5.2 Codes
+
+A code never changes its meaning. A code is never reused. All are errors except `019`, which is a warning.
+
+| Code | Title | When |
+| --- | --- | --- |
+| `EH3D-PKG-001` | Invalid entry name | Name rules (1.2) |
+| `EH3D-PKG-002` | Duplicate entry name | Also differing only in case or normalisation |
+| `EH3D-PKG-003` | Link, device or special entry | |
+| `EH3D-PKG-004` | Explicit directory entry | |
+| `EH3D-PKG-005` | ZIP64 records not allowed | |
+| `EH3D-PKG-006` | Encrypted entry or compression method not allowed | |
+| `EH3D-PKG-007` | Damaged archive | Also data after the end, several disks, CRC or size mismatch |
+| `EH3D-PKG-008` | General-purpose flags not allowed | |
+| `EH3D-PKG-009` | Entry outside the allowed roots or required entry missing | |
+| `EH3D-PKG-010` | Integrity record missing, incomplete or different | |
+| `EH3D-PKG-011` | Limit exceeded | |
+| `EH3D-PKG-012` | Time or memory budget exceeded | |
+| `EH3D-PKG-013` | Format version newer than supported | |
+| `EH3D-PKG-014` | Atomic replacement failed | Writing only |
+| `EH3D-PKG-015` | Branch or project record missing or invalid | |
+| `EH3D-PKG-016` | Branch content hash differs from its record | |
+| `EH3D-PKG-017` | Write to a branch of another application refused | Writing only |
+| `EH3D-PKG-018` | Reference between branches invalid or dangling | |
+| `EH3D-PKG-019` | Derived data out of date | Warning |
+| `EH3D-PKG-020` | Branch or project sealed read-only | Writing only |
+| `EH3D-PKG-021` | Signature does not verify | |
+| `EH3D-PKG-022` | Signature required but missing or its key unknown | |
+| `EH3D-PKG-023` | Branch encrypted and its key not available | |
+| `EH3D-PKG-024` | Branch format version newer than supported | |
+| `EH3D-PKG-025` | File changed on disk since it was read | Writing only |
+| `EH3D-PKG-026` | Signature there already and its replacement not agreed | Writing only |
+
+## 5.3 Refusals and findings
+
+Codes 001 to 013 refuse the whole file, as do 015 when `project.json` cannot be read and 009 or 010 as stated above. The others are findings about one branch or about the project: the file opens and the rest stays usable.
+
+When a file has several defects, a reader reports at least one of them; which one is not fixed, except that the checks run in this order: ZIP structure and entries (chapter 1), required records, `project.json` and its versions, entry roots, integrity, then the findings.

@@ -1,0 +1,27 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "pcb/schematic.json, format 1.0",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["name", "symbols", "parts", "nets"],
+  "properties": {
+    "name": {"type": "string"},
+    "symbols": {"type": "object", "additionalProperties": {"type": "object", "required": ["name", "pins"], "properties": {"name": {"type": "string"}, "pins": {"type": "object", "additionalProperties": {"type": "object", "required": ["number"]}}}}},
+    "parts": {"type": "object", "additionalProperties": {"type": "object", "required": ["refdes", "value", "symbol"]}},
+    "nets": {"type": "object", "additionalProperties": {"type": "object", "required": ["name", "pins"], "properties": {"pins": {"type": "array", "items": {"type": "object", "required": ["part", "pin"]}}}}},
+    "sheets": {"type": "object"},
+    "wires": {"type": "object"},
+    "pin_kinds": {"type": "object", "additionalProperties": {"enum": ["input", "output", "bidirectional", "tri_state", "passive", "power_in", "power_out", "open_collector", "not_connected"]}},
+    "labels": {"type": "object"},
+    "junctions": {"type": "object"},
+    "power_ports": {"type": "object"},
+    "mirrored": {"type": "array", "items": {"type": "string"}},
+    "sheet_blocks": {"type": "object"},
+    "hier_pins": {"type": "object"},
+    "sheet_ports": {"type": "object"},
+    "buses": {"type": "object"},
+    "bus_entries": {"type": "object"},
+    "bus_aliases": {"type": "object"},
+    "bus_join": {"enum": ["pins", "name"]}
+  }
+}

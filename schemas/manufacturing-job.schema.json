@@ -1,0 +1,22 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "manufacturing/project.json (both shapes)",
+  "type": "object",
+  "required": ["layers"],
+  "properties": {
+    "name": {"type": "string"},
+    "layers": {
+      "type": "array",
+      "maxItems": 256,
+      "items": {
+        "type": "object",
+        "required": ["path"],
+        "properties": {
+          "path": {"type": "string", "pattern": "^layers/.+"},
+          "kind": {"enum": ["copper", "solder_mask", "silkscreen", "paste", "outline", "drill", "other"]},
+          "name": {"type": "string"}
+        }
+      }
+    }
+  }
+}

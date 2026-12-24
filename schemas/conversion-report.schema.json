@@ -1,0 +1,30 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "<branch>/origin/report.json",
+  "type": "object",
+  "required": ["source", "converter"],
+  "properties": {
+    "schema": {"type": "integer"},
+    "source": {
+      "type": "object",
+      "required": ["name", "sha256"],
+      "properties": {
+        "format": {"type": "string"},
+        "name": {"type": "string", "minLength": 1},
+        "sha256": {"type": "string", "pattern": "^[0-9a-f]{64}$"},
+        "size": {"type": "integer", "minimum": 0}
+      }
+    },
+    "converter": {"type": "object", "required": ["name"], "properties": {"name": {"type": "string", "minLength": 1}, "version": {"type": "string"}}},
+    "original": {"type": ["string", "null"]},
+    "read": {"$ref": "#/$defs/items"},
+    "not_read": {"$ref": "#/$defs/items"},
+    "export_losses": {"$ref": "#/$defs/items"}
+  },
+  "$defs": {
+    "items": {
+      "type": "array",
+      "items": {"type": "object", "required": ["item", "count"], "properties": {"item": {"type": "string"}, "count": {"type": "integer", "minimum": 0}, "reason": {"type": ["string", "null"]}}}
+    }
+  }
+}

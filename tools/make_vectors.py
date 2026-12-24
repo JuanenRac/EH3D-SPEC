@@ -1,0 +1,339 @@
+# EH3D-SPEC - tools/make_vectors.py
+# Copyright (C) 2026 JuanenRac (Electro Hobby 3D) <electrohobby3d@gmail.com>
+# GPL-3.0-or-later - see LICENSE
+"""Writes the conformance vectors in vectors/. All content is synthetic.
+
+The output is the same bytes on every computer: the entries use uncompressed
+deflate blocks, fixed times and a fixed, public test key.
+"""
+import json
+import os
+import shutil
+import struct
+import sys
+import zlib
+
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import canonical
+import ed25519
+
+ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "vectors")
+# A test key that is public on purpose. It protects nothing.
+SEED = bytes(range(32))
+PUBLIC = ed25519.public_key(SEED)
+KEY_ID = "ed25519:" + canonical.sha256(PUBLIC)[:32]
+ZERO = "0" * 64
+
+
+def deflate_stored(data):
+    out, blocks = bytearray(), [data[i:i + 65535] for i in range(0, len(data), 65535)] or [b""]
+    for number, block in enumerate(blocks):
+        out.append(1 if number == len(blocks) - 1 else 0)
+        out += struct.pack("<2H", len(block), len(block) ^ 0xFFFF) + block
+    return bytes(out)
+
+
+def zip_bytes(entries, change=None, count=None, tail=b""):
+    """entries: [(name, data)]; change: {name: {field: value}} to break one."""
+    body, directory = bytearray(), bytearray()
+    for name, data in entries:
+        raw = name.encode("utf-8")
+        item = {"flags": 0 if raw.isascii() else 0x0800, "method": 8, "crc": zlib.crc32(data),
+                "size": len(data), "external": 0o100644 << 16, "extra": b"", "packed": None}
+        item.update((change or {}).get(name, {}))
+        packed = item["packed"] if item["packed"] is not None else (deflate_stored(data) if item["method"] == 8 else data)
+        common = struct.pack("<5H3I", 20, item["flags"], item["method"], 0, 0x0021, item["crc"], len(packed), item["size"])
+        offset = len(body)
+        body += b"PK\x03\x04" + common + struct.pack("<2H", len(raw), 0) + raw + packed
+        directory += b"PK\x01\x02" + struct.pack("<H", 0x0314) + common
+        directory += struct.pack("<5H2I", len(raw), len(item["extra"]), 0, 0, 0, item["external"], offset)
+        directory += raw + item["extra"]
+    total = len(entries) if count is None else count
+    end = b"PK\x05\x06" + struct.pack("<4H2IH", 0, 0, total, total, len(directory), len(body), 0)
+    return bytes(body + directory) + end + tail
+
+
+def js(value):
+    return canonical.data(value)
+
+
+def pretty(value):
+    return (json.dumps(value, indent=2, ensure_ascii=False) + "\n").encode("utf-8")
+
+
+def project(branches=None, record=None, index=None, extra=None, sign=(), sign_project=False,
+            after_sign=None, drop_index=()):
+    """Build the entries of a project.
+
+    branches: {id: {"files": {}, "record": {}, "depends": [(source, artifact, uses)], "no_record": bool}}
+    """
+    branches = branches or {}
+    hashes = {b: canonical.content_hash(spec["files"]) for b, spec in branches.items()}
+    files, listing = {}, []
+    for branch, spec in branches.items():
+        for name, data in spec["files"].items():
+            files["%s/%s" % (branch, name)] = data
+        if branch.startswith("x-"):
+            continue
+        app = branch.split("/")[-1]
+        body = {"schema": 1, "branch": branch, "app": app, "format": "1.0", "app_version": "0.1.0",
+                "content_hash": hashes[branch]}
+        depends = [{"branch": s, "hash": hashes.get(s, ZERO), "format": "1.0", "artifact": a,
+                    "artifact_version": 1, "uses": u} for s, a, u in spec.get("depends", [])]
+        if depends:
+            body["depends"] = depends
+        body.update(spec.get("record", {}))
+        if branch in sign:
+            signature = ed25519.sign(SEED, canonical.signing_message("eh3d-branch-signature-v1", body))
+            body["signature"] = {"algorithm": "ed25519", "key_id": KEY_ID, "value": signature.hex()}
+        if after_sign and branch in after_sign:
+            body.update(after_sign[branch])
+        if not spec.get("no_record"):
+            files[branch + "/branch.json"] = js(body)
+        if branch not in drop_index:
+            listing.append({"id": branch, "app": body["app"], "format": body["format"],
+                            "app_version": body["app_version"], "content_hash": hashes[branch]})
+    head = {"schema": 1, "format_version": "1.0.0", "container_version": "1.0",
+            "id": "00000000-0000-4000-8000-000000000001", "name": "Synthetic test project",
+            "units": "millimetres", "created": "2000-01-01T00:00:00Z", "modified": "2000-01-01T00:00:00Z",
+            "branches": sorted(listing, key=lambda i: i["id"])}
+    head.update(index or {})
+    head.update(record or {})
+    if sign_project:
+        signature = ed25519.sign(SEED, canonical.signing_message("eh3d-project-signature-v1", head))
+        head["signature"] = {"algorithm": "ed25519", "key_id": KEY_ID, "value": signature.hex()}
+    files.update(extra or {})
+    files["project.json"] = js(head)
+    return files
+
+
+def seal_entries(files, skip_listing=(), wrong=()):
+    listed = {n: {"sha256": ZERO if n in wrong else canonical.sha256(d), "size": len(d)}
+              for n, d in files.items() if n not in skip_listing}
+    order = sorted((n for n in files if n != "project.json"), key=lambda n: n.encode("utf-8"))
+    order += [n for n in ("project.json",) if n in files]
+    return [(n, files[n]) for n in order] + [("integrity.json", js({"algorithm": "sha256", "files": listed}))]
+
+
+def build(files, **zip_options):
+    return zip_bytes(seal_entries(files), **zip_options)
+
+
+def outline():
+    return {"artifact": "outline2d", "version": 1, "units": "nm", "thickness": 1600000,
+            "outline": [[0, 0], [40000000, 0], [40000000, 30000000], [0, 30000000]]}
+
+
+def board():
+    return {"name": "synthetic", "outline": [{"x_nm": 0, "y_nm": 0}, {"x_nm": 40000000, "y_nm": 0},
+                                              {"x_nm": 40000000, "y_nm": 30000000}],
+            "layers": {}, "nets": {}, "footprints": {}, "components": {}, "pad_nets": [], "tracks": {},
+            "vias": {}, "zones": {}}
+
+
+def pcb_branch():
+    return {"files": {"board.json": js(board()), "outline2d.json": js(outline())}}
+
+
+def cad_branch():
+    return {"files": {"board/outline2d.json": js(outline()),
+                      "mounts2d.json": js({"artifact": "mounts2d", "version": 1, "units": "nm", "mounts": []})},
+            "depends": [("pcb", "outline2d", ["board/outline2d.json"])]}
+
+
+def two():
+    return {"pcb": pcb_branch(), "cad": cad_branch()}
+
+
+def docs_branches():
+    meta = {"schema": 1, "title": {"en": "Synthetic", "es": "Sintetico"}, "authors": [{"name": "Test"}],
+            "license": "CC-BY-4.0", "links": [{"title": "site", "url": "https://example.com/"}]}
+    index = {"schema": 1, "documents": [
+        {"path": "guide.en.md", "kind": "markdown", "title": "Guide", "lang": "en"},
+        {"path": "guide.es.md", "kind": "markdown", "title": "Guia", "lang": "es", "translation_of": "guide.en.md"}]}
+    return {"common": {"files": {"meta/meta.json": pretty(meta)}},
+            "docs/project": {"files": {"index.json": js(index), "guide.en.md": b"# Guide\n",
+                                       "guide.es.md": b"# Guia\n"}}}
+
+
+def attachment_branch():
+    content = b"synthetic attachment\n"
+    digest = canonical.sha256(content)
+    index = {"schema": 1, "attachments": [
+        {"sha256": digest, "name": "note.txt", "size": len(content), "kind": "text", "storage": "inside",
+         "components": [{"reference": "R1"}]},
+        {"sha256": canonical.sha256(b"https://example.com/datasheet.pdf"), "name": "datasheet.pdf", "kind": "pdf",
+         "storage": "link", "url": "https://example.com/datasheet.pdf"}]}
+    return {"attachments": {"files": {"index.json": pretty(index), "blobs/%s/00000" % digest: content}}}
+
+
+def origin_branch(size_error=0):
+    original = b"synthetic original\n"
+    report = {"schema": 1, "source": {"format": "example", "name": "board.example",
+                                      "sha256": canonical.sha256(original), "size": len(original) + size_error},
+              "converter": {"name": "make-vectors", "version": "1.0"}, "original": "origin/board.example",
+              "read": [{"item": "parts", "count": 0}], "not_read": [], "export_losses": []}
+    return {"pcb": {"files": {"board.json": js(board()), "origin/board.example": original,
+                              "origin/report.json": js(report)}}}
+
+
+def vectors():
+    """Yield (group, name, description, bytes, open, findings, options)."""
+    def ok(name, description, blob, findings=(), **options):
+        return ("valid", name, description, blob, "ok", list(findings), options)
+
+    def refused(name, description, blob, number):
+        return ("invalid", name, description, blob, "EH3D-PKG-%03d" % number, [], {})
+
+    def finding(name, description, blob, found, **options):
+        return ("invalid", name, description, blob, "ok",
+                [["EH3D-PKG-%03d" % n, b] for n, b in found], options)
+
+    base = project()
+    yield ok("minimal", "A project without branches", build(base))
+    yield ok("two-branches", "pcb and cad with a reference", build(project(two())))
+    yield ok("program-record", "A 3dp branch with its program record", build(project(
+        {"3dp": {"files": {"3dp.json": pretty({"schema": 1, "plate": "plate/plate.json"}),
+                           "plate/plate.json": pretty({"parts": []})}}})))
+    yield ok("unknown-branch-and-extension", "A branch nobody knows and an x- folder", build(project(
+        {"later": {"files": {"data.bin": b"\x00\x01"}}, "x-other": {"files": {"note.txt": b"kept\n"}}})))
+    yield ok("meta-and-documents", "common/meta and docs/project", build(project(docs_branches())))
+    yield ok("attachments", "One file inside and one link", build(project(attachment_branch())))
+    yield ok("origin-report", "An import with its original and report", build(project(origin_branch())))
+    yield ok("manufacturing-job", "A job in the launcher shape", build(project(
+        {"manufacturing": {"files": {"manufacturing.json": pretty({"schema": 1}),
+                                     "project.json": pretty({"name": "job", "layers": [{"path": "layers/top.gbr",
+                                                                                        "kind": "copper"}],
+                                                             "zero": {"x": 0, "y": 0}}),
+                                     "layers/top.gbr": b"M02*\n"}}})))
+    audit = canonical.data({"action": "save", "app": "pcb", "app_version": "0.1.0",
+                            "at": "2000-01-01T00:00:00Z", "branch": "pcb"})
+    yield ok("audit-log", "With audit/log.jsonl", build(project({"pcb": pcb_branch()}, extra={"audit/log.jsonl": audit})))
+    yield ok("newer-patch", "format_version 1.0.9 is read", build(project(record={"format_version": "1.0.9"})))
+    yield ok("unknown-members", "Unknown members in the records", build(project(
+        {"cnc": {"files": {"a.txt": b"a\n"}, "record": {"later": {"value": 1}}}}, record={"later": [1, 2]})))
+    loose = project()
+    loose["project.json"] = pretty(json.loads(loose["project.json"]))
+    yield ok("not-canonical", "An indented project.json is read", build(loose))
+    yield ok("sealed", "A sealed project opens", build(project(record={"seal": {"by": "test", "at": "2000-01-01"}})))
+    signed = build(project(two(), sign=("pcb", "cad"), sign_project=True))
+    yield ok("signed", "Branch and project signatures", signed, pubkey=True, require_signed=["cad", "pcb"],
+             require_project=True)
+    yield ok("signed-without-key", "Signatures not judged without the key", signed)
+    yield ok("encrypted-branch", "An encrypted branch is not decrypted to open (opaque bytes)", build(project(
+        {"cad": {"files": {"project.phoenixproj": b"\x01" + bytes(56)},
+                 "record": {"encryption": {"algorithm": "xchacha20-poly1305", "key_id": "test",
+                                           "parameters": {"kdf": "argon2id-v19", "m": 65536, "t": 3, "p": 1,
+                                                          "salt": "0" * 32}}}}})))
+    stale = project(two())
+    record = json.loads(stale["cad/branch.json"])
+    record["depends"][0]["hash"] = "1" * 64
+    stale["cad/branch.json"] = js(record)
+    yield ok("stale-reference", "The source changed after the data was derived", build(stale),
+             [["EH3D-PKG-019", "cad"]])
+
+    good = seal_entries(base)
+    yield refused("data-after-end", "Bytes after the end record", zip_bytes(good, tail=b"x"), 7)
+    yield refused("truncated", "The file is cut", zip_bytes(good)[:-30], 7)
+    yield refused("crc-mismatch", "Wrong CRC", zip_bytes(good, change={"project.json": {"crc": 1}}), 7)
+    yield refused("size-mismatch", "The entry gives more bytes than announced",
+                  zip_bytes(good, change={"project.json": {"size": 5}}), 7)
+    yield refused("too-large", "An entry announced above the limit",
+                  zip_bytes(good, change={"project.json": {"size": 300 * 1024 * 1024}}), 11)
+    yield refused("too-many-entries", "More entries announced than the limit", zip_bytes(good, count=50001), 11)
+    yield refused("stored-method", "A stored entry", zip_bytes(good, change={"project.json": {"method": 0}}), 6)
+    yield refused("zip-encryption", "An encrypted entry", zip_bytes(good, change={"project.json": {"flags": 1}}), 6)
+    yield refused("flags", "A reserved flag", zip_bytes(good, change={"project.json": {"flags": 0x0010}}), 8)
+    yield refused("symbolic-link", "A Unix symbolic link",
+                  zip_bytes(good, change={"project.json": {"external": 0o120777 << 16}}), 3)
+    yield refused("zip64-extra", "A ZIP64 extra field", zip_bytes(
+        good, change={"project.json": {"extra": struct.pack("<2HQ", 1, 8, 1)}}), 5)
+
+    def with_entry(name, data=b"x", **change):
+        files = project()
+        files[name] = data
+        return zip_bytes(seal_entries(files), change={name: change} if change else None)
+
+    yield refused("directory-entry", "An explicit directory", with_entry("x-a/", b""), 4)
+    yield refused("parent-path", "A .. part", with_entry("x-a/../b"), 1)
+    yield refused("backslash", "A backslash", with_entry("x-a\\b"), 1)
+    yield refused("reserved-name", "A Windows device name", with_entry("x-a/nul.txt"), 1)
+    yield refused("trailing-dot", "A part ending in a dot", with_entry("x-a/b."), 1)
+    yield refused("name-without-utf8-flag", "A non-ASCII name without the flag", with_entry("x-a/\u00e9", flags=0), 1)
+    twice = project()
+    twice["x-a/File"] = b"1"
+    twice["x-a/file"] = b"2"
+    yield refused("duplicate-name", "Names differing only in case", build(twice), 2)
+    yield refused("outside-roots", "A file at the top level", with_entry("readme.txt"), 9)
+    yield refused("no-project-json", "project.json is missing", zip_bytes(seal_entries({"x-a/b": b"1"})), 9)
+    yield refused("no-integrity", "integrity.json is missing", zip_bytes(good[:-1]), 10)
+    yield refused("wrong-digest", "A listed hash differs", zip_bytes(seal_entries(base, wrong=("project.json",))), 10)
+    extra = project()
+    extra["x-a/b"] = b"1"
+    yield refused("unlisted-entry", "An entry that is not listed",
+                  zip_bytes(seal_entries(extra, skip_listing=("x-a/b",))), 10)
+    yield refused("newer-major", "format_version 2.0.0", build(project(record={"format_version": "2.0.0"})), 13)
+    yield refused("newer-minor", "format_version 1.1.0", build(project(record={"format_version": "1.1.0"})), 13)
+    yield refused("newer-schema", "project.json schema 2", build(project(record={"schema": 2})), 13)
+    yield refused("newer-container", "container_version 2.0", build(project(record={"container_version": "2.0"})), 13)
+    broken = project()
+    broken["project.json"] = b"{\n"
+    yield refused("project-not-json", "project.json is not JSON", build(broken), 15)
+    yield refused("bad-format-version", "format_version is not a version",
+                  build(project(record={"format_version": "one"})), 15)
+
+    one = {"cnc": {"files": {"a.txt": b"a\n"}}}
+    yield finding("branch-record-missing", "A branch without branch.json",
+                  build(project({"cnc": {"files": {"a.txt": b"a\n"}, "no_record": True}})), [(15, "cnc")])
+    yield finding("branch-hash", "The record states another hash", build(project(
+        {"cnc": {"files": {"a.txt": b"a\n"}, "record": {"content_hash": "2" * 64}}})), [(16, "cnc")])
+    yield finding("branch-folder", "The record names another branch", build(project(
+        {"cnc": {"files": {"a.txt": b"a\n"}, "record": {"branch": "laser"}}})), [(15, "cnc")])
+    yield finding("not-in-index", "A branch missing from project.json", build(project(one, drop_index=("cnc",))),
+                  [(15, "cnc")])
+    yield finding("dangling-reference", "A reference to a branch that is not there",
+                  build(project({"cad": cad_branch()})), [(18, "cad")])
+    yield finding("branch-schema", "branch.json schema 2", build(project(
+        {"cnc": {"files": {"a.txt": b"a\n"}, "record": {"schema": 2}}})), [(24, "cnc")])
+    yield finding("bad-meta", "A title without English", build(project(
+        {"common": {"files": {"meta/meta.json": pretty({"title": {"es": "x"}})}}})), [(15, "common")])
+    yield finding("bad-document-index", "A document that is not there", build(project(
+        {"docs/project": {"files": {"index.json": pretty(
+            {"documents": [{"path": "no.md", "kind": "markdown", "title": "x"}]})}}})), [(15, "docs/project")])
+    yield finding("attachments-without-index", "attachments without index.json", build(project(
+        {"attachments": {"files": {"other": b"1"}}})), [(15, "attachments")])
+    yield finding("bad-origin-report", "The report does not match the original",
+                  build(project(origin_branch(size_error=1))), [(15, "pcb")])
+    yield finding("broken-signature", "A record changed after signing", build(project(
+        one, sign=("cnc",), after_sign={"cnc": {"later": 1}})), [(21, "cnc")], pubkey=True)
+    yield finding("signature-required", "A required signature is missing", build(project(one)),
+                  [(22, "cnc")], require_signed=["cnc"])
+    yield finding("project-signature-required", "No project signature", build(project(one)),
+                  [(22, None)], require_project=True)
+
+
+def main():
+    for group in ("valid", "invalid"):
+        shutil.rmtree(os.path.join(ROOT, group), ignore_errors=True)
+        os.makedirs(os.path.join(ROOT, group))
+    with open(os.path.join(ROOT, "test-key.pub"), "w", encoding="ascii", newline="\n") as handle:
+        handle.write("eh3d-ed25519-public-v1\n%s\n" % PUBLIC.hex())
+    listing = []
+    for group, name, description, blob, opened, findings, options in vectors():
+        path = "%s/%s.eh3d" % (group, name)
+        with open(os.path.join(ROOT, path), "wb") as handle:
+            handle.write(blob)
+        entry = {"file": path, "description": description, "open": opened, "findings": findings,
+                 "sha256": canonical.sha256(blob)}
+        if options:
+            entry["options"] = options
+        listing.append(entry)
+    with open(os.path.join(ROOT, "vectors.json"), "w", encoding="utf-8", newline="\n") as handle:
+        json.dump({"specification": "1.0", "vectors": listing}, handle, indent=1)
+        handle.write("\n")
+    print("%d vectors written" % len(listing))
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

@@ -1,0 +1,507 @@
+{
+ "specification": "1.0",
+ "vectors": [
+  {
+   "file": "valid/minimal.eh3d",
+   "description": "A project without branches",
+   "open": "ok",
+   "findings": [],
+   "sha256": "194492053f93a0d945e944b64a8fd2003003348663b14ea93b17cd94ac40941a"
+  },
+  {
+   "file": "valid/two-branches.eh3d",
+   "description": "pcb and cad with a reference",
+   "open": "ok",
+   "findings": [],
+   "sha256": "781ce04650a64cd9a410a5fbe1689d0ac0ce83fbdf56899a3942e13dad6ff611"
+  },
+  {
+   "file": "valid/program-record.eh3d",
+   "description": "A 3dp branch with its program record",
+   "open": "ok",
+   "findings": [],
+   "sha256": "22f0d7b658b6bf6ce9faf6bdc2605cad9dec8d8530663998723244a6f379f7b0"
+  },
+  {
+   "file": "valid/unknown-branch-and-extension.eh3d",
+   "description": "A branch nobody knows and an x- folder",
+   "open": "ok",
+   "findings": [],
+   "sha256": "97674b8128ccd5e6aae178a8dd3c4b8cd852d5eef075a99a35e5496f9ec7c3b4"
+  },
+  {
+   "file": "valid/meta-and-documents.eh3d",
+   "description": "common/meta and docs/project",
+   "open": "ok",
+   "findings": [],
+   "sha256": "99715057384d9f452afb70d2b153526a4b2647e332b4fbcfd9d6b53c49e77270"
+  },
+  {
+   "file": "valid/attachments.eh3d",
+   "description": "One file inside and one link",
+   "open": "ok",
+   "findings": [],
+   "sha256": "db49f8af4e59e589ec34a53655a3e901c3c7652ea93210864f484c603bc861c8"
+  },
+  {
+   "file": "valid/origin-report.eh3d",
+   "description": "An import with its original and report",
+   "open": "ok",
+   "findings": [],
+   "sha256": "1b856df80667703e27288d6a25840071fb182c6ca9d1de303c43b327b0656164"
+  },
+  {
+   "file": "valid/manufacturing-job.eh3d",
+   "description": "A job in the launcher shape",
+   "open": "ok",
+   "findings": [],
+   "sha256": "cdea48cfeb27f68d2ca0b83022e3a0bf57849a1fd3012d159f04bcbdd5962c75"
+  },
+  {
+   "file": "valid/audit-log.eh3d",
+   "description": "With audit/log.jsonl",
+   "open": "ok",
+   "findings": [],
+   "sha256": "01dc4ea58c86bdd3de8065b5a70083a5d6d7a264266e3a382557461b95452d39"
+  },
+  {
+   "file": "valid/newer-patch.eh3d",
+   "description": "format_version 1.0.9 is read",
+   "open": "ok",
+   "findings": [],
+   "sha256": "a04dc549dac17cbd812aed04624880d6dae13a0f34f25ca22a31f0baf59e4c79"
+  },
+  {
+   "file": "valid/unknown-members.eh3d",
+   "description": "Unknown members in the records",
+   "open": "ok",
+   "findings": [],
+   "sha256": "005c83ae0d5a11f9323e1af1d74f1db365c37023d58169c99f93a48567c24226"
+  },
+  {
+   "file": "valid/not-canonical.eh3d",
+   "description": "An indented project.json is read",
+   "open": "ok",
+   "findings": [],
+   "sha256": "37a64c81610c38c0f27c6f7be5ef752ffdbe3c8bda4dba74330856948ba904f8"
+  },
+  {
+   "file": "valid/sealed.eh3d",
+   "description": "A sealed project opens",
+   "open": "ok",
+   "findings": [],
+   "sha256": "31791b6c989495a34abdecd77b59ef5ac37a62340feb0448ac449571be6d8d47"
+  },
+  {
+   "file": "valid/signed.eh3d",
+   "description": "Branch and project signatures",
+   "open": "ok",
+   "findings": [],
+   "sha256": "663b8ec80519976c40769ace633f51288dcfb7f8c0fe74cee4fd29b3767f830a",
+   "options": {
+    "pubkey": true,
+    "require_signed": [
+     "cad",
+     "pcb"
+    ],
+    "require_project": true
+   }
+  },
+  {
+   "file": "valid/signed-without-key.eh3d",
+   "description": "Signatures not judged without the key",
+   "open": "ok",
+   "findings": [],
+   "sha256": "663b8ec80519976c40769ace633f51288dcfb7f8c0fe74cee4fd29b3767f830a"
+  },
+  {
+   "file": "valid/encrypted-branch.eh3d",
+   "description": "An encrypted branch is not decrypted to open (opaque bytes)",
+   "open": "ok",
+   "findings": [],
+   "sha256": "1608cf04c07ff9f7dec19108e8fe6c6692a9387f6a6cba20359c329b68a4a46e"
+  },
+  {
+   "file": "valid/stale-reference.eh3d",
+   "description": "The source changed after the data was derived",
+   "open": "ok",
+   "findings": [
+    [
+     "EH3D-PKG-019",
+     "cad"
+    ]
+   ],
+   "sha256": "2e13ec0d5f2bf84ac4269b08f48c53c176fe5d60f4b7ad080496751fadad9eaa"
+  },
+  {
+   "file": "invalid/data-after-end.eh3d",
+   "description": "Bytes after the end record",
+   "open": "EH3D-PKG-007",
+   "findings": [],
+   "sha256": "4eb0aec2275a8adb9b3a3affd230a273a1327d6da8919679c9e899d61b5b090e"
+  },
+  {
+   "file": "invalid/truncated.eh3d",
+   "description": "The file is cut",
+   "open": "EH3D-PKG-007",
+   "findings": [],
+   "sha256": "e36e76938d7b6da088ed1d56168590ae40ff8724f560bc51b45afdc905e6a61c"
+  },
+  {
+   "file": "invalid/crc-mismatch.eh3d",
+   "description": "Wrong CRC",
+   "open": "EH3D-PKG-007",
+   "findings": [],
+   "sha256": "4021f43da3a4494667d7508260326e4fc97a05d2ea134ab747aa64b387d49bcc"
+  },
+  {
+   "file": "invalid/size-mismatch.eh3d",
+   "description": "The entry gives more bytes than announced",
+   "open": "EH3D-PKG-007",
+   "findings": [],
+   "sha256": "7d0e262510f9eea85e91ca748a6c4a318bcadcc195f25eca5fc92d67812e44de"
+  },
+  {
+   "file": "invalid/too-large.eh3d",
+   "description": "An entry announced above the limit",
+   "open": "EH3D-PKG-011",
+   "findings": [],
+   "sha256": "91ab52afdd8482f4941dc9c346e9cf7b4ad0fa51f00c116af944958568f07ce3"
+  },
+  {
+   "file": "invalid/too-many-entries.eh3d",
+   "description": "More entries announced than the limit",
+   "open": "EH3D-PKG-011",
+   "findings": [],
+   "sha256": "8bdee36c489a7925332a0b3b1b62acc93ae3c80dd13c4bc96a6a4da1ca9e6cb2"
+  },
+  {
+   "file": "invalid/stored-method.eh3d",
+   "description": "A stored entry",
+   "open": "EH3D-PKG-006",
+   "findings": [],
+   "sha256": "a1b55bf9ae9885352765a8b3894454df19174a114c834cc9f89a00539b97b4c8"
+  },
+  {
+   "file": "invalid/zip-encryption.eh3d",
+   "description": "An encrypted entry",
+   "open": "EH3D-PKG-006",
+   "findings": [],
+   "sha256": "7ca540209edf7cc9e5cff4a5a41ecfadb700893c4d952381e187ca185c5b621f"
+  },
+  {
+   "file": "invalid/flags.eh3d",
+   "description": "A reserved flag",
+   "open": "EH3D-PKG-008",
+   "findings": [],
+   "sha256": "a27cd886d165eb47768426052f4365974f034d47ce9a7288460b1aba5e389cb4"
+  },
+  {
+   "file": "invalid/symbolic-link.eh3d",
+   "description": "A Unix symbolic link",
+   "open": "EH3D-PKG-003",
+   "findings": [],
+   "sha256": "32ad7b43efd06903bdd38c43c180b4a0d9faecd36dd0f0dacb32f3e07a0a600d"
+  },
+  {
+   "file": "invalid/zip64-extra.eh3d",
+   "description": "A ZIP64 extra field",
+   "open": "EH3D-PKG-005",
+   "findings": [],
+   "sha256": "8afed0487cffa11c232dd19333d8c52daa776ec3c89804863ca420f028934c94"
+  },
+  {
+   "file": "invalid/directory-entry.eh3d",
+   "description": "An explicit directory",
+   "open": "EH3D-PKG-004",
+   "findings": [],
+   "sha256": "90b76cbf0db2f65e3e71737ea68abdbc678ec58952fd23b6e676b750cb10680d"
+  },
+  {
+   "file": "invalid/parent-path.eh3d",
+   "description": "A .. part",
+   "open": "EH3D-PKG-001",
+   "findings": [],
+   "sha256": "0fa4d5c23d5558e2062cf0abe540423db235a8d63c2b440b4302e206cf4773d6"
+  },
+  {
+   "file": "invalid/backslash.eh3d",
+   "description": "A backslash",
+   "open": "EH3D-PKG-001",
+   "findings": [],
+   "sha256": "c0726a2b0a82c91a80848e3dcce27f865212d392ed5d3b27b187f38a4eb5d9da"
+  },
+  {
+   "file": "invalid/reserved-name.eh3d",
+   "description": "A Windows device name",
+   "open": "EH3D-PKG-001",
+   "findings": [],
+   "sha256": "3fb1046d73187ea2a961b317b99ede9f0aa2e3ee19fa1fd1717a8d08153bdd4e"
+  },
+  {
+   "file": "invalid/trailing-dot.eh3d",
+   "description": "A part ending in a dot",
+   "open": "EH3D-PKG-001",
+   "findings": [],
+   "sha256": "dda4c6b48915e54f48297069dc3d71e0f43382bf805c378c6cec3e49ca7295c7"
+  },
+  {
+   "file": "invalid/name-without-utf8-flag.eh3d",
+   "description": "A non-ASCII name without the flag",
+   "open": "EH3D-PKG-001",
+   "findings": [],
+   "sha256": "860f057ff5bed1384d1ae414c0588476dd9b65e9a124d69d5876bac38815642b"
+  },
+  {
+   "file": "invalid/duplicate-name.eh3d",
+   "description": "Names differing only in case",
+   "open": "EH3D-PKG-002",
+   "findings": [],
+   "sha256": "dc0685fe415c8b61c6bc6919f41488f8b8b2494ac2fe061347fd2b2518e8fa6a"
+  },
+  {
+   "file": "invalid/outside-roots.eh3d",
+   "description": "A file at the top level",
+   "open": "EH3D-PKG-009",
+   "findings": [],
+   "sha256": "bd468580336b57b3f12b0a414971e44a0db5b3334f9060cab21e0103dc7f03ae"
+  },
+  {
+   "file": "invalid/no-project-json.eh3d",
+   "description": "project.json is missing",
+   "open": "EH3D-PKG-009",
+   "findings": [],
+   "sha256": "e716c3a1a31ddc3648c56c5df97e85bc9ddcf78849538a8ecf7b071a88c1896a"
+  },
+  {
+   "file": "invalid/no-integrity.eh3d",
+   "description": "integrity.json is missing",
+   "open": "EH3D-PKG-010",
+   "findings": [],
+   "sha256": "a4e4865f2b40b96ecb2c1b87251fd95cb04063406a0fce84175d7db1dbdb2095"
+  },
+  {
+   "file": "invalid/wrong-digest.eh3d",
+   "description": "A listed hash differs",
+   "open": "EH3D-PKG-010",
+   "findings": [],
+   "sha256": "bf6ba2bd38ddd532e9e24a994bbdc12bc8f05889eed9138a459652a65cbb6f29"
+  },
+  {
+   "file": "invalid/unlisted-entry.eh3d",
+   "description": "An entry that is not listed",
+   "open": "EH3D-PKG-010",
+   "findings": [],
+   "sha256": "ff69f5109cf5f1c2ffedac543860541c7cfc0180f550e40ac9f9e26bac90a6e2"
+  },
+  {
+   "file": "invalid/newer-major.eh3d",
+   "description": "format_version 2.0.0",
+   "open": "EH3D-PKG-013",
+   "findings": [],
+   "sha256": "e592dc049f4d247a4238e100f263682f5667cb84b1c06301a3f324ed4c9aa202"
+  },
+  {
+   "file": "invalid/newer-minor.eh3d",
+   "description": "format_version 1.1.0",
+   "open": "EH3D-PKG-013",
+   "findings": [],
+   "sha256": "a78e9c55b845e915c6e36535cd69eaee4706309d1b2c1caee38bbe6635dfb071"
+  },
+  {
+   "file": "invalid/newer-schema.eh3d",
+   "description": "project.json schema 2",
+   "open": "EH3D-PKG-013",
+   "findings": [],
+   "sha256": "11b33ba0f7e0e94d2c8791d985f475fa454d143d80a04da95b094512640ec3c4"
+  },
+  {
+   "file": "invalid/newer-container.eh3d",
+   "description": "container_version 2.0",
+   "open": "EH3D-PKG-013",
+   "findings": [],
+   "sha256": "04eceffae1027687ce2739ed3306026bf884d1e00522d67ecf832ab6892b7d6f"
+  },
+  {
+   "file": "invalid/project-not-json.eh3d",
+   "description": "project.json is not JSON",
+   "open": "EH3D-PKG-015",
+   "findings": [],
+   "sha256": "9b32d4ca22e824cd10a8489b73138e63626ac1a1923bf47fd4de93d504417009"
+  },
+  {
+   "file": "invalid/bad-format-version.eh3d",
+   "description": "format_version is not a version",
+   "open": "EH3D-PKG-015",
+   "findings": [],
+   "sha256": "a903639dda2cd9f62756ac578575b86dbfd7280ad1874d68536aa74dfeb4b000"
+  },
+  {
+   "file": "invalid/branch-record-missing.eh3d",
+   "description": "A branch without branch.json",
+   "open": "ok",
+   "findings": [
+    [
+     "EH3D-PKG-015",
+     "cnc"
+    ]
+   ],
+   "sha256": "3fcf151f70addac772d4ae12dc252ca0c2aadf905b29eabb021064ed93f8a071"
+  },
+  {
+   "file": "invalid/branch-hash.eh3d",
+   "description": "The record states another hash",
+   "open": "ok",
+   "findings": [
+    [
+     "EH3D-PKG-016",
+     "cnc"
+    ]
+   ],
+   "sha256": "63769323b4856f3bf9d87ba433522a9a80a8f305be34b88b48f50a5f1e3e1ca2"
+  },
+  {
+   "file": "invalid/branch-folder.eh3d",
+   "description": "The record names another branch",
+   "open": "ok",
+   "findings": [
+    [
+     "EH3D-PKG-015",
+     "cnc"
+    ]
+   ],
+   "sha256": "bf85a626282b45633c9f41f31c0ae1e480fbe1683d43e59edaf4f068bc128c1d"
+  },
+  {
+   "file": "invalid/not-in-index.eh3d",
+   "description": "A branch missing from project.json",
+   "open": "ok",
+   "findings": [
+    [
+     "EH3D-PKG-015",
+     "cnc"
+    ]
+   ],
+   "sha256": "0cf44999b88af21ab6e2b2b444531a4788ddd200e0e730d8080e99648980bc3e"
+  },
+  {
+   "file": "invalid/dangling-reference.eh3d",
+   "description": "A reference to a branch that is not there",
+   "open": "ok",
+   "findings": [
+    [
+     "EH3D-PKG-018",
+     "cad"
+    ]
+   ],
+   "sha256": "324035fae6a2329cc1106bc1acaa7584c8aaf38c49b029ee8a97534c3fc58d14"
+  },
+  {
+   "file": "invalid/branch-schema.eh3d",
+   "description": "branch.json schema 2",
+   "open": "ok",
+   "findings": [
+    [
+     "EH3D-PKG-024",
+     "cnc"
+    ]
+   ],
+   "sha256": "11850159045ca8768a121746bfd13e845b6fafe4b885f6c74cdd234923108b95"
+  },
+  {
+   "file": "invalid/bad-meta.eh3d",
+   "description": "A title without English",
+   "open": "ok",
+   "findings": [
+    [
+     "EH3D-PKG-015",
+     "common"
+    ]
+   ],
+   "sha256": "5f24d55899df0e69db7dfc62178b85934077c7b8f084a3901ce32dd656e117f4"
+  },
+  {
+   "file": "invalid/bad-document-index.eh3d",
+   "description": "A document that is not there",
+   "open": "ok",
+   "findings": [
+    [
+     "EH3D-PKG-015",
+     "docs/project"
+    ]
+   ],
+   "sha256": "738851c73178386a59b6c50e5d118a739a646be4f7ed2c09cec8ebecd9c8e1c4"
+  },
+  {
+   "file": "invalid/attachments-without-index.eh3d",
+   "description": "attachments without index.json",
+   "open": "ok",
+   "findings": [
+    [
+     "EH3D-PKG-015",
+     "attachments"
+    ]
+   ],
+   "sha256": "c1c7d36a6c06416e7d72ee161477fea02116894e08c67146be160f66e3dd7b52"
+  },
+  {
+   "file": "invalid/bad-origin-report.eh3d",
+   "description": "The report does not match the original",
+   "open": "ok",
+   "findings": [
+    [
+     "EH3D-PKG-015",
+     "pcb"
+    ]
+   ],
+   "sha256": "aaa578f8a74751dde763225b9235b9ea11bf9ea76e786270a68096064688e96d"
+  },
+  {
+   "file": "invalid/broken-signature.eh3d",
+   "description": "A record changed after signing",
+   "open": "ok",
+   "findings": [
+    [
+     "EH3D-PKG-021",
+     "cnc"
+    ]
+   ],
+   "sha256": "bec66e2b0c56bbd7e12802484b9a0e668086f76ca6d8530461f452f2e9026f4c",
+   "options": {
+    "pubkey": true
+   }
+  },
+  {
+   "file": "invalid/signature-required.eh3d",
+   "description": "A required signature is missing",
+   "open": "ok",
+   "findings": [
+    [
+     "EH3D-PKG-022",
+     "cnc"
+    ]
+   ],
+   "sha256": "c959984773e85c56b79f880eaca9fa6f3b5a4c754bbb8f3ff53259be6afe0fc5",
+   "options": {
+    "require_signed": [
+     "cnc"
+    ]
+   }
+  },
+  {
+   "file": "invalid/project-signature-required.eh3d",
+   "description": "No project signature",
+   "open": "ok",
+   "findings": [
+    [
+     "EH3D-PKG-022",
+     null
+    ]
+   ],
+   "sha256": "c959984773e85c56b79f880eaca9fa6f3b5a4c754bbb8f3ff53259be6afe0fc5",
+   "options": {
+    "require_project": true
+   }
+  }
+ ]
+}

@@ -1,0 +1,44 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "project.json",
+  "type": "object",
+  "required": ["format_version", "container_version", "id", "name", "units", "branches"],
+  "properties": {
+    "schema": {"type": "integer", "const": 1},
+    "format_version": {"type": "string", "pattern": "^1\\.0\\.[0-9]{1,9}$"},
+    "container_version": {"type": "string", "pattern": "^1\\.[0-9]+$"},
+    "id": {"type": "string", "minLength": 1, "maxLength": 128},
+    "name": {"type": "string", "minLength": 1},
+    "units": {"type": "string"},
+    "created": {"type": ["string", "null"]},
+    "modified": {"type": ["string", "null"]},
+    "branches": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["id", "app", "format", "app_version", "content_hash"],
+        "properties": {
+          "id": {"type": "string", "pattern": "^(docs/)?[a-z0-9]([a-z0-9-]{0,30}[a-z0-9])?$"},
+          "app": {"type": "string"},
+          "format": {"type": "string"},
+          "app_version": {"type": "string"},
+          "content_hash": {"type": "string", "pattern": "^[0-9a-f]{64}$"}
+        }
+      }
+    },
+    "seal": {"anyOf": [{"type": "null"}, {"$ref": "#/$defs/seal"}]},
+    "signature": {"anyOf": [{"type": "null"}, {"$ref": "#/$defs/signature"}]}
+  },
+  "$defs": {
+    "seal": {
+      "type": "object",
+      "required": ["by", "at"],
+      "properties": {"by": {"type": "string"}, "at": {"type": "string"}, "reason": {"type": ["string", "null"]}}
+    },
+    "signature": {
+      "type": "object",
+      "required": ["algorithm", "key_id", "value"],
+      "properties": {"algorithm": {"type": "string"}, "key_id": {"type": "string"}, "value": {"type": "string"}}
+    }
+  }
+}
