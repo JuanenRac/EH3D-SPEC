@@ -1,6 +1,8 @@
 # 3. Shared branches and optional records
 
-Every record of this chapter is optional. When one is present it MUST be valid, or the finding is `015`. Records of an encrypted branch are not checked. A text in several languages is an object whose keys are `en`, `es`, `de`, `fr`, `it`, `ja`, `zh` and `pt-PT`; other keys are not allowed, a non-empty text MUST have `en`, and a text MUST NOT contain control characters other than a line feed.
+Every record of this chapter is optional. When one is present it MUST be valid, or the finding is `015`. Records of an encrypted branch are not checked. A record above 16 MiB refuses the file (`011`, chapter 5).
+
+A **text** in several languages is an object whose keys are languages and whose values are strings. The languages of this version are `en`, `es`, `de`, `fr`, `it`, `ja`, `zh` and `pt-PT`. A reader MUST ignore a key it does not know, so that a minor version can add a language; a writer of version 1.0 adds only these eight and keeps the others. A non-empty text MUST have `en`, and the text of a known language MUST NOT contain control characters other than a line feed.
 
 ## 3.1 common/meta/meta.json
 
@@ -10,7 +12,7 @@ Schema: `schemas/meta.schema.json`. Title and description (texts), authors `{nam
 
 ## 3.2 docs/<name>/index.json
 
-Schema: `schemas/doc-index.schema.json`. Each document: `path` (a safe name of a file of that branch), `kind`, `title` (a text by language, required), `lang?` (one of the eight languages), `translation_of?`. The kind MUST agree with the extension: `markdown` (md), `pdf`, `image` (png, jpg, jpeg, webp, svg), `text` (txt), `report` (json). A path is listed once. A translation names another document of the index in another language.
+Schema: `schemas/doc-index.schema.json`. Each document: `path` (a safe name of a file of that branch), `kind`, `title` (a text by language, required), `lang?` (a language), `translation_of?`. The kinds of this version MUST agree with the extension: `markdown` (md), `pdf`, `image` (png, jpg, jpeg, webp, svg), `text` (txt), `report` (json). A reader MUST ignore a kind it does not know (the document stays listed and its kind is not compared with its extension) and a `lang` it does not know. A path is listed once. `translation_of` names another document of the index, never the document itself; when both documents state a `lang`, the two MUST differ.
 
 ## 3.3 <branch>/origin/report.json
 
@@ -26,13 +28,15 @@ attachments/index.json
 attachments/blobs/<sha256>/00000, 00001, ...
 ```
 
-Schema: `schemas/attachment-index.schema.json`. The index MUST exist whenever the branch exists (`015`).
+Schema: `schemas/attachment-index.schema.json`. The index MUST exist whenever the branch exists (`015`). Its member `schema` is optional: absent means 1, and any other value is `015`.
 
 * The identifier is the SHA-256 of the content; it is listed once.
 * `name` is a safe file name (no folder, at most 150 bytes of UTF-8). `title`, when present, is a text by language.
 * `storage` is `inside` or `link`. A link has an `url`. An `url` starts with `https://` or `http://`, has no user or password, no space and no control character, and is at most 2048 bytes.
 * An attachment inside is stored in parts of 32 MiB by default (a part is never above 256 MiB), numbered with five digits from 0. The sizes of the parts MUST add up to `size`; with one part its hash MUST equal the identifier.
 * `kind`: `pdf`, `markdown`, `text`, `image`, `report`, `office`, `project`, `cad`, `video`, `audio`, `archive`, `other`. A reader MUST treat an unknown kind as `other`.
+* `danger`, optional, says why the file is dangerous: `executable`, `script`, `macros`, `archive` or `active-content`. A reader MUST treat a file with a word it does not know as dangerous.
+* `added`, optional, is when the file was attached, as the writer wrote it (RFC 3339 recommended). It is information only.
 * `components` links it to parts of a design. Each link names exactly one of `reference` (compared without case), `value` (exact) or `part_number` (without case); `manufacturer` goes only with `part_number`. Each text is at most 256 bytes. A link with none of these but with unknown members is kept.
 * At most 10000 attachments, and 10000 links each. One attachment is at most 1 GiB by default (a program MAY change that limit).
 

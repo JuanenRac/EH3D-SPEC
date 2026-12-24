@@ -11,7 +11,8 @@ A **reader** opens a file. A **writer** creates or changes one. A **program** is
 Two levels of conformance exist:
 
 * a **core reader** applies chapters 1, 2, 4 and 5;
-* a **branch reader or writer** also applies the chapter of each branch it reads or writes (chapter 7 lists them).
+* a **core writer** is a core reader that also creates or changes files: it applies the writing rules of chapters 1, 2 and 4 (1.2, 1.3, 2.6, 2.8, 4.1 to 4.3) and keeps within the limits of chapter 5. It creates projects, writes `project.json` and `integrity.json`, seals, signs, encrypts and decrypts, and copies byte for byte every entry it does not change;
+* a **branch reader or writer** also applies the chapter of each branch it reads or writes (chapter 7 lists them). Changing the content of a branch of a program needs a writer of that branch.
 
 ## 1.2 The file
 
@@ -31,6 +32,7 @@ A project is one file whose name ends in `.eh3d` (a reader SHOULD compare the ex
 3. A name that is not ASCII MUST set the UTF-8 flag, and every name MUST be valid UTF-8 (`001`).
 4. An entry MUST NOT be a symbolic link, a device or another special file (Unix host, file type other than regular or directory) (`003`), and MUST NOT be a directory entry (name ending in `/`, or directory attribute) (`004`).
 5. A name MUST NOT appear twice, comparing names after Unicode NFC and lower-casing (`002`).
+6. The name in the local header of an entry MUST be, byte for byte, the name in its central directory record (`007`).
 
 ### Names
 

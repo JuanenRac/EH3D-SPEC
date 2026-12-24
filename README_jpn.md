@@ -39,6 +39,6 @@ py -3 tests/test_validate.py
 
 ## ライセンス
 
-仕様の文章 (`spec/`、README、`schemas/`) は [CC BY 4.0](LICENSE-DOCS) です。`tools/` と `tests/` のスクリプト、およびそれらが生成するベクターは [GPL-3.0-or-later](LICENSE) です。
+仕様の文章 (`spec/`、README、`schemas/`) は [CC BY 4.0](LICENSE-DOCS) です。`tools/` と `tests/` のスクリプトは [GPL-3.0-or-later](LICENSE) です。`vectors/` のテストベクターは [CC0-1.0](vectors/LICENSE) でパブリックドメインに提供しています。ライセンスを問わず、どのプログラムでも利用できます。
 
 Copyright (C) 2026 JuanenRac (Electro Hobby 3D) <electrohobby3d@gmail.com>

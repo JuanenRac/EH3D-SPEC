@@ -16,13 +16,6 @@
     "links": {"type": "array", "items": {"type": "object", "required": ["title", "url"], "properties": {"title": {"$ref": "#/$defs/text"}, "url":{"type": "string", "pattern": "^https?://[^ \\t\\r\\n]+$"}}}}
   },
   "$defs": {
-    "text": {
-      "type": "object",
-      "additionalProperties": false,
-      "properties": {
-        "en": {"type": "string"}, "es": {"type": "string"}, "de": {"type": "string"}, "fr": {"type": "string"},
-        "it": {"type": "string"}, "ja": {"type": "string"}, "zh": {"type": "string"}, "pt-PT": {"type": "string"}
-      }
-    }
+    "text": {"type": "object", "additionalProperties": {"type": "string"}}
   }
 }

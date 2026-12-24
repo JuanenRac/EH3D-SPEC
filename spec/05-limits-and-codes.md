@@ -9,9 +9,13 @@
 | Total uncompressed bytes | 4 GiB minus 1 | `011` |
 | One entry | 256 MiB | `011` |
 | One entry under `cad/`, `3dp/`, `cnc/`, `pnp/`, `laser/`, `manufacturing/` | 1 GiB | `011` |
-| A record read into memory (`project.json`, `branch.json`, optional records) | 16 MiB | `011` |
-| Audit log | 64 MiB | `011` |
+| A record read into memory: `project.json`, `<branch>/branch.json` and the optional records of chapter 3 (`common/meta/meta.json`, `docs/<name>/index.json`, `attachments/index.json`, `<branch>/origin/report.json`) | 16 MiB | `011` |
+| `integrity.json` | 64 MiB | `011` |
+| Audit log (`audit/log.jsonl`) | 64 MiB | `011` |
+| Central directory of the archive | 64 MiB | `011` |
 | Time and memory of a strict reading in the suite | 120 s, 256 MiB | `012` |
+
+A size is that of the entry uncompressed, as it is stored (an encrypted file with its 41 bytes). Every limit applies when the file is opened, also to entries the reader does not read.
 
 A reader MUST enforce the size limits on the announced sizes before decompressing and again while decompressing; an entry that gives another size than announced is `007`. The time and memory budget is a property of a reader and not of a file.
 
@@ -27,7 +31,7 @@ A code never changes its meaning. A code is never reused. All are errors except 
 | `EH3D-PKG-004` | Explicit directory entry | |
 | `EH3D-PKG-005` | ZIP64 records not allowed | |
 | `EH3D-PKG-006` | Encrypted entry or compression method not allowed | |
-| `EH3D-PKG-007` | Damaged archive | Also data after the end, several disks, CRC or size mismatch |
+| `EH3D-PKG-007` | Damaged archive | Also data after the end, several disks, CRC or size mismatch, a local name that differs |
 | `EH3D-PKG-008` | General-purpose flags not allowed | |
 | `EH3D-PKG-009` | Entry outside the allowed roots or required entry missing | |
 | `EH3D-PKG-010` | Integrity record missing, incomplete or different | |

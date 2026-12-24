@@ -12,22 +12,15 @@
         "required": ["path", "kind", "title"],
         "properties": {
           "path": {"type": "string", "minLength": 1},
-          "kind": {"enum": ["markdown", "pdf", "image", "text", "report"]},
+          "kind": {"type": "string", "minLength": 1},
           "title": {"$ref": "#/$defs/text"},
-          "lang": {"enum": ["en", "es", "de", "fr", "it", "ja", "zh", "pt-PT", null]},
+          "lang": {"type": ["string", "null"]},
           "translation_of": {"type": ["string", "null"]}
         }
       }
     }
   },
   "$defs": {
-    "text": {
-      "type": "object",
-      "additionalProperties": false,
-      "properties": {
-        "en": {"type": "string"}, "es": {"type": "string"}, "de": {"type": "string"}, "fr": {"type": "string"},
-        "it": {"type": "string"}, "ja": {"type": "string"}, "zh": {"type": "string"}, "pt-PT": {"type": "string"}
-      }
-    }
+    "text": {"type": "object", "additionalProperties": {"type": "string"}}
   }
 }

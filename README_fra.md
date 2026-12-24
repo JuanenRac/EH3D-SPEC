@@ -39,6 +39,6 @@ Le validateur se termine par `VERIFY=PASS` (code 0) ou `VERIFY=FAIL` (code 2). I
 
 ## Licence
 
-Le texte de la spécification (`spec/`, les README et `schemas/`) est sous licence [CC BY 4.0](LICENSE-DOCS). Les scripts de `tools/` et `tests/`, et les vecteurs qu'ils produisent, sont sous [GPL-3.0-or-later](LICENSE).
+Le texte de la spécification (`spec/`, les README et `schemas/`) est sous licence [CC BY 4.0](LICENSE-DOCS). Les scripts de `tools/` et `tests/` sont sous [GPL-3.0-or-later](LICENSE). Les vecteurs de test de `vectors/` sont versés dans le domaine public sous [CC0-1.0](vectors/LICENSE) : tout programme, quelle que soit sa licence, peut les utiliser.
 
 Copyright (C) 2026 JuanenRac (Electro Hobby 3D) <electrohobby3d@gmail.com>

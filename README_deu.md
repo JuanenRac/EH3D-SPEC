@@ -39,6 +39,6 @@ Das Prüfprogramm endet mit `VERIFY=PASS` (Rückgabe 0) oder `VERIFY=FAIL` (Rüc
 
 ## Lizenz
 
-Der Text der Spezifikation (`spec/`, die README-Dateien und `schemas/`) steht unter [CC BY 4.0](LICENSE-DOCS). Die Skripte in `tools/` und `tests/` sowie die erzeugten Vektoren stehen unter [GPL-3.0-or-later](LICENSE).
+Der Text der Spezifikation (`spec/`, die README-Dateien und `schemas/`) steht unter [CC BY 4.0](LICENSE-DOCS). Die Skripte in `tools/` und `tests/` stehen unter [GPL-3.0-or-later](LICENSE). Die Testvektoren in `vectors/` sind mit [CC0-1.0](vectors/LICENSE) gemeinfrei: Jedes Programm darf sie verwenden, gleich unter welcher Lizenz es steht.
 
 Copyright (C) 2026 JuanenRac (Electro Hobby 3D) <electrohobby3d@gmail.com>

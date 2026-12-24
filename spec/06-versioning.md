@@ -18,7 +18,7 @@ The record schema (`schema`) numbers each JSON record. The program version (`app
 **Minor** (1.x): only additions that an implementation of the previous version can live with:
 
 * new optional members in records, and new keys in text files whose readers ignore what they do not know;
-* new branch names, artifact names, attachment kinds, document kinds that readers may treat as unknown;
+* new branch names, artifact names, attachment kinds, document kinds, words of `danger` and languages of texts: readers of version 1.0 ignore or keep what they do not know;
 * new diagnostic codes;
 * new optional files in a branch;
 * a new minor of a branch format or of the file format.
@@ -32,6 +32,7 @@ The record schema (`schema`) numbers each JSON record. The program version (`app
 * **Branch formats.** A program MUST accept every minor of the major of a branch format it handles, and MUST refuse another major (`024`), leaving the branch untouched. When it rewrites a branch of a newer minor it keeps that number.
 * **Unknown members.** Readers MUST ignore members they do not know in every JSON record, board and schematic models included, and writers MUST write them back.
 * **Unknown keys in text files.** Readers MUST ignore a key they do not know in a text file read from a project (`branches/common-rules.md`), so a new key is a minor change of the branch format. Programs released before this rule may refuse such a file.
+* **Unknown words and languages.** Readers MUST accept an artifact name, a document kind, an attachment kind or a language they do not know (chapters 3 and 7).
 * **Unknown branches and files.** Always kept byte for byte.
 
 ## 6.4 How to propose a change

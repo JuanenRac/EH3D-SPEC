@@ -39,6 +39,6 @@ py -3 tests/test_validate.py
 
 ## 许可
 
-规范文本（`spec/`、各 README 和 `schemas/`）采用 [CC BY 4.0](LICENSE-DOCS)。`tools/` 和 `tests/` 中的脚本及其生成的向量采用 [GPL-3.0-or-later](LICENSE)。
+规范文本（`spec/`、各 README 和 `schemas/`）采用 [CC BY 4.0](LICENSE-DOCS)。`tools/` 和 `tests/` 中的脚本采用 [GPL-3.0-or-later](LICENSE)。`vectors/` 中的测试向量以 [CC0-1.0](vectors/LICENSE) 贡献到公有领域：任何程序，无论采用何种许可证，都可以使用它们。
 
 Copyright (C) 2026 JuanenRac (Electro Hobby 3D) <electrohobby3d@gmail.com>

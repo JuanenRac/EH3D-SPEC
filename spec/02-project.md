@@ -25,15 +25,15 @@ Schema: `schemas/project.schema.json`.
 | `schema` | integer | Version of the record. 1. Absent means 1. A greater value is refused (`013`). |
 | `format_version` | string `major.minor.patch` | Version of the file format. A writer of this specification writes `1.0.0`. Missing or unreadable is `015`; a major other than 1 is refused (`013`). Any minor and patch of major 1 MUST be read. |
 | `container_version` | string `major.minor` | Version of the container rules. `1.0`. A major other than 1, or unreadable, is refused (`013`). |
-| `id` | string | Identifier of the project, 1 to 128 characters. A new project gets a UUID version 7 (2.6). |
-| `name` | string | Name of the project, not empty. |
+| `id` | string | Identifier of the project, 1 to 128 characters (Unicode code points); an empty or longer one is `015`. A new project gets a UUID version 7 (2.6). |
+| `name` | string | Name of the project; an empty one is `015`. |
 | `units` | string | Units of the project. The suite writes `millimetres`. |
 | `created`, `modified` | string, optional | Written by the caller, RFC 3339 recommended. The library reads no clock. |
 | `branches` | array | One entry per branch that is not an extension: `id`, `app`, `format`, `app_version`, `content_hash`. |
 | `seal` | object, optional | `{by, at, reason?}`. The project is read-only (`020`). |
 | `signature` | object, optional | `{algorithm, key_id, value}` (chapter 4). |
 
-Optional members that are unset MUST be left out; a reader MUST accept `null` for them. A reader MUST accept members it does not know and a writer MUST keep them.
+Optional members that are unset MUST be left out; a reader MUST accept `null` for them. A reader MUST accept members it does not know and a writer MUST keep them, also those inside `seal`, `signature`, `encryption`, `depends` and the index of branches.
 
 The index MUST state every non-extension branch of the file and no other (`015`), with the same `app`, `format` and `app_version` as its `branch.json` (`015`) and the hash of its files (`016`).
 
@@ -106,9 +106,9 @@ When `hash` differs from the current branch hash of the source, the derived bran
 3. A writer MUST NOT write a sealed project or branch (`020`), nor a branch whose `format` has another major than the one it handles (`024`), nor over a file that changed since it was read (`025`). A writer of an older minor that rewrites a branch of a newer minor MUST keep the newer number.
 4. A writer MUST replace the file in one step (temporary file, then rename) (`014` when that fails), and SHOULD verify the new file before replacing.
 5. A writer that changes a branch MUST drop the project signature, and MUST drop the branch signature unless it signs again. It SHOULD tell the person.
-6. A writer MUST keep unknown members of records and unknown files of a branch it rewrites.
+6. A writer MUST keep unknown members of records, at any depth, and unknown files of a branch it rewrites.
 7. A writer MUST remove a reference to a branch that is no longer in the file, and SHOULD remove a reference when all the files it names are gone.
 
 ## 2.9 Audit log
 
-`audit/log.jsonl` is optional. It holds one canonical JSON object per line, for example `{"action":"save","app":"cad","app_version":"0.1.0","at":"...","branch":"cad"}` or `{"action":"sign","at":"...","branch":"cad","key":"ed25519:..."}`. It is listed in `integrity.json` and left out of the content hash. It is a history, not evidence: anybody who can rewrite the file can rewrite it.
+`audit/log.jsonl` is optional and at most 64 MiB (chapter 5). It holds one canonical JSON object per line, for example `{"action":"save","app":"cad","app_version":"0.1.0","at":"...","branch":"cad"}` or `{"action":"sign","at":"...","branch":"cad","key":"ed25519:..."}`. It is listed in `integrity.json` and left out of the content hash. It is a history, not evidence: anybody who can rewrite the file can rewrite it.

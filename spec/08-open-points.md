@@ -8,15 +8,15 @@
 4. **`vision`** is reserved.
 5. **No conformance vectors for encryption** (the ciphertext is random) and none for the limits that need very large files.
 
-## 8.2 What the programs of the suite still have to change
+## 8.2 What released programs of the suite do not follow yet
 
-These rules are part of version 1.0. Programs released before they were written may not follow them.
+These rules are part of version 1.0. The versions below were released before all of them were written; a later version of a program may already follow them.
 
-| Program | Rule |
+| Released versions | What differs |
 | --- | --- |
-| EH3D-COMMON and every program built on it | Read any 1.x (6.3); UUID version 7 for new projects (2.6) |
-| PHOENIX-PCB | Ignore and keep unknown members of `board.json` and `schematic.json`; UUID version 7 |
-| PHOENIX-CAD | Accept every 1.x of `cad` and `pcb`; UUID version 7 |
-| PHOENIX-PNP, PHOENIX-LASER, PHOENIX-3DP | Ignore, tell and keep the unknown keys of the text files of a project (`branches/common-rules.md`) |
-| SUITE-LAUNCHER | Write the `manufacturing` job as `branches/manufacturing.md` says |
-| EH3D-STUDIO | Verify integrity; accept deflated entries only |
+| EH3D-COMMON up to 0.5.2 and the programs built on it | A document kind or a language they do not know is the finding `015` (3); local names are not compared (1.2); unknown members inside `seal`, `signature`, `encryption` and the records of chapter 3 are lost when a record is written again (2.8); an empty `id` or `name` is not refused (2.2); an attachment index without `schema` is `015` (3.4); the limits of the audit log and of the optional records are not applied when a file is opened (5.1) |
+| SUITE-LAUNCHER up to 0.1.4 | Writes the older shape of the `manufacturing` job (`branches/manufacturing.md`); refuses a newer minor (6.3) |
+| PHOENIX-PCB up to 0.3.3 | A project made from the command line gets an identifier derived from its content, not a UUID version 7 (2.6) |
+| PHOENIX-CAD up to 0.2.5 | Accepts only format 1.0 of `cad` and `docs/cad` (6.3); a project made from the command line does not get a UUID version 7 (2.6) |
+| PHOENIX-PNP up to 0.2.7, PHOENIX-LASER up to 0.2.7, PHOENIX-3DP up to 0.2.0 | Refuse an unknown key in a text file read from a project (`branches/common-rules.md`) |
+| EH3D-STUDIO up to 0.3.5 | Does not verify integrity and accepts stored entries (1.2, 2.4) |
