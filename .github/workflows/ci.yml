@@ -25,12 +25,12 @@ jobs:
           persist-credentials: false
       - name: Tests of the validator
         run: python3 -I -B tests/test_validate.py
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with:
-          repository: JuanenRac/EH3D-COMMON
-          ref: ${{ inputs.reader_ref || 'main' }}
-          path: reader
-          persist-credentials: false
+      - name: Fetch the reference reader
+        env:
+          READER_REF: ${{ inputs.reader_ref || 'main' }}
+        run: |
+          git clone -q https://github.com/JuanenRac/EH3D-COMMON reader
+          git -C reader checkout -q "$READER_REF" --
       - name: Build the reference reader
         working-directory: reader
         run: |
