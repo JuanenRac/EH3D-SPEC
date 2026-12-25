@@ -14,6 +14,7 @@ import sys
 import zlib
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import branch_crypto
 import canonical
 import ed25519
 
@@ -222,6 +223,74 @@ def other_algorithm():
     return build(project({"cnc": {"files": {"a.txt": b"a\n"}, "record": {"signature": signature}}}))
 
 
+# A password that is public on purpose, with a letter outside ASCII. Costs far below what a writer uses.
+PASSWORD = "public test password \u00f1"
+ENCRYPTED = (("cad", "project.phoenixproj", b"synthetic design\n", 64, 3, 1),
+             ("cad", "board/notes.txt", b"", 64, 3, 1),
+             ("docs/cad", "guide.en.md", b"# A synthetic guide longer than one block of the cipher, " * 3, 128, 1, 2))
+
+
+def encryption_cases():
+    """The known answers of chapter 4.2: each file with its salt, cost, nonce and stored bytes."""
+    cases = []
+    for number, (branch, name, plain, memory, passes, lanes) in enumerate(ENCRYPTED):
+        salt = bytes([0x10 + (branch == "docs/cad")] * 16)
+        nonce = bytes(range(number * 24, number * 24 + 24))
+        key = branch_crypto.argon2id(PASSWORD.encode("utf-8"), salt, memory, passes, lanes)
+        cases.append({"branch": branch, "name": name, "password": PASSWORD, "salt": salt.hex(), "m": memory,
+                      "t": passes, "p": lanes, "key": key.hex(), "nonce": nonce.hex(),
+                      "associated_data": branch_crypto.associated_data(branch, name).hex(), "plain": plain.hex(),
+                      "stored": branch_crypto.seal(key, branch, name, plain, nonce).hex()})
+    return cases
+
+
+def encrypted_project():
+    """A file with the encrypted branches of the known answers, which the password opens."""
+    branches = {}
+    for case in encryption_cases():
+        record = {"algorithm": "xchacha20-poly1305", "key_id": "test",
+                  "parameters": {"kdf": "argon2id-v19", "m": case["m"], "t": case["t"], "p": case["p"],
+                                 "salt": case["salt"]}}
+        spec = branches.setdefault(case["branch"], {"files": {}, "record": {"encryption": record}})
+        spec["files"][case["name"]] = bytes.fromhex(case["stored"])
+    return build(project(branches))
+
+
+def two_directories(shown, hidden):
+    """An archive whose comment holds a second central directory and end record, for other entries.
+
+    The archive ends with the first end record, whose comment reaches the end of the file; the
+    second one stops a byte short of it. Only the first set of entries is the file.
+    """
+    def parts(entries, base):
+        blob = zip_bytes(entries)
+        size, start = struct.unpack("<2I", blob[-10:-2])
+        directory = bytearray(blob[start:start + size])
+        at = 0
+        while at < size:
+            name, extra, comment = struct.unpack("<3H", directory[at + 28:at + 34])
+            local = struct.unpack("<I", directory[at + 42:at + 46])[0]
+            directory[at + 42:at + 46] = struct.pack("<I", local + base)
+            at += 46 + name + extra + comment
+        return blob[:start], bytes(directory)
+
+    def end(count, size, start, comment):
+        return b"PK\x05\x06" + struct.pack("<4H2IH", 0, 0, count, count, size, start, comment)
+
+    first, directory = parts(shown, 0)
+    second, other = parts(hidden, len(first))
+    start = len(first) + len(second)
+    comment = other + end(len(hidden), len(other), start + len(directory) + 22, 0) + b"x"
+    return first + second + directory + end(len(shown), len(directory), start, len(comment)) + comment
+
+
+def patched(blob, at, data):
+    """The archive with other bytes at a place of its end record (negative offsets count from the end)."""
+    out = bytearray(blob)
+    out[at:at + len(data) or None] = data
+    return bytes(out)
+
+
 def vectors():
     """Yield (group, name, description, bytes, open, findings, options)."""
     def ok(name, description, blob, findings=(), **options):
@@ -331,6 +400,154 @@ def vectors():
         files[name] = data
         return zip_bytes(seal_entries(files), change={name: change} if change else None)
 
+    yield ok("encrypted-known-password", "Encrypted branches that the password of encryption.json opens",
+             encrypted_project())
+    signed_one = project({"cnc": {"files": {"a.txt": b"a\n"}}}, sign_project=True)
+    record = json.loads(signed_one["cnc/branch.json"])
+    record["seal"] = {"by": "somebody else", "at": "2000-01-02"}
+    signed_one["cnc/branch.json"] = js(record)
+    signed_one["x-added/later.txt"] = b"added after signing\n"
+    signed_one["audit/log.jsonl"] = audit
+    yield ok("project-signature-scope", "A project signature does not cover branch.json, x- folders or audit/",
+             build(signed_one), pubkey=True, require_project=True)
+
+    shown = seal_entries(project({"cnc": {"files": {"a.txt": b"shown\n"}}}))
+    hidden = [(name, b"other\n" if name == "cnc/a.txt" else data) for name, data in shown]
+    yield ok("comment-with-a-second-directory", "The comment holds another directory, which is not the file",
+             two_directories(shown, hidden))
+
+    plain = zip_bytes(good)
+    at_end = len(plain) - 22
+    yield refused("several-disks", "The end record names another disk", patched(plain, -18, b"\x01\x00"), 7)
+    yield refused("spare-bytes-in-directory", "Bytes between the central directory and the end record",
+                  plain[:at_end] + bytes(8) + plain[at_end:], 7)
+    yield refused("zip64-locator", "A ZIP64 locator before the end record",
+                  plain[:at_end] + b"PK\x06\x07" + bytes(16) + plain[at_end:], 5)
+    yield refused("strong-encryption", "The strong encryption flag",
+                  zip_bytes(good, change={"project.json": {"flags": 0x0040}}), 6)
+    yield refused("device-entry", "A Unix character device",
+                  zip_bytes(good, change={"project.json": {"external": 0o020644 << 16}}), 3)
+    yield refused("directory-attribute", "An entry with the directory attribute",
+                  zip_bytes(good, change={"project.json": {"external": (0o100644 << 16) | 0x10}}), 4)
+    yield refused("name-not-nfc", "A name that is not in normal form C", with_entry("x-a/e\u0301"), 1)
+    yield refused("name-too-long", "A name of 241 bytes", with_entry("x-a/" + "a" * 237), 1)
+    yield refused("colon", "A colon", with_entry("x-a/c:d"), 1)
+    yield refused("control-character", "A control character", with_entry("x-a/a\tb"), 1)
+    yield refused("trailing-space", "A part ending in a space", with_entry("x-a/b "), 1)
+    yield refused("empty-part", "An empty part", with_entry("x-a//b"), 1)
+    yield refused("leading-slash", "A name starting with a slash", with_entry("/x-a"), 1)
+    yield refused("reserved-superscript", "A device name with a superscript digit", with_entry("x-a/com\u00b9.txt"), 1)
+    accents = project()
+    accents["x-a/\u00c9"] = b"1"
+    accents["x-a/\u00e9"] = b"2"
+    yield refused("duplicate-name-not-ascii", "Non-ASCII names differing only in case", build(accents), 2)
+    yield refused("file-under-docs", "A file directly under docs/", with_entry("docs/readme.txt"), 9)
+    yield refused("bad-segment", "A folder that is not a branch identifier", with_entry("Bad_Name/a"), 9)
+
+    def integrity(name, description, change):
+        entries = seal_entries(project({"cnc": {"files": {"a.txt": b"a"}}}))
+        record = json.loads(entries[-1][1])
+        change(record)
+        entries[-1] = ("integrity.json", js(record))
+        return refused(name, description, zip_bytes(entries), 10)
+
+    yield integrity("integrity-algorithm", "Another algorithm", lambda r: r.update(algorithm="sha1"))
+    yield integrity("integrity-missing-entry", "A listed entry that is not there",
+                    lambda r: r["files"].update({"cnc/gone.txt": {"sha256": ZERO, "size": 0}}))
+    yield integrity("integrity-lists-itself", "The record lists itself",
+                    lambda r: r["files"].update({"integrity.json": {"sha256": ZERO, "size": 0}}))
+    yield integrity("integrity-size-differs", "A listed size differs",
+                    lambda r: r["files"]["cnc/a.txt"].update(size=2))
+    yield integrity("integrity-size-not-integer", "A size that is true instead of 1",
+                    lambda r: r["files"]["cnc/a.txt"].update(size=True))
+
+    big = project({"cnc": {"files": {"a.txt": b"a\n"}}})
+    yield refused("data-entry-too-large", "An entry under cnc/ announced above 1 GiB", zip_bytes(
+        seal_entries(big), change={"cnc/a.txt": {"size": 1024 * 1024 * 1024 + 1}}), 11)
+    names = ["cnc/%d.bin" % number for number in range(4)]
+    many = project({"cnc": {"files": {name[4:]: b"a" for name in names}}})
+    yield refused("total-too-large", "Entries that announce more than 4 GiB together", zip_bytes(
+        seal_entries(many), change={name: {"size": 1024 * 1024 * 1024} for name in names}), 11)
+    yield refused("older-major", "format_version 0.9.0", build(project(record={"format_version": "0.9.0"})), 13)
+    yield refused("version-with-other-digits", "format_version written with digits outside ASCII",
+                  build(project(record={"format_version": "\uff11.0.0"})), 15)
+    yield refused("schema-not-integer", "schema of project.json is true", build(project(record={"schema": True})), 15)
+    yield refused("created-not-text", "created is a number", build(project(record={"created": 5})), 15)
+
+    def record_of(name, description, changes, codes=(15,)):
+        return finding(name, description, build(project({"cnc": {"files": {"a.txt": b"a\n"}, "record": changes}})),
+                       [(code, "cnc") for code in codes])
+
+    def reference(**changes):
+        item = {"branch": "laser", "hash": ZERO, "format": "1.0", "artifact": "file", "artifact_version": 1}
+        item.update(changes)
+        return {"depends": [item]}
+
+    broken_record = project({"cnc": {"files": {"a.txt": b"a\n"}}})
+    broken_record["cnc/branch.json"] = b"{\n"
+    yield finding("branch-record-not-json", "branch.json is not JSON", build(broken_record), [(15, "cnc")])
+    yield record_of("branch-app-empty", "An empty app", {"app": ""})
+    yield record_of("branch-format-not-a-version", "format is not major.minor", {"format": "1"})
+    yield record_of("branch-format-other-digits", "format written with digits outside ASCII", {"format": "\uff11.0"})
+    yield record_of("branch-hash-malformed", "content_hash is not 64 hexadecimal digits", {"content_hash": "X"})
+    yield record_of("branch-schema-zero", "schema 0", {"schema": 0})
+    yield record_of("branch-schema-not-integer", "schema of branch.json is true", {"schema": True})
+    yield record_of("reference-to-itself", "A reference to the same branch", reference(branch="cnc"), (18,))
+    yield record_of("reference-bad-hash", "A reference with a malformed hash", reference(hash="X"), (18,))
+    yield record_of("reference-no-artifact", "A reference without an artifact", reference(artifact=""), (18,))
+    yield record_of("reference-negative-version", "A negative artifact_version", reference(artifact_version=-1))
+
+    one = {"cnc": {"files": {"a.txt": b"a\n"}}}
+    moved = project(one, sign_project=True)
+    head = json.loads(moved["project.json"])
+    head["branches"][0]["content_hash"] = "3" * 64
+    moved["project.json"] = js(head)
+    yield finding("project-signature-stale-index", "A signed index that does not match the file", build(moved),
+                  [(16, "cnc"), (21, None)], pubkey=True)
+    upper = project(one, sign=("cnc",))
+    record = json.loads(upper["cnc/branch.json"])
+    record["signature"]["value"] = record["signature"]["value"].upper()
+    upper["cnc/branch.json"] = js(record)
+    yield finding("signature-value-upper-case", "A signature written in upper case", build(upper), [(21, "cnc")],
+                  pubkey=True)
+    yield finding("signature-required-key-unknown", "A required signature and no key", build(project(one, sign=("cnc",))),
+                  [(22, "cnc")], require_signed=["cnc"])
+
+    for name, description, meta in (("meta-tags-not-a-list", "tags is a text", {"tags": "a"}),
+                                    ("meta-revision-not-text", "revision is a number", {"revision": 2}),
+                                    ("meta-schema-not-integer", "schema of meta.json is a text", {"schema": "1"})):
+        yield finding(name, description, build(project({"common": {"files": {"meta/meta.json": pretty(meta)}}})),
+                      [(15, "common")])
+    yield finding("document-index-not-a-list", "documents is an object", build(project(
+        {"docs/project": {"files": {"index.json": js({"documents": {}})}}})), [(15, "docs/project")])
+    yield finding("component-not-an-object", "A link to a part that is a text", attachment_index(components=["R1"]),
+                  [(15, "attachments")])
+    yield finding("document-kind-empty", "An empty kind", docs_of(
+        [{"path": "a.md", "kind": "", "title": {"en": "A"}}], ["a.md"]), [(15, "docs/project")])
+    yield finding("attachment-inside-bad-url", "A file inside with an address that is not one",
+                  attachment_index(url="x"), [(15, "attachments")])
+    report = origin_branch()
+    broken = json.loads(report["pcb"]["files"]["origin/report.json"])
+    broken["read"][0]["reason"] = 5
+    report["pcb"]["files"]["origin/report.json"] = js(broken)
+    yield finding("report-reason-not-text", "A reason that is a number", build(project(report)), [(15, "pcb")])
+
+    yield finding("document-kind-mismatch", "A markdown document that is not .md", docs_of(
+        [{"path": "a.txt", "kind": "markdown", "title": {"en": "A"}}], ["a.txt"]), [(15, "docs/project")])
+    yield finding("document-listed-twice", "A path listed twice", docs_of(
+        [{"path": "a.md", "kind": "markdown", "title": {"en": "A"}}] * 2, ["a.md"]), [(15, "docs/project")])
+    yield finding("attachment-url-with-user", "A link with a user in its address", attachment_index(
+        storage="link", url="https://user@example.com/a"), [(15, "attachments")])
+    yield finding("attachment-size-differs", "The parts do not add up to the size", attachment_index(size=1),
+                  [(15, "attachments")])
+    yield finding("component-two-names", "A link to a part with two names", attachment_index(
+        components=[{"reference": "R1", "value": "10k"}]), [(15, "attachments")])
+    for name, description, meta in (("meta-bad-license", "A licence that is not an identifier", {"license": "a;b"}),
+                                    ("meta-bad-url", "A link that is not http", {"links": [
+                                        {"title": {"en": "x"}, "url": "ftp://example.com/"}]})):
+        yield finding(name, description, build(project({"common": {"files": {"meta/meta.json": pretty(meta)}}})),
+                      [(15, "common")])
+
     yield refused("directory-entry", "An explicit directory", with_entry("x-a/", b""), 4)
     yield refused("parent-path", "A .. part", with_entry("x-a/../b"), 1)
     yield refused("backslash", "A backslash", with_entry("x-a\\b"), 1)
@@ -422,6 +639,9 @@ def main():
         listing.append(entry)
     with open(os.path.join(ROOT, "vectors.json"), "w", encoding="utf-8", newline="\n") as handle:
         json.dump({"specification": "1.0", "vectors": listing}, handle, indent=1)
+        handle.write("\n")
+    with open(os.path.join(ROOT, "encryption.json"), "w", encoding="utf-8", newline="\n") as handle:
+        json.dump({"specification": "1.0", "cases": encryption_cases()}, handle, indent=1)
         handle.write("\n")
     print("%d vectors written" % len(listing))
     return 0

@@ -13,7 +13,7 @@ The record schema (`schema`) numbers each JSON record. The program version (`app
 
 ## 6.2 What a version may change
 
-**Patch** (specification 1.0.x): wording, corrections, more test vectors. No change of any file or of any conforming behaviour.
+**Patch** (specification 1.0.x): wording, corrections, more test vectors, informative text. No change of any file or of any conforming behaviour.
 
 **Minor** (1.x): only additions that an implementation of the previous version can live with:
 

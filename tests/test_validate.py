@@ -5,6 +5,8 @@ import glob
 import io
 import json
 import os
+import random
+import re
 import sys
 import unittest
 import zipfile
@@ -12,6 +14,7 @@ import zipfile
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, os.path.join(ROOT, "tools"))
 
+import branch_crypto  # noqa: E402
 import canonical  # noqa: E402
 import ed25519  # noqa: E402
 import make_vectors  # noqa: E402
@@ -105,6 +108,98 @@ class Vectors(unittest.TestCase):
             with open(path, encoding="utf-8") as handle:
                 loaded = json.load(handle)
             schema_check.errors(loaded, {}, loaded)
+
+
+class Traceability(unittest.TestCase):
+    def test_the_table_names_every_vector_and_no_other(self):
+        with open(os.path.join(ROOT, "spec", "09-traceability.md"), encoding="utf-8") as handle:
+            rows = [line.split("|")[3] for line in handle if line.startswith("| ") and line.count("|") == 4]
+        named = {name for cell in rows for name in re.findall("`([a-z0-9-]+)`", cell)}
+        self.assertEqual(named, {v["file"].split("/")[1][:-len(".eh3d")] for v in LIST})
+
+
+class Encryption(unittest.TestCase):
+    def test_argon2id_of_rfc_9106(self):
+        tag = branch_crypto.argon2id(b"\x01" * 32, b"\x02" * 16, 32, 3, 4, 32, b"\x03" * 8, b"\x04" * 12)
+        self.assertEqual(tag.hex(), "0d640df58d78766c08c037a34a8b53c9d01ef0452d75b65eb52520e96b01e659")
+
+    def test_xchacha20_poly1305_of_the_irtf_draft(self):
+        plain = (b"Ladies and Gentlemen of the class of '99: If I could offer you only one tip for the future, "
+                 b"sunscreen would be it.")
+        out = branch_crypto.xchacha20_poly1305(bytes(range(0x80, 0xa0)), bytes(range(0x40, 0x58)), plain,
+                                               bytes.fromhex("50515253c0c1c2c3c4c5c6c7"))
+        self.assertEqual(out[:16].hex(), "bd6d179d3e83d43b9576579493c0e939")
+        self.assertEqual(out[-16:].hex(), "c0875924c1c7987947deafd8780acf49")
+
+    def test_known_answers_are_those_of_the_file(self):
+        with open(os.path.join(VECTORS, "encryption.json"), encoding="utf-8") as handle:
+            cases = json.load(handle)["cases"]
+        self.assertEqual(cases, make_vectors.encryption_cases())
+        with zipfile.ZipFile(os.path.join(VECTORS, "valid", "encrypted-known-password.eh3d")) as archive:
+            for case in cases:
+                stored = archive.read(case["branch"] + "/" + case["name"])
+                self.assertEqual(stored.hex(), case["stored"])
+                self.assertEqual(len(stored), len(bytes.fromhex(case["plain"])) + 41)
+
+
+class Hostile(unittest.TestCase):
+    """Damage from a fixed rule: the validator answers, and never with another exception."""
+
+    def answer(self, blob):
+        try:
+            validate.open_project(blob, {make_vectors.KEY_ID: make_vectors.PUBLIC})
+        except validate.Refused:
+            pass
+
+    def test_changed_and_cut_archives(self):
+        source = random.Random(20260001)
+        seeds = [open(os.path.join(VECTORS, v["file"]), "rb").read() for v in LIST]
+        for round_ in range(3000):
+            blob = bytearray(source.choice(seeds))
+            for _ in range(source.randint(1, 4)):
+                blob[source.randrange(len(blob))] ^= 1 << source.randrange(8)
+            if round_ % 5 == 0:
+                blob = blob[:source.randrange(len(blob))]
+            with self.subTest(round=round_):
+                self.answer(bytes(blob))
+
+    def test_records_of_any_shape_under_a_sound_archive(self):
+        source = random.Random(20260002)
+        values = [None, True, -1, 0, 1, 2 ** 64, 1.5, "", "x", "1.0", "\ud800", [], [1], {}, {"a": 1}]
+        base = make_vectors.project(dict(make_vectors.two(), **make_vectors.docs_branches(),
+                                         **make_vectors.attachment_branch(), **{"cnc": {"files": {"a.txt": b"a"}}}))
+        records = [name for name in base if name.endswith(".json")]
+
+        def places(value):
+            if isinstance(value, dict):
+                for key, item in value.items():
+                    yield value, key
+                    yield from places(item)
+            elif isinstance(value, list):
+                for number, item in enumerate(value):
+                    yield value, number
+                    yield from places(item)
+
+        for round_ in range(1500):
+            files = dict(base)
+            name = source.choice(records)
+            record = json.loads(files[name])
+            found = list(places(record))
+            if not found:
+                continue
+            holder, key = source.choice(found)
+            holder[key] = source.choice(values)
+            files[name] = json.dumps(record).encode("ascii")
+            with self.subTest(round=round_, record=name, member=key, value=holder[key]):
+                self.answer(make_vectors.build(files))
+
+    def test_a_record_nested_very_deeply(self):
+        for depth in (900, 100000):
+            files = make_vectors.project({"cnc": {"files": {"a.txt": b"a"}}}, sign=("cnc",))
+            for name in ("project.json", "cnc/branch.json"):
+                files[name] = files[name].replace(b'{', b'{"deep":' + b"[" * depth + b"]" * depth + b",", 1)
+                with self.subTest(depth=depth, record=name):
+                    self.answer(make_vectors.build(files))
 
 
 class Primitives(unittest.TestCase):

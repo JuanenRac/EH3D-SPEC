@@ -34,6 +34,8 @@ A project is one file whose name ends in `.eh3d` (a reader SHOULD compare the ex
 5. A name MUST NOT appear twice, comparing names after Unicode NFC and lower-casing (`002`).
 6. The name in the local header of an entry MUST be, byte for byte, the name in its central directory record (`007`).
 
+(Informative.) A reader takes the size, the method and the CRC of an entry from the central directory. This version compares only the name of the local header; a ZIP writer gives both the same values. Extra fields other than ZIP64 and the comment are not interpreted. The end record that rule 1 names is the last one whose comment length reaches exactly the end of the file: bytes inside a comment that look like another end record, or like another central directory, are not one. Chapter 4.5 says what nothing covers.
+
 ### Names
 
 A name (`001` when broken):

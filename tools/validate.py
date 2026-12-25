@@ -20,6 +20,7 @@ import zlib
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import canonical
 import ed25519
+import schema_check
 
 MIB = 1024 * 1024
 MAX_ENTRIES = 50000
@@ -38,6 +39,7 @@ RECORD = re.compile(r"project\.json|common/meta/meta\.json|attachments/index\.js
 RESERVED = {"con", "prn", "aux", "nul", "conin$", "conout$"}
 RESERVED |= {base + digit for base in ("com", "lpt") for digit in "123456789\u00b9\u00b2\u00b3"}
 HEX64 = re.compile(r"[0-9a-f]{64}")
+VERSION = r"[0-9]{1,9}\.[0-9]{1,9}"
 
 
 class Refused(Exception):
@@ -71,12 +73,16 @@ def read_zip(blob):
     """Return {name: bytes} of an archive, applying the container rules."""
     if len(blob) < 22:
         raise Refused(7, "too short")
-    end = blob.rfind(b"PK\x05\x06", max(0, len(blob) - 22 - 65535))
-    if end < 0 or end + 22 > len(blob):
-        raise Refused(7, "no end record")
-    disk, cd_disk, here, count, cd_size, cd_offset, comment = struct.unpack("<4H2IH", blob[end + 4:end + 22])
-    if end + 22 + comment != len(blob):
-        raise Refused(7, "data after the end of the archive")
+    # the end record is the last one whose comment reaches exactly the end of the file: a comment
+    # may hold bytes that look like another one
+    lowest = max(0, len(blob) - 22 - 65535)
+    end = blob.rfind(b"PK\x05\x06", lowest)
+    while end >= 0 and not (end + 22 <= len(blob)
+                            and end + 22 + int.from_bytes(blob[end + 20:end + 22], "little") == len(blob)):
+        end = blob.rfind(b"PK\x05\x06", lowest, end + 3)
+    if end < 0:
+        raise Refused(7, "no end record, or data after the end of the archive")
+    disk, cd_disk, here, count, cd_size, cd_offset = struct.unpack("<4H2I", blob[end + 4:end + 20])
     if disk or cd_disk or here != count:
         raise Refused(7, "several disks")
     if count == 0xFFFF or cd_size == 0xFFFFFFFF or cd_offset == 0xFFFFFFFF or blob[end - 20:end - 16] == b"PK\x06\x07":
@@ -154,7 +160,10 @@ def read_zip(blob):
 def parse_json(blob):
     def constant(word):
         raise ValueError(word)
-    return json.loads(blob.decode("utf-8"), parse_constant=constant)
+    try:
+        return json.loads(blob.decode("utf-8"), parse_constant=constant)
+    except RecursionError:
+        raise ValueError("nested too deeply")
 
 
 def classify(name):
@@ -185,9 +194,19 @@ def strings(record, *keys):
         require(isinstance(record.get(key), str))
 
 
+def number(value):
+    """An unsigned integer of the records: a boolean or a float is not one."""
+    require(type(value) is int and 0 <= value <= 0xFFFFFFFF)
+
+
+def optional_string(record, key):
+    require(record.get(key) is None or isinstance(record[key], str))
+
+
 def check_optional_members(record):
     if record.get("seal") is not None:
         strings(record["seal"], "by", "at")
+        optional_string(record["seal"], "reason")
     if record.get("signature") is not None:
         strings(record["signature"], "algorithm", "key_id", "value")
 
@@ -195,7 +214,9 @@ def check_optional_members(record):
 def project_record(record):
     strings(record, "format_version", "container_version", "id", "name", "units")
     require(1 <= len(record["id"]) <= 128 and record["name"])
-    require(isinstance(record.get("schema", 1), int))
+    number(record.get("schema", 1))
+    optional_string(record, "created")
+    optional_string(record, "modified")
     require(isinstance(record.get("branches"), list))
     for item in record["branches"]:
         strings(item, "id", "app", "format", "app_version", "content_hash")
@@ -205,11 +226,13 @@ def project_record(record):
 def branch_record(blob):
     record = parse_json(blob)
     strings(record, "branch", "app", "format", "app_version", "content_hash")
-    require(isinstance(record.get("schema", 1), int))
+    number(record.get("schema", 1))
     require(isinstance(record.get("depends", []), list))
     for item in record.get("depends", []):
         strings(item, "branch", "hash", "format", "artifact")
-        require(isinstance(item.get("artifact_version"), int))
+        number(item.get("artifact_version"))
+        uses = item.get("uses", [])
+        require(isinstance(uses, list) and all(isinstance(name, str) for name in uses))
     check_optional_members(record)
     if record.get("encryption") is not None:
         strings(record["encryption"], "algorithm", "key_id")
@@ -223,9 +246,19 @@ def check_integrity(files):
         listed = record["files"]
         require("integrity.json" not in listed and set(listed) == set(files) - {"integrity.json"})
         for name, item in listed.items():
-            require(item["size"] == len(files[name]) and item["sha256"] == canonical.sha256(files[name]))
+            require(type(item["size"]) is int and item["size"] == len(files[name]))
+            require(item["sha256"] == canonical.sha256(files[name]))
     except (ValueError, KeyError, TypeError, AttributeError):
         raise Refused(10, "integrity record missing, incomplete or different")
+
+
+def fits(name, record):
+    """The shape of an optional record is that of its schema; its `schema` member is not negative."""
+    path = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "schemas", name + ".schema.json")
+    with open(path, encoding="utf-8") as handle:
+        require(not schema_check.errors(json.load(handle), record))
+    if "schema" in record:
+        number(record["schema"])
 
 
 def localized(value):
@@ -245,7 +278,7 @@ def web_address(value):
 
 def check_meta(files):
     record = parse_json(files["meta/meta.json"])
-    require(isinstance(record, dict))
+    fits("meta", record)
     for key in ("title", "description"):
         if key in record:
             localized(record[key])
@@ -261,6 +294,7 @@ def check_meta(files):
 
 def check_doc_index(files):
     record = parse_json(files["index.json"])
+    fits("doc-index", record)
     documents = {}
     for item in record["documents"]:
         strings(item, "path", "kind")
@@ -280,9 +314,10 @@ def check_doc_index(files):
 
 def check_attachments(files):
     record = parse_json(files["index.json"])
+    fits("attachment-index", record)
     seen = set()
     require(type(record.get("schema", 1)) is int and record.get("schema", 1) == 1)
-    require(len(record["attachments"]) <= 10000)
+    require(isinstance(record["attachments"], list) and len(record["attachments"]) <= 10000)
     for item in record["attachments"]:
         strings(item, "sha256", "name", "kind", "storage")
         digest, name = item["sha256"], item["name"]
@@ -301,7 +336,10 @@ def check_attachments(files):
             require(parts == ["blobs/%s/%05d" % (digest, i) for i in range(len(parts))] and parts)
             require(sum(len(files[n]) for n in parts) == item["size"])
             require(len(parts) > 1 or canonical.sha256(files[parts[0]]) == digest)
-        for link in item.get("components", []):
+        links = item.get("components", [])
+        require(isinstance(links, list) and len(links) <= 10000 and all(isinstance(link, dict) for link in links))
+        require(item["storage"] != "inside" or item.get("url") is None or isinstance(item["url"], str))
+        for link in links:
             named = [k for k in ("reference", "value", "part_number") if k in link]
             unknown = set(link) - {"reference", "value", "part_number", "manufacturer"}
             require(len(named) == 1 or (not named and unknown))
@@ -312,6 +350,7 @@ def check_attachments(files):
 
 def check_report(files):
     record = parse_json(files["origin/report.json"])
+    fits("conversion-report", record)
     source, converter = record["source"], record["converter"]
     strings(source, "format", "name", "sha256")
     strings(converter, "name", "version")
@@ -340,7 +379,7 @@ def signature_status(record, label, keys):
     try:
         require(re.fullmatch(r"[0-9a-f]{128}", signature["value"]))
         good = ed25519.verify(key, canonical.signing_message(label, record), bytes.fromhex(signature["value"]))
-    except ValueError:
+    except (ValueError, RecursionError):
         good = False
     return "valid" if good else "invalid"
 
@@ -392,7 +431,7 @@ def diagnose(files, project, keys, require_signed, require_project):
                 note(15, branch)
             if record["branch"] != branch or not record["app"].strip() or not record["app_version"].strip():
                 note(15, branch)
-            if not re.fullmatch(r"\d+\.\d+", record["format"]):
+            if not re.fullmatch(VERSION, record["format"]):
                 note(15, branch)
             if not HEX64.fullmatch(record["content_hash"]):
                 note(15, branch)
@@ -402,7 +441,7 @@ def diagnose(files, project, keys, require_signed, require_project):
                 source = item["branch"]
                 if not re.fullmatch("(docs/)?" + SEGMENT, source) or source in (branch, "docs", "audit"):
                     note(18, branch)
-                elif not HEX64.fullmatch(item["hash"]) or not re.fullmatch(r"\d+\.\d+", item["format"]) or not item["artifact"]:
+                elif not HEX64.fullmatch(item["hash"]) or not re.fullmatch(VERSION, item["format"]) or not item["artifact"]:
                     note(18, branch)
                 elif source not in branches:
                     note(18, branch)
@@ -423,10 +462,11 @@ def diagnose(files, project, keys, require_signed, require_project):
                     check(content)
                 except (KeyError, ValueError, TypeError, AttributeError, IndexError):
                     note(15, branch)
-        status = "unsigned"
         if record is None:
-            status = "invalid" if "branch.json" in content else "unsigned"
-        elif record.get("signature") is not None:
+            # nothing of a record that cannot be read is judged: 015 says it
+            continue
+        status = "unsigned"
+        if record.get("signature") is not None:
             if record["branch"] != branch or record["content_hash"] != hashes[branch]:
                 status = "invalid"
             else:
@@ -456,7 +496,7 @@ def open_project(blob, keys=None, require_signed=(), require_project=False):
     try:
         project = parse_json(files["project.json"])
         require(isinstance(project, dict))
-        version = re.fullmatch(r"(\d{1,9})\.(\d{1,9})\.(\d{1,9})", project["format_version"])
+        version = re.fullmatch(r"([0-9]{1,9})\.([0-9]{1,9})\.([0-9]{1,9})", project["format_version"])
         require(version)
     except (KeyError, ValueError, TypeError):
         raise Refused(15, "project.json or its format_version")
@@ -468,7 +508,7 @@ def open_project(blob, keys=None, require_signed=(), require_project=False):
         raise Refused(15, "project.json")
     if project.get("schema", 1) > 1:
         raise Refused(13, "record schema")
-    container = re.fullmatch(r"(\d+)\.(\d+)", project["container_version"])
+    container = re.fullmatch(r"([0-9]{1,9})\.([0-9]{1,9})", project["container_version"])
     if not container or int(container[1]) != 1:
         raise Refused(13, "container version")
     for name in files:
