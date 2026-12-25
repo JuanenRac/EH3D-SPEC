@@ -10,7 +10,7 @@ Langues : [English](README.md) | [Español](README_spa.md) | [Deutsch](README_de
 
 | Chemin | Ce que c'est |
 | --- | --- |
-| [`spec/`](spec/) | Les chapitres : conteneur, enregistrements, sécurité, limites et codes, versions, registre et points ouverts |
+| [`spec/`](spec/) | Les chapitres : conteneur, enregistrements, sécurité, limites et codes, versions, registre, points ouverts et vecteurs de chaque règle |
 | [`spec/branches/`](spec/branches/) | Un chapitre par format de branche |
 | [`spec/formats/`](spec/formats/) | Les clés de chaque fichier texte des branches |
 | [`schemas/`](schemas/) | Schémas JSON |
@@ -27,15 +27,17 @@ py -3 tests/test_validate.py
 
 Le validateur se termine par `VERIFY=PASS` (code 0) ou `VERIFY=FAIL` (code 2). Il ne déchiffre pas les branches et ne juge pas le contenu des fichiers des programmes.
 
+`vectors/encryption.json` contient les réponses connues du chiffrement d'une branche (chapitre 4.2).
+
 ## État du projet
 
 | Domaine | État |
 | --- | --- |
 | Spécification 1.0 | 🟡 |
 | Schémas | 🟡 |
-| Vecteurs de conformité (hors chiffrement) | 🟢 |
+| Vecteurs de conformité | 🟢 |
 | Validateur | 🟢 |
-| Vecteurs de chiffrement | ⚪ |
+| Vecteurs de chiffrement | 🟢 |
 
 ## Licence
 

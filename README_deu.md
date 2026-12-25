@@ -10,7 +10,7 @@ Sprachen: [English](README.md) | [Español](README_spa.md) | **Deutsch** | [Fran
 
 | Pfad | Inhalt |
 | --- | --- |
-| [`spec/`](spec/) | Die Kapitel: Container, Datensätze, Sicherheit, Grenzen und Codes, Versionen, Register und offene Punkte |
+| [`spec/`](spec/) | Die Kapitel: Container, Datensätze, Sicherheit, Grenzen und Codes, Versionen, Register, offene Punkte und die Vektoren je Regel |
 | [`spec/branches/`](spec/branches/) | Ein Kapitel je Zweigformat |
 | [`spec/formats/`](spec/formats/) | Die Schlüssel jeder Textdatei in den Zweigen |
 | [`schemas/`](schemas/) | JSON-Schemas |
@@ -27,15 +27,17 @@ py -3 tests/test_validate.py
 
 Das Prüfprogramm endet mit `VERIFY=PASS` (Rückgabe 0) oder `VERIFY=FAIL` (Rückgabe 2). Es entschlüsselt keine Zweige und bewertet den Inhalt der Programmdateien nicht.
 
+`vectors/encryption.json` enthält die bekannten Ergebnisse der Verschlüsselung eines Zweigs (Kapitel 4.2).
+
 ## Projektstand
 
 | Bereich | Stand |
 | --- | --- |
 | Spezifikation 1.0 | 🟡 |
 | Schemas | 🟡 |
-| Konformitätsvektoren (ohne Verschlüsselung) | 🟢 |
+| Konformitätsvektoren | 🟢 |
 | Prüfprogramm | 🟢 |
-| Vektoren für Verschlüsselung | ⚪ |
+| Vektoren für Verschlüsselung | 🟢 |
 
 ## Lizenz
 

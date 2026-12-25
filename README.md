@@ -18,6 +18,7 @@ Languages: **English** | [Español](README_spa.md) | [Deutsch](README_deu.md) | 
 | [`spec/06-versioning.md`](spec/06-versioning.md) | Versions and how to propose a change |
 | [`spec/07-registry.md`](spec/07-registry.md) | Branch names, artifacts, identifiers |
 | [`spec/08-open-points.md`](spec/08-open-points.md) | What version 1.0 leaves open |
+| [`spec/09-traceability.md`](spec/09-traceability.md) | Which vectors show each rule |
 | [`spec/branches/`](spec/branches/) | One chapter per branch format |
 | [`spec/formats/`](spec/formats/) | The keys of every text file inside the branches |
 | [`schemas/`](schemas/) | JSON Schemas |
@@ -37,6 +38,8 @@ The last command runs every vector through an implementation and prints the diff
 
 The validator ends with `VERIFY=PASS` (exit 0) or `VERIFY=FAIL` (exit 2). It does not decrypt branches and does not judge the content of program files.
 
+`vectors/encryption.json` holds the known answers of the encryption of a branch (chapter 4.2).
+
 ## Conformance
 
 A reader passes when, for every entry of `vectors/vectors.json`, it refuses the file with the code in `open`, or opens it (`"ok"`) and reports the findings listed. `options` states the public key and the signatures that are required. Where a file has one defect the code is fixed; a reader MAY report more findings only if the specification asks for them.
@@ -47,9 +50,9 @@ A reader passes when, for every entry of `vectors/vectors.json`, it refuses the 
 | --- | --- |
 | Specification 1.0 | 🟡 |
 | Schemas | 🟡 |
-| Conformance vectors (except encryption) | 🟢 |
+| Conformance vectors | 🟢 |
 | Validator | 🟢 |
-| Encryption vectors | ⚪ |
+| Encryption vectors | 🟢 |
 
 ## License
 

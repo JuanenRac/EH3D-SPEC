@@ -10,7 +10,7 @@ Idiomas: [English](README.md) | [Español](README_spa.md) | [Deutsch](README_deu
 
 | Caminho | O que é |
 | --- | --- |
-| [`spec/`](spec/) | Os capítulos: contentor, registos, segurança, limites e códigos, versões, registo e pontos em aberto |
+| [`spec/`](spec/) | Os capítulos: contentor, registos, segurança, limites e códigos, versões, registo, pontos em aberto e vetores de cada regra |
 | [`spec/branches/`](spec/branches/) | Um capítulo por formato de ramo |
 | [`spec/formats/`](spec/formats/) | As chaves de cada ficheiro de texto dos ramos |
 | [`schemas/`](schemas/) | Esquemas JSON |
@@ -27,15 +27,17 @@ py -3 tests/test_validate.py
 
 O validador termina com `VERIFY=PASS` (saída 0) ou `VERIFY=FAIL` (saída 2). Não decifra ramos nem avalia o conteúdo dos ficheiros dos programas.
 
+`vectors/encryption.json` contém as respostas conhecidas da cifragem de um ramo (capítulo 4.2).
+
 ## Estado do projeto
 
 | Área | Estado |
 | --- | --- |
 | Especificação 1.0 | 🟡 |
 | Esquemas | 🟡 |
-| Vetores de conformidade (exceto cifra) | 🟢 |
+| Vetores de conformidade | 🟢 |
 | Validador | 🟢 |
-| Vetores de cifra | ⚪ |
+| Vetores de cifra | 🟢 |
 
 ## Licença
 

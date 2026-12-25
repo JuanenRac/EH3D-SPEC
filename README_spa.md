@@ -10,7 +10,7 @@ Idiomas: [English](README.md) | **Español** | [Deutsch](README_deu.md) | [Fran�
 
 | Ruta | Qué es |
 | --- | --- |
-| [`spec/`](spec/) | Los capítulos: contenedor, registros, seguridad, límites y códigos, versiones, registro y puntos abiertos |
+| [`spec/`](spec/) | Los capítulos: contenedor, registros, seguridad, límites y códigos, versiones, registro, puntos abiertos y vectores de cada regla |
 | [`spec/branches/`](spec/branches/) | Un capítulo por formato de rama |
 | [`spec/formats/`](spec/formats/) | Las claves de cada archivo de texto de las ramas |
 | [`schemas/`](schemas/) | Esquemas JSON |
@@ -27,15 +27,17 @@ py -3 tests/test_validate.py
 
 El validador termina con `VERIFY=PASS` (salida 0) o `VERIFY=FAIL` (salida 2). No descifra ramas ni juzga el contenido de los archivos de cada programa.
 
+`vectors/encryption.json` contiene las respuestas conocidas del cifrado de una rama (capítulo 4.2).
+
 ## Estado del proyecto
 
 | Área | Estado |
 | --- | --- |
 | Especificación 1.0 | 🟡 |
 | Esquemas | 🟡 |
-| Vectores de conformidad (salvo cifrado) | 🟢 |
+| Vectores de conformidad | 🟢 |
 | Validador | 🟢 |
-| Vectores de cifrado | ⚪ |
+| Vectores de cifrado | 🟢 |
 
 ## Licencia
 
