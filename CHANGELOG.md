@@ -18,6 +18,7 @@ All notable changes to this project are documented here.
 - `validate.py` did not check the types of the members of the optional records as their schemas state them.
 - `validate.py` refused a file whose comment holds the signature of an end record, and ended with a traceback on a record nested very deeply.
 - `validate.py` reported `021` besides `015` for a `branch.json` that cannot be read.
+- The note of the manifest about the encryption vectors was out of date, and the local `dist/` folder of releases was not ignored by git.
 
 ## [1.0.0] - The .eh3d format, version 1.0
 

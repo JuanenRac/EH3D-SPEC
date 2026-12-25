@@ -16,7 +16,7 @@
   "family": "Documentation",
   "parent": null,
   "build": "py -3 tests/test_validate.py",
-  "notes": "Version 1.0 of the specification of the .eh3d project file: the container, the records, every branch format, JSON Schemas, conformance vectors made by a script and a small validator with tests. Encryption has no conformance vector and the validator does not decrypt.",
+  "notes": "Version 1.0 of the specification of the .eh3d project file: the container, the records, every branch format, JSON Schemas, conformance vectors made by a script and a small validator with tests. Known answers cover the encryption of a branch; the validator does not decrypt.",
   "native_version": {
     "file": "VERSION",
     "pattern": "^(\\d+\\.\\d+\\.\\d+)"
