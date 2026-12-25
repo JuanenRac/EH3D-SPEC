@@ -4,7 +4,7 @@
 
 | Number | Where | This version |
 | --- | --- | --- |
-| Specification | this repository (`CHANGELOG.md`) | 1.1 (draft) |
+| Specification | this repository (`CHANGELOG.md`) | 1.1 |
 | Format of the file | `format_version` | `1.1.0` |
 | Container rules | `container_version` | `1.0` |
 | Format of a branch | `branch.json` `format` | per branch, chapter 7 |

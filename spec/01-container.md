@@ -1,6 +1,6 @@
 # 1. Conventions and the ZIP container
 
-This is part of the `.eh3d` 1.1 specification (draft). The normative language is English. Text of this specification is licensed CC BY 4.0 (`LICENSE-DOCS`).
+This is part of the `.eh3d` 1.1 specification. The normative language is English. Text of this specification is licensed CC BY 4.0 (`LICENSE-DOCS`).
 
 ## 1.1 Words
 

@@ -4,7 +4,7 @@ All notable changes to this project are documented here.
 
 ## [Unreleased]
 
-Draft of version 1.1.
+## [1.1.0] - Branches of manufacture, the package for a factory and stricter reading
 
 ### Added
 

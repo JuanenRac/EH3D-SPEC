@@ -1,6 +1,6 @@
 # EH3D-SPEC
 
-项目文件 `.eh3d` 的规范，版本 1.0：一个文件包含整个项目，每个程序各有一个分支。
+项目文件 `.eh3d` 的规范，版本 1.1：一个文件包含整个项目，每个程序各有一个分支。
 
 具有约束力的正文为英文，位于 [`spec/`](spec/)。本 README 只是首页的译文。
 
@@ -11,6 +11,7 @@
 | 路径 | 说明 |
 | --- | --- |
 | [`spec/`](spec/) | 各章节：容器、记录、安全、限制与代码、版本、登记表、未定事项和各规则的测试向量 |
+| [`spec/10-factory-package.md`](spec/10-factory-package.md) | 面向制造的包及其回传 |
 | [`spec/branches/`](spec/branches/) | 每种分支格式一章 |
 | [`spec/formats/`](spec/formats/) | 分支中每个文本文件的键 |
 | [`schemas/`](schemas/) | JSON Schema |
@@ -33,7 +34,7 @@ py -3 tests/test_validate.py
 
 | 方面 | 状态 |
 | --- | --- |
-| 规范 1.0 | 🟡 |
+| 规范 1.1 | 🟡 |
 | Schema | 🟡 |
 | 一致性测试向量 | 🟢 |
 | 校验器 | 🟢 |
