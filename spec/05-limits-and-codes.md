@@ -1,6 +1,6 @@
 # 5. Limits and diagnostic codes
 
-## 5.1 Limits of a `.eh3d` file (version 1.0)
+## 5.1 Limits of a `.eh3d` file (version 1.1)
 
 | Limit | Value | Code |
 | --- | --- | --- |
@@ -9,11 +9,13 @@
 | Total uncompressed bytes | 4 GiB minus 1 | `011` |
 | One entry | 256 MiB | `011` |
 | One entry under `cad/`, `3dp/`, `cnc/`, `pnp/`, `laser/`, `manufacturing/` | 1 GiB | `011` |
-| A record read into memory: `project.json`, `<branch>/branch.json` and the optional records of chapter 3 (`common/meta/meta.json`, `docs/<name>/index.json`, `attachments/index.json`, `<branch>/origin/report.json`) | 16 MiB | `011` |
+| A record read into memory: `project.json`, `<branch>/branch.json` and the optional records of chapter 3 (`common/meta/meta.json`, `docs/<name>/index.json`, `attachments/index.json`, `<branch>/origin/report.json`), and since 1.1 `common/release.json`, `code/code.json`, `firmware/firmware.json`, `assembly/assembly.json`, `test/test.json`, `product/product.json`, `production/lots/<lot>/lot.json` | 16 MiB | `011` |
 | `integrity.json` | 64 MiB | `011` |
 | Audit log (`audit/log.jsonl`) | 64 MiB | `011` |
 | Central directory of the archive | 64 MiB | `011` |
 | Time and memory of a strict reading in the suite | 120 s, 256 MiB | `012` |
+
+The branches `code`, `firmware`, `assembly`, `test`, `production` and `product` have the general limit of 256 MiB per entry, because a reader of version 1.0 applies it to them.
 
 A size is that of the entry uncompressed, as it is stored (an encrypted file with its 41 bytes). Every limit applies when the file is opened, also to entries the reader does not read.
 

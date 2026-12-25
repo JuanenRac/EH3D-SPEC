@@ -17,6 +17,12 @@
 | `common` | 1.0 | shared | `branches/shared.md` |
 | `docs/<name>` | 1.0 | the program `<name>`; `docs/project` is shared | `branches/shared.md` |
 | `attachments` | 1.0 | shared | `branches/shared.md` |
+| `code` | 1.0 | STUDIO, SUITE-LAUNCHER (section Fabrication) | `branches/code.md` |
+| `firmware` | 1.0 | STUDIO, SUITE-LAUNCHER | `branches/firmware.md` |
+| `assembly` | 1.0 | STUDIO, SUITE-LAUNCHER | `branches/assembly.md` |
+| `test` | 1.0 | STUDIO, SUITE-LAUNCHER | `branches/test.md` |
+| `production` | 1.0 | whoever manufactures; imported by the owner | `branches/production.md` |
+| `product` | 1.0 | STUDIO, SUITE-LAUNCHER | `branches/product.md` |
 | `vision` | reserved | nothing writes it yet | `branches/vision.md` |
 | `x-<name>` | free | anybody | `branches/shared.md` |
 
@@ -45,4 +51,4 @@ See chapter 6. Diagnostic codes 001 to 026 are assigned (chapter 5); the next fr
 
 ## 7.4 Signature labels and identifiers
 
-`eh3d-branch-signature-v1`, `eh3d-project-signature-v1`, `eh3d-branch-encryption-v1`. Algorithms: `sha256` (integrity), `ed25519` (signature), `xchacha20-poly1305` with `argon2id-v19` (encryption).
+`eh3d-branch-signature-v1`, `eh3d-project-signature-v1`, `eh3d-branch-encryption-v1`, and since 1.1 `eh3d-lot-signature-v1`. Algorithms: `sha256` (integrity), `ed25519` (signature), `xchacha20-poly1305` with `argon2id-v19` (encryption).

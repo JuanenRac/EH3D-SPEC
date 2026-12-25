@@ -4,6 +4,20 @@ All notable changes to this project are documented here.
 
 ## [Unreleased]
 
+Draft of version 1.1.
+
+### Added
+
+- Branches `code`, `firmware`, `assembly`, `test`, `production` and `product`, format 1.0, with their schemas and vectors.
+- `common/release.json`, the package for manufacture, its profiles and the return of a lot (chapter 10), with the inventory of licences in CycloneDX.
+- Signature of a production lot (`eh3d-lot-signature-v1`).
+- Optional members `project_id` of `branch.json` and `record_hash` of the index of branches.
+- The validator checks the records of the new branches.
+
+### Changed
+
+- Stricter reading (chapter 1.4) and password in Unicode NFC (chapter 4.2). A minor version may now refuse files that no conforming writer produces (chapter 6.2).
+
 ## [1.0.1] - Threat model, encryption answers and a stricter validator
 
 ### Added

@@ -23,7 +23,7 @@ Schema: `schemas/project.schema.json`.
 | Field | Type | Rule |
 | --- | --- | --- |
 | `schema` | integer | Version of the record. 1. Absent means 1. A greater value is refused (`013`). |
-| `format_version` | string `major.minor.patch` | Version of the file format. A writer of this specification writes `1.0.0`. Missing or unreadable is `015`; a major other than 1 is refused (`013`). Any minor and patch of major 1 MUST be read. |
+| `format_version` | string `major.minor.patch` | Version of the file format. A writer of this specification writes `1.1.0` in a new project and MUST NOT lower the number of an existing one. Missing or unreadable is `015`; a major other than 1 is refused (`013`). Any minor and patch of major 1 MUST be read. |
 | `container_version` | string `major.minor` | Version of the container rules. `1.0`. A major other than 1, or unreadable, is refused (`013`). |
 | `id` | string | Identifier of the project, 1 to 128 characters (Unicode code points); an empty or longer one is `015`. A new project gets a UUID version 7 (2.6). |
 | `name` | string | Name of the project; an empty one is `015`. |
@@ -32,6 +32,8 @@ Schema: `schemas/project.schema.json`.
 | `branches` | array | One entry per branch that is not an extension: `id`, `app`, `format`, `app_version`, `content_hash`. |
 | `seal` | object, optional | `{by, at, reason?}`. The project is read-only (`020`). |
 | `signature` | object, optional | `{algorithm, key_id, value}` (chapter 4). |
+
+Since 1.1 an item of `branches` MAY have `record_hash` (chapter 4.6), and `branch.json` MAY have `project_id`.
 
 Optional members that are unset MUST be left out; a reader MUST accept `null` for them. A reader MUST accept members it does not know and a writer MUST keep them, also those inside `seal`, `signature`, `encryption`, `depends` and the index of branches.
 

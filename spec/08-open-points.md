@@ -26,3 +26,14 @@ These rules are part of version 1.0. The versions below were released before all
 | PHOENIX-CAD up to 0.2.5 | Accepts only format 1.0 of `cad` and `docs/cad` (6.3); a project made from the command line does not get a UUID version 7 (2.6) |
 | PHOENIX-PNP up to 0.2.7, PHOENIX-LASER up to 0.2.7, PHOENIX-3DP up to 0.2.0 | Refuse an unknown key in a text file read from a project (`branches/common-rules.md`) |
 | EH3D-STUDIO up to 0.3.5 | Does not verify integrity and accepts stored entries (1.2, 2.4); accepts record members of a wrong type (2, 3) |
+
+## 8.3 Version 1.1 (draft)
+
+Points 6 to 11 of 8.1 are answered by chapters 1.4, 4.2 and 4.6, with the exceptions below.
+
+1. **The validator and the vectors do not yet apply** chapter 1.4, the password rule of 4.2 or the rules of 4.6.
+2. **The reference reader** (EH3D-COMMON) does not check the records of the new branches; the vectors of those records give other findings with it.
+3. **Very large data** (disk images, videos above 256 MiB) has no place in a project before a version 2.0 with ZIP64.
+4. **Confirmation of a fuse**: whether one confirmation may cover a whole lot is not stated; the text asks for each operation.
+5. **A lot signature** names the project and the lot, not the package the factory received.
+6. **Encryption for the public key of a recipient** is not defined.

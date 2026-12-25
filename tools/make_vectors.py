@@ -291,6 +291,133 @@ def patched(blob, at, data):
     return bytes(out)
 
 
+HEAD_ID = "00dc6acf-ac00-7000-8000-000000000001"
+
+
+def inventory():
+    return pretty({"bomFormat": "CycloneDX", "specVersion": "1.6", "version": 1, "components": [
+        {"type": "library", "name": "synthetic-rtos", "version": "1.0", "licenses": [{"license": {"id": "MIT"}}]}]})
+
+
+def firmware_branch(**image_changes):
+    content = b"synthetic firmware image\n"
+    image = {"id": "app", "file": "images/mcu/app.bin", "kind": "bin", "address": 65536, "version": "1.0.0",
+             "size": len(content), "sha256": canonical.sha256(content), "reproducible": True,
+             "source": {"branch_hash": "1" * 64, "toolchain": [{"name": "esp-idf", "version": "5.4"}]}}
+    image.update(image_changes)
+    steps = [{"kind": "erase"}, {"kind": "write", "image": "app"}, {"kind": "verify", "image": "app"},
+             {"kind": "fuse", "name": "synthetic-fuse", "value": "1", "irreversible": True},
+             {"kind": "provision", "name": "node-key"}, {"kind": "reset"}]
+    target = {"id": "mcu", "component": {"reference": "U1", "chip": "ESP32-S3"}, "interface": "usb-serial",
+              "images": [image], "steps": steps}
+    return {"files": {"firmware.json": pretty({"schema": 1, "targets": [target]}), "images/mcu/app.bin": content,
+                      "inventory.cdx.json": inventory()}}
+
+
+def firmware_with(change):
+    branch = firmware_branch()
+    record = json.loads(branch["files"]["firmware.json"])
+    change(record["targets"][0])
+    branch["files"]["firmware.json"] = pretty(record)
+    return build(project({"firmware": branch}))
+
+
+def code_branch():
+    record = {"schema": 1, "projects": [{"id": "node", "name": "Synthetic node", "components": ["U1"],
+              "revision": {"vcs": "git", "commit": "0" * 40, "dirty": False},
+              "build": {"toolchain": [{"name": "esp-idf", "version": "5.4"}], "command": "idf.py build"}}]}
+    return {"files": {"code.json": pretty(record), "src/node/main.c": b"int main(void) { return 0; }\n",
+                      "inventory.cdx.json": inventory()}}
+
+
+def assembly_branch(used="screw"):
+    record = {"schema": 1, "parts": [{"id": "screw", "name": "M3x8", "quantity": 4}],
+              "steps": [{"id": "close", "title": {"en": "Close the box"}, "parts": [{"id": used, "quantity": 4}],
+                         "media": ["media/close.svg"], "torque_nm": 0.5}]}
+    return {"files": {"assembly.json": pretty(record), "media/close.svg": b"<svg/>\n"}}
+
+
+def test_branch(low=3.2, high=3.4):
+    record = {"schema": 1, "plan": {"id": "node-test", "version": 1}, "instruments": [{"id": "dmm", "name": "DMM"}],
+              "steps": [{"id": "rail", "title": {"en": "3V3 rail"}, "kind": "measure", "instrument": "dmm",
+                         "unit": "V", "min": low, "max": high}]}
+    return {"files": {"test.json": pretty(record)}}
+
+
+def production_branch(operator="OP-07", serials=("SN1", "SN2"), project_id=HEAD_ID, sign=True, after=None):
+    lot = {"schema": 1, "lot": "lot-1", "project_id": project_id, "quantity": len(serials), "prototype": True}
+    units = b"".join(js({"serial": serial, "result": "pass", "operator": operator, "station": "ST-1",
+                         "test": {"plan": "node-test", "version": 1,
+                                  "steps": [{"id": "rail", "pass": True, "value": 3.3}]}}) for serial in serials)
+    files = {"lot.json": pretty(lot), "units.jsonl": units,
+             "issues.jsonl": js({"code": "solder", "serial": serials[0], "action": "repair"})}
+    if sign:
+        rows = [[name, len(files[name]), canonical.sha256(files[name])] for name in sorted(files)]
+        message = canonical.signing_message("eh3d-lot-signature-v1",
+                                            {"files": rows, "lot": "lot-1", "project_id": project_id})
+        files["signature.json"] = js({"algorithm": "ed25519", "key_id": KEY_ID,
+                                      "value": ed25519.sign(SEED, message).hex()})
+    files.update(after or {})
+    return {"files": {"lots/lot-1/" + name: data for name, data in files.items()}}
+
+
+def product_branch(label="labels/box.svg"):
+    record = {"schema": 1, "variants": [{"id": "base", "name": {"en": "Base"}}],
+              "labels": [{"id": "box", "file": label, "variant": "base"}],
+              "manuals": [{"lang": "en", "url": "https://example.com/manual"}]}
+    return {"files": {"product.json": pretty(record), "labels/box.svg": b"<svg/>\n"}}
+
+
+def release_branch(profile, included):
+    listing = [{"id": name, "format": "1.0", "content_hash": "1" * 64, "included": name in included}
+               for name in ("code", "firmware", "production")]
+    record = {"schema": 1, "id": "00dc6acf-ac00-7000-8000-000000000003", "profile": profile,
+              "project_id": HEAD_ID, "source": {"content_hash": "2" * 64, "branches": listing}}
+    return {"files": {"release.json": pretty(record)}}
+
+
+def fabrication_vectors(ok, finding):
+    def one(branch, content, **options):
+        return build(project({branch: content}, **options))
+
+    def bad(name, description, branch, blob, number=15, **options):
+        return finding(name, description, blob, [(number, branch)], **options)
+
+    yield ok("code-and-firmware", "Sources and images in two branches, with their inventories",
+             build(project({"code": code_branch(), "firmware": firmware_branch()})))
+    yield ok("assembly", "A step of assembly with its part and picture", one("assembly", assembly_branch()))
+    yield ok("test-plan", "A test plan", one("test", test_branch()))
+    yield ok("production-lot", "A signed lot with units and an issue", one("production", production_branch()),
+             pubkey=True)
+    yield ok("product", "A finished product", one("product", product_branch()))
+    yield ok("factory-package", "Images without sources, signed, with release.json", build(project(
+        {"common": release_branch("ems", ("firmware",)), "firmware": firmware_branch()}, sign=("firmware",),
+        sign_project=True)), pubkey=True, require_project=True)
+    yield ok("return-package", "What a factory returns", build(project(
+        {"common": release_branch("return", ("production",)), "production": production_branch()})), pubkey=True)
+    yield bad("firmware-image-differs", "An image with another hash than announced", "firmware",
+              one("firmware", firmware_branch(sha256="0" * 64)))
+    yield bad("firmware-step-unknown-image", "A step that writes an image that is not there", "firmware",
+              firmware_with(lambda target: target["steps"][1].update(image="other")))
+    yield bad("firmware-provision-with-value", "A provisioning step that holds a value", "firmware",
+              firmware_with(lambda target: target["steps"][4].update(value="not-allowed")))
+    yield bad("assembly-unknown-part", "A step that uses a part that is not listed", "assembly",
+              one("assembly", assembly_branch(used="nut")))
+    yield bad("test-limits-crossed", "A lower limit above the upper one", "test", one("test", test_branch(3.4, 3.2)))
+    yield bad("production-operator-name", "An operator written as a name", "production",
+              one("production", production_branch(operator="Jane Example")))
+    yield bad("production-duplicate-serial", "A serial twice in a lot", "production",
+              one("production", production_branch(serials=("SN1", "SN1"))))
+    yield bad("production-other-project", "A lot of another project", "production",
+              one("production", production_branch(project_id="other", sign=False)))
+    yield bad("production-lot-signature-broken", "A lot changed after it was signed", "production",
+              one("production", production_branch(after={"issues.jsonl": js({"code": "other"})})), 21, pubkey=True)
+    yield bad("product-missing-file", "A label whose file is not there", "product",
+              one("product", product_branch(label="labels/none.svg")))
+    yield bad("release-branch-absent", "release.json says a branch is included that is not there", "common",
+              one("common", release_branch("ems", ("firmware",))))
+
+
 def vectors():
     """Yield (group, name, description, bytes, open, findings, options)."""
     def ok(name, description, blob, findings=(), **options):
@@ -359,6 +486,8 @@ def vectors():
              pubkey=True, require_signed=["cad"], require_project=True)
     yield ok("unknown-signature-algorithm", "An algorithm of a later version is not judged, with the key at hand",
              other_algorithm(), pubkey=True)
+
+    yield from fabrication_vectors(ok, finding)
 
     good = seal_entries(base)
     yield refused("data-after-end", "Bytes after the end record", zip_bytes(good, tail=b"x"), 7)
@@ -638,7 +767,7 @@ def main():
             entry["options"] = options
         listing.append(entry)
     with open(os.path.join(ROOT, "vectors.json"), "w", encoding="utf-8", newline="\n") as handle:
-        json.dump({"specification": "1.0", "vectors": listing}, handle, indent=1)
+        json.dump({"specification": "1.1", "vectors": listing}, handle, indent=1)
         handle.write("\n")
     with open(os.path.join(ROOT, "encryption.json"), "w", encoding="utf-8", newline="\n") as handle:
         json.dump({"specification": "1.0", "cases": encryption_cases()}, handle, indent=1)

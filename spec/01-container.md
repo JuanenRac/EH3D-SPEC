@@ -1,6 +1,6 @@
 # 1. Conventions and the ZIP container
 
-This is part of the `.eh3d` 1.0 specification. The normative language is English. Text of this specification is licensed CC BY 4.0 (`LICENSE-DOCS`).
+This is part of the `.eh3d` 1.1 specification (draft). The normative language is English. Text of this specification is licensed CC BY 4.0 (`LICENSE-DOCS`).
 
 ## 1.1 Words
 
@@ -59,3 +59,11 @@ The records `project.json`, `branch.json`, `integrity.json` and the lines of `au
 * the file is the canonical text followed by one line feed, without byte order mark.
 
 A reader accepts any valid JSON in these records and MUST NOT refuse a file only because a record is not canonical. The other JSON files inside branches (program records, reports) are not required to be canonical; chapter 7 states how each is written.
+
+## 1.4 Stricter reading (version 1.1)
+
+These rules make a 1.1 reader refuse, or report, files that no conforming writer of 1.0 produces (chapter 6.2). They are not yet applied by the validator and the vectors of this draft (chapter 8).
+
+1. The method, the general purpose flags, the CRC and the two sizes of a local header MUST be those of the central directory record (`007`). With the data descriptor (bit 3) the CRC and the sizes of the local header are zero, or equal, and those of the descriptor equal.
+2. The local records of two entries (header, name, extra field, data and descriptor) MUST NOT overlap (`007`).
+3. In every JSON record of this specification a reader MUST treat as invalid: a member name twice in one object, an escape that is half of a surrogate pair, a number that overflows an IEEE 754 double, and nesting deeper than 128 levels. The code is the one the record already has for being invalid (`015`; `010` for `integrity.json`).

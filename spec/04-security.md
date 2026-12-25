@@ -55,6 +55,8 @@ A signature says who signed, not that the content is right. A requirement for a 
 
 (Informative.) The key is 32 bytes. The reference implementation gives Argon2id the UTF-8 bytes of the password as it was typed, without Unicode normalisation; this version states no normalisation (chapter 8). Known answers, with the salt, the cost, the nonce, the associated data and the stored bytes of each file, are in `vectors/encryption.json`, and `vectors/valid/encrypted-known-password.eh3d` holds those files.
 
+**Since 1.1** a writer gives Argon2id the password in Unicode NFC. A reader first tries the password as typed and, when that fails and its NFC form differs, tries the NFC form. A branch encrypted before is not changed.
+
 Names, sizes, the number of files and the record of the branch are not hidden. This construction has had no independent review.
 
 ## 4.3 Seal
@@ -105,3 +107,12 @@ A member name repeated in one object, or an escape that is half of a surrogate p
 ### Content
 
 Nothing here says that a design, a machine program or a simulation is right. A program from a project is checked against the limits of the person before it reaches a machine.
+
+## 4.6 What signatures cover since version 1.1
+
+Both members are optional and are covered by the signature that holds them, because unknown members are signed (4.1). A 1.0 reader ignores them.
+
+* **A branch signature names the project.** A writer of 1.1 that signs a branch first sets the member `project_id` of `branch.json` to the `id` of the project. A signed branch whose `project_id` differs from that of the project is invalid (`021`). Without the member the branch is judged as in 1.0.
+* **A project signature covers the branch records.** A writer of 1.1 that signs a project first sets `record_hash` in each item of `branches`: the SHA-256 of the bytes of its `branch.json`. A project signature whose index has a `record_hash` that does not match is invalid (`021`). Without the signature the member is not judged, and a writer that changes a `branch.json` removes or updates it.
+
+A receiver that needs these protections checks that the members are there.

@@ -42,12 +42,17 @@ def schema_for(entry):
         "attachments/index.json": "attachment-index", "pcb/board.json": "pcb-board",
         "pcb/outline2d.json": "outline2d", "cad/board/outline2d.json": "outline2d",
         "cad/mounts2d.json": "mounts2d", "3dp/3dp.json": "program-record", "3dp/plate/plate.json": "3dp-plate",
-        "manufacturing/project.json": "manufacturing-job",
+        "manufacturing/project.json": "manufacturing-job", "common/release.json": "release",
+        "code/code.json": "code", "firmware/firmware.json": "firmware", "assembly/assembly.json": "assembly",
+        "test/test.json": "test", "product/product.json": "product",
+        "code/inventory.cdx.json": "inventory", "firmware/inventory.cdx.json": "inventory",
     }
     if entry in exact:
         return exact[entry]
     if entry.endswith("/branch.json"):
         return "branch"
+    if entry.startswith("production/lots/") and entry.endswith("/lot.json"):
+        return "production-lot"
     if entry.startswith("docs/") and entry.endswith("/index.json"):
         return "doc-index"
     if entry.endswith("/origin/report.json"):
@@ -97,11 +102,16 @@ class Vectors(unittest.TestCase):
                         value = json.loads(archive.read(entry))
                         self.assertEqual(schema_check.errors(schema(name), value), [], vector["file"] + " " + entry)
                         checked.add(name)
+                    for stem, shape in (("/units.jsonl", "production-unit"), ("/issues.jsonl", "production-issue")):
+                        if entry.startswith("production/lots/") and entry.endswith(stem):
+                            for line in archive.read(entry).splitlines():
+                                self.assertEqual(schema_check.errors(schema(shape), json.loads(line)), [])
+                                checked.add(shape)
                     if entry.startswith("audit/"):
                         for line in archive.read(entry).splitlines():
                             self.assertEqual(schema_check.errors(schema("audit-line"), json.loads(line)), [])
                             checked.add("audit-line")
-        self.assertGreaterEqual(len(checked), 14)
+        self.assertGreaterEqual(len(checked), 24)
 
     def test_every_schema_uses_only_checked_keywords(self):
         for path in glob.glob(os.path.join(ROOT, "schemas", "*.json")):

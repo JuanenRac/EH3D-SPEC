@@ -86,6 +86,22 @@ Each rule of the specification that a file can break, or that says a file must o
 | Total size | `011` | `total-too-large` |
 | Records, `integrity.json`, audit log | `011` | `branch-record-too-large`, `optional-record-too-large`, `integrity-too-large`, `audit-log-too-large` |
 
+## 6, 10 and the branches of manufacture (version 1.1)
+
+| Rule | Code | Vectors |
+| --- | --- | --- |
+| Branches `code` and `firmware` with inventory | - | `code-and-firmware` |
+| Image of the size and hash announced, step naming an image | `015` | `firmware-image-differs`, `firmware-step-unknown-image` |
+| A provisioning step holds no value | `015` | `firmware-provision-with-value` |
+| `assembly` record | `015` | `assembly`, `assembly-unknown-part` |
+| `test` record | `015` | `test-plan`, `test-limits-crossed` |
+| A lot, signed | - | `production-lot` |
+| Operator and station are codes | `015` | `production-operator-name` |
+| Serial once, lot and project identifiers | `015` | `production-duplicate-serial`, `production-other-project` |
+| Signature of a lot | `021` | `production-lot-signature-broken` |
+| `product` record | `015` | `product`, `product-missing-file` |
+| `common/release.json` | `015` | `factory-package`, `return-package`, `release-branch-absent` |
+
 ## Without a vector
 
 | Rule | Why |
