@@ -4,6 +4,8 @@ All notable changes to this project are documented here.
 
 ## [Unreleased]
 
+## [1.0.1] - Threat model, encryption answers and a stricter validator
+
 ### Added
 
 - A threat model (chapter 4.5, informative): what integrity, signatures and encryption give and what they do not, and the bytes of the archive that nothing covers.
