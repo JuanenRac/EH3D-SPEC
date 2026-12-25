@@ -4,6 +4,26 @@ All notable changes to this project are documented here.
 
 ## [Unreleased]
 
+## [1.1.0] - Branches of manufacture, the package for a factory and stricter reading
+
+### Added
+
+- Branches `code`, `firmware`, `assembly`, `test`, `production` and `product`, format 1.0, with their schemas and vectors.
+- `common/release.json`, the package for manufacture, its profiles and the return of a lot (chapter 10), with the inventory of licences in CycloneDX.
+- Signature of a production lot (`eh3d-lot-signature-v1`).
+- Optional members `project_id` of `branch.json` and `record_hash` of the index of branches.
+- The validator checks the records of the new branches.
+- Optional member `marked` of `common/release.json`.
+- The validator applies the stricter reading, what signatures cover and the rules of a package that a file can show, with valid and invalid vectors of each, password cases in `vectors/encryption.json` and tests with fixed seeds.
+
+### Changed
+
+- The `cad` design and the `origin/` folders are sources: they leave only marked by hand, and the `ems` profile no longer holds `cad`.
+- ELF images lose symbols, debug sections and source paths when they are exported.
+- A note of a production issue has at most 1000 characters, with a warning where it is typed.
+- Irreversible operations are confirmed on each unit.
+- Stricter reading (chapter 1.4) and password in Unicode NFC (chapter 4.2). A minor version may now refuse files that no conforming writer produces (chapter 6.2).
+
 ## [1.0.1] - Threat model, encryption answers and a stricter validator
 
 ### Added

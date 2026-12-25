@@ -4,8 +4,8 @@
 
 | Number | Where | This version |
 | --- | --- | --- |
-| Specification | this repository (`CHANGELOG.md`) | 1.0 |
-| Format of the file | `format_version` | `1.0.0` |
+| Specification | this repository (`CHANGELOG.md`) | 1.1 |
+| Format of the file | `format_version` | `1.1.0` |
 | Container rules | `container_version` | `1.0` |
 | Format of a branch | `branch.json` `format` | per branch, chapter 7 |
 
@@ -21,7 +21,8 @@ The record schema (`schema`) numbers each JSON record. The program version (`app
 * new branch names, artifact names, attachment kinds, document kinds, words of `danger` and languages of texts: readers of version 1.0 ignore or keep what they do not know;
 * new diagnostic codes;
 * new optional files in a branch;
-* a new minor of a branch format or of the file format.
+* a new minor of a branch format or of the file format;
+* since 1.1, a stricter reading: a reader may refuse or report a file that **no conforming writer of an earlier version produces** (chapter 1.4). The change says so in `CHANGELOG.md` and has a vector. A rule that would refuse a file a conforming writer could have written is a major change.
 
 **Major** (2.0): anything else: a change of meaning, removal or rename of a member, a new required member or entry, a new compression method, a new hash or signature algorithm that older readers cannot skip, ZIP64.
 
@@ -45,3 +46,15 @@ The record schema (`schema`) numbers each JSON record. The program version (`app
 ## 6.5 Third parties
 
 Data of your own goes in a branch `x-<name>`; it is kept by every writer and never interpreted. It needs no registration. A name without `x-` is reserved for this registry.
+
+## 6.6 From 1.0 to 1.1
+
+| A 1.0 implementation with a 1.1 file | Result |
+| --- | --- |
+| Branches `code`, `firmware`, `assembly`, `test`, `production`, `product` | Kept byte for byte, verified by integrity, counted in the content hash and the project signature; not interpreted |
+| `common/release.json` | A file of `common` like any other |
+| `project_id`, `record_hash` | Unknown members: kept and signed; not checked |
+| `format_version` 1.1.0 | Read (6.3) |
+| An entry above 256 MiB in a new branch | The **whole file** is refused (`011`): a 1.1 writer never makes one |
+
+A 1.0 file is a valid 1.1 file, except one that breaks a rule of chapter 1.4. No conforming writer makes such a file. Nothing has to be migrated.

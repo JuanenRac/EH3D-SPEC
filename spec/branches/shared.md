@@ -2,7 +2,7 @@
 
 | Branch | Who writes | Content |
 | --- | --- | --- |
-| `common` | any program | `meta/meta.json` (chapter 3.1) and other files of the project as a whole |
+| `common` | any program | `meta/meta.json` (chapter 3.1), since 1.1 `release.json` (chapter 10.2), and other files of the project as a whole |
 | `docs/project` | any program | documents of the project, with `index.json` (chapter 3.2) |
 | `docs/<program>` | that program | its documents, with `index.json` |
 | `attachments` | any program, only through the rules of chapter 3.4 | files attached to the project |

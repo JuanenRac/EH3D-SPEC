@@ -1,6 +1,6 @@
 # EH3D-SPEC
 
-The specification of the `.eh3d` project file, version 1.0: one file that holds a whole project, with one branch for each program.
+The specification of the `.eh3d` project file, version 1.1: one file that holds a whole project, with one branch for each program.
 
 The normative text is in English, in [`spec/`](spec/). The other README files are translations of this page only.
 
@@ -17,8 +17,9 @@ Languages: **English** | [Español](README_spa.md) | [Deutsch](README_deu.md) | 
 | [`spec/05-limits-and-codes.md`](spec/05-limits-and-codes.md) | Limits and diagnostic codes |
 | [`spec/06-versioning.md`](spec/06-versioning.md) | Versions and how to propose a change |
 | [`spec/07-registry.md`](spec/07-registry.md) | Branch names, artifacts, identifiers |
-| [`spec/08-open-points.md`](spec/08-open-points.md) | What version 1.0 leaves open |
+| [`spec/08-open-points.md`](spec/08-open-points.md) | What the current version leaves open |
 | [`spec/09-traceability.md`](spec/09-traceability.md) | Which vectors show each rule |
+| [`spec/10-factory-package.md`](spec/10-factory-package.md) | Package for manufacture and its return |
 | [`spec/branches/`](spec/branches/) | One chapter per branch format |
 | [`spec/formats/`](spec/formats/) | The keys of every text file inside the branches |
 | [`schemas/`](schemas/) | JSON Schemas |
@@ -48,7 +49,7 @@ A reader passes when, for every entry of `vectors/vectors.json`, it refuses the 
 
 | Area | Status |
 | --- | --- |
-| Specification 1.0 | 🟡 |
+| Specification 1.1 | 🟡 |
 | Schemas | 🟡 |
 | Conformance vectors | 🟢 |
 | Validator | 🟢 |

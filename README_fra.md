@@ -1,6 +1,6 @@
 # EH3D-SPEC
 
-La spécification du fichier de projet `.eh3d`, version 1.0 : un seul fichier qui contient tout le projet, avec une branche pour chaque programme.
+La spécification du fichier de projet `.eh3d`, version 1.1 : un seul fichier qui contient tout le projet, avec une branche pour chaque programme.
 
 Le texte normatif est en anglais, dans [`spec/`](spec/). Ce README n'est qu'une traduction de la page d'accueil.
 
@@ -11,6 +11,7 @@ Langues : [English](README.md) | [Español](README_spa.md) | [Deutsch](README_de
 | Chemin | Ce que c'est |
 | --- | --- |
 | [`spec/`](spec/) | Les chapitres : conteneur, enregistrements, sécurité, limites et codes, versions, registre, points ouverts et vecteurs de chaque règle |
+| [`spec/10-factory-package.md`](spec/10-factory-package.md) | Paquet pour la fabrication et son retour |
 | [`spec/branches/`](spec/branches/) | Un chapitre par format de branche |
 | [`spec/formats/`](spec/formats/) | Les clés de chaque fichier texte des branches |
 | [`schemas/`](schemas/) | Schémas JSON |
@@ -33,7 +34,7 @@ Le validateur se termine par `VERIFY=PASS` (code 0) ou `VERIFY=FAIL` (code 2). I
 
 | Domaine | État |
 | --- | --- |
-| Spécification 1.0 | 🟡 |
+| Spécification 1.1 | 🟡 |
 | Schémas | 🟡 |
 | Vecteurs de conformité | 🟢 |
 | Validateur | 🟢 |

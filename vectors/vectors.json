@@ -1,5 +1,5 @@
 {
- "specification": "1.0",
+ "specification": "1.1",
  "vectors": [
   {
    "file": "valid/minimal.eh3d",
@@ -198,6 +198,547 @@
    "options": {
     "pubkey": true
    }
+  },
+  {
+   "file": "valid/code-and-firmware.eh3d",
+   "description": "Sources and images in two branches, with their inventories",
+   "open": "ok",
+   "findings": [],
+   "sha256": "7b963ae70de57cb6594bc2878097158acdb64884e6c925c3a997c1283a0f82f1"
+  },
+  {
+   "file": "valid/assembly.eh3d",
+   "description": "A step of assembly with its part and picture",
+   "open": "ok",
+   "findings": [],
+   "sha256": "1e5af3100bf382ce4daaa9cb184b133ebac4f35767f68995922812bfafc29d26"
+  },
+  {
+   "file": "valid/test-plan.eh3d",
+   "description": "A test plan",
+   "open": "ok",
+   "findings": [],
+   "sha256": "06b98a18426fb156d17b06218b6978b6f7295ac2629cbbe890cb8f4d21a48906"
+  },
+  {
+   "file": "valid/production-lot.eh3d",
+   "description": "A signed lot with units and an issue",
+   "open": "ok",
+   "findings": [],
+   "sha256": "a606f68d852c060b0a4d5be8f41b8b00e0b208bec0c1102e7485640f8c8e4301",
+   "options": {
+    "pubkey": true
+   }
+  },
+  {
+   "file": "valid/product.eh3d",
+   "description": "A finished product",
+   "open": "ok",
+   "findings": [],
+   "sha256": "1c4e3183227f8facbaec28c5556e64785a2a0eb83857f948509b992e4e08e5c0"
+  },
+  {
+   "file": "valid/factory-package.eh3d",
+   "description": "Images without sources, signed, with release.json",
+   "open": "ok",
+   "findings": [],
+   "sha256": "9dbf1599abb6fd162794d40ced9136cf1b650dc58002836b3e6ea8b09d2fd69e",
+   "options": {
+    "pubkey": true,
+    "require_project": true
+   }
+  },
+  {
+   "file": "valid/return-package.eh3d",
+   "description": "What a factory returns",
+   "open": "ok",
+   "findings": [],
+   "sha256": "266adc364e026457fffcaee47573efacc906ca83ba5af25b7630b2d6a8116d2b",
+   "options": {
+    "pubkey": true
+   }
+  },
+  {
+   "file": "invalid/firmware-image-differs.eh3d",
+   "description": "An image with another hash than announced",
+   "open": "ok",
+   "findings": [
+    [
+     "EH3D-PKG-015",
+     "firmware"
+    ]
+   ],
+   "sha256": "bba82467764c839e51d2d0d2790ea025793010b60cbe11f812014b043b32802c"
+  },
+  {
+   "file": "invalid/firmware-step-unknown-image.eh3d",
+   "description": "A step that writes an image that is not there",
+   "open": "ok",
+   "findings": [
+    [
+     "EH3D-PKG-015",
+     "firmware"
+    ]
+   ],
+   "sha256": "de63cf416c988d179096114990abc96240778144b9d60fa917bfeda8aeb47eb8"
+  },
+  {
+   "file": "invalid/firmware-provision-with-value.eh3d",
+   "description": "A provisioning step that holds a value",
+   "open": "ok",
+   "findings": [
+    [
+     "EH3D-PKG-015",
+     "firmware"
+    ]
+   ],
+   "sha256": "98cf2622c2dc53c6ff126757fd9e303f75a820c6049cd36a9ca983f5098df9c1"
+  },
+  {
+   "file": "invalid/assembly-unknown-part.eh3d",
+   "description": "A step that uses a part that is not listed",
+   "open": "ok",
+   "findings": [
+    [
+     "EH3D-PKG-015",
+     "assembly"
+    ]
+   ],
+   "sha256": "158464bf551038084ce6c2e6a3b076ebd8274c895d792369b2633b77c2ab7ab7"
+  },
+  {
+   "file": "invalid/test-limits-crossed.eh3d",
+   "description": "A lower limit above the upper one",
+   "open": "ok",
+   "findings": [
+    [
+     "EH3D-PKG-015",
+     "test"
+    ]
+   ],
+   "sha256": "c9d12627c042f4eabd17205f75a6f35eab66d2815d5d78f11aa855d6ae7e665f"
+  },
+  {
+   "file": "invalid/production-operator-name.eh3d",
+   "description": "An operator written as a name",
+   "open": "ok",
+   "findings": [
+    [
+     "EH3D-PKG-015",
+     "production"
+    ]
+   ],
+   "sha256": "8e2cef24c464d858f160d3b7166b4e0d3424eada784272d25aa6f242d160c48d"
+  },
+  {
+   "file": "invalid/production-duplicate-serial.eh3d",
+   "description": "A serial twice in a lot",
+   "open": "ok",
+   "findings": [
+    [
+     "EH3D-PKG-015",
+     "production"
+    ]
+   ],
+   "sha256": "497288348343944c48ab6709ebb20103bb95ccc205e1525101108ddaecaa3448"
+  },
+  {
+   "file": "invalid/production-other-project.eh3d",
+   "description": "A lot of another project",
+   "open": "ok",
+   "findings": [
+    [
+     "EH3D-PKG-015",
+     "production"
+    ]
+   ],
+   "sha256": "8adfb695d66e4e29f2b0d8dcf41b7cbf949a1ff76cac9ad90f196ffc9a728907"
+  },
+  {
+   "file": "invalid/production-lot-signature-broken.eh3d",
+   "description": "A lot changed after it was signed",
+   "open": "ok",
+   "findings": [
+    [
+     "EH3D-PKG-021",
+     "production"
+    ]
+   ],
+   "sha256": "89105e1c78be37e2562c51290956d87994d4a8fc5cd8090ddba4c2f76e9e306a",
+   "options": {
+    "pubkey": true
+   }
+  },
+  {
+   "file": "invalid/product-missing-file.eh3d",
+   "description": "A label whose file is not there",
+   "open": "ok",
+   "findings": [
+    [
+     "EH3D-PKG-015",
+     "product"
+    ]
+   ],
+   "sha256": "38053d7a6bde847435a633520cda2aba9c34ab7d0b73aaa7f146867fd4ddf6a2"
+  },
+  {
+   "file": "invalid/release-branch-absent.eh3d",
+   "description": "release.json says a branch is included that is not there",
+   "open": "ok",
+   "findings": [
+    [
+     "EH3D-PKG-015",
+     "common"
+    ]
+   ],
+   "sha256": "a27cb9a65c52885c09d03ce89dc0d6fbeb2c513d9d758d2e6759bdf461a3bb0a"
+  },
+  {
+   "file": "valid/package-elf-stripped.eh3d",
+   "description": "A package with an ELF image without symbols",
+   "open": "ok",
+   "findings": [],
+   "sha256": "17bcbbf12dc925cb62b27d8d6a5b38d25576c7a07fb47923c4efebf3ac14a75a"
+  },
+  {
+   "file": "valid/elf-symbols-outside-package.eh3d",
+   "description": "The project itself may hold an ELF image with symbols",
+   "open": "ok",
+   "findings": [],
+   "sha256": "3424909ca18a9224b0c58d7be25419df30198b710b8f45bb22a57b9b8856bc5d"
+  },
+  {
+   "file": "invalid/package-elf-symbols.eh3d",
+   "description": "A package with a symbol table in an ELF image",
+   "open": "ok",
+   "findings": [
+    [
+     "EH3D-PKG-015",
+     "firmware"
+    ]
+   ],
+   "sha256": "f7a7ddbffa2414b259e549d7da25816d61f9cccbf90d1f6291f2de2c3ee9986d"
+  },
+  {
+   "file": "invalid/package-elf-debug.eh3d",
+   "description": "A package with debug sections in an ELF image",
+   "open": "ok",
+   "findings": [
+    [
+     "EH3D-PKG-015",
+     "firmware"
+    ]
+   ],
+   "sha256": "8b94dde882e9ca22cfe036ca3b8a339d9f02ad5005cfaa32a06ee38ee325e836"
+  },
+  {
+   "file": "valid/package-sources-marked.eh3d",
+   "description": "Sources in a package, each marked by hand",
+   "open": "ok",
+   "findings": [],
+   "sha256": "6f226c2ce1c0ecbc87429c85273a5dfc82900fb009f61ae5954b2bc51481e59d"
+  },
+  {
+   "file": "valid/package-developer-sources.eh3d",
+   "description": "The developer profile holds the sources",
+   "open": "ok",
+   "findings": [],
+   "sha256": "29c46b2f39ebcc1b7c674f953eb32c3a35ef7b35e575e57d68fd2fa7a62a91fc"
+  },
+  {
+   "file": "invalid/package-code-not-marked.eh3d",
+   "description": "A package with code that nobody marked",
+   "open": "ok",
+   "findings": [
+    [
+     "EH3D-PKG-015",
+     "common"
+    ]
+   ],
+   "sha256": "5fb5101fa589430379ddced842c29e8b9c1239774842b0f1dc44ef66cb4aeaa7"
+  },
+  {
+   "file": "invalid/package-cad-not-marked.eh3d",
+   "description": "A package with cad that nobody marked",
+   "open": "ok",
+   "findings": [
+    [
+     "EH3D-PKG-015",
+     "common"
+    ]
+   ],
+   "sha256": "867ef05d460e7137c6c627ca4220fe0904f45bc2db89128e31904150f79089eb"
+  },
+  {
+   "file": "invalid/package-origin-not-marked.eh3d",
+   "description": "A package with origin that nobody marked",
+   "open": "ok",
+   "findings": [
+    [
+     "EH3D-PKG-015",
+     "common"
+    ]
+   ],
+   "sha256": "697d89fba82c3b0ed2eb229258329894193d5f014de0a13f073188215905c408"
+  },
+  {
+   "file": "valid/production-note-short.eh3d",
+   "description": "A note of 1000 characters",
+   "open": "ok",
+   "findings": [],
+   "sha256": "27ae1e3e217cc43004968934f0aa2986ad581fc0bc4ea67f06952732e2b5a5d7"
+  },
+  {
+   "file": "invalid/production-note-long.eh3d",
+   "description": "A note of 1001 characters",
+   "open": "ok",
+   "findings": [
+    [
+     "EH3D-PKG-015",
+     "production"
+    ]
+   ],
+   "sha256": "24752ff56638d79fe3b2b5dcdba8af7231121118652e4a0df0fcf68bfe50f92f"
+  },
+  {
+   "file": "invalid/local-header-method.eh3d",
+   "description": "The local header states another method",
+   "open": "EH3D-PKG-007",
+   "findings": [],
+   "sha256": "e5ffcf8412b4e48ce8626289470ffae999b203e888a47e6357501282db19cc72"
+  },
+  {
+   "file": "invalid/local-header-flags.eh3d",
+   "description": "The local header states another flags",
+   "open": "EH3D-PKG-007",
+   "findings": [],
+   "sha256": "637bc8793255e483fa3b6607e0ffc9dbe992ea27fbbf65b4d4bab5e06a5b77d6"
+  },
+  {
+   "file": "invalid/local-header-crc.eh3d",
+   "description": "The local header states another CRC",
+   "open": "EH3D-PKG-007",
+   "findings": [],
+   "sha256": "b265c6fee4a64d61d1cfa7835a2a66cf63d58914a9803c65fdc5b811de20fcc8"
+  },
+  {
+   "file": "invalid/local-header-size.eh3d",
+   "description": "The local header states another size",
+   "open": "EH3D-PKG-007",
+   "findings": [],
+   "sha256": "790ffebc92bd839a74800ac9d01a2ea992640bcaf83e3356d33c02b7a9335ed4"
+  },
+  {
+   "file": "invalid/local-header-compressed-size.eh3d",
+   "description": "The local header states another compressed size",
+   "open": "EH3D-PKG-007",
+   "findings": [],
+   "sha256": "14dccdda1b9f0cdab6f76ff0b40ea5e167969c17312c48187c281c641c7c0dc3"
+  },
+  {
+   "file": "valid/data-descriptor.eh3d",
+   "description": "Zeros in the local header and the values in a data descriptor",
+   "open": "ok",
+   "findings": [],
+   "sha256": "a1d704d99cbada3203ff15003fc2312f88d52a9e7ba8f27e22c74745fb1e4cb9"
+  },
+  {
+   "file": "valid/data-descriptor-without-signature.eh3d",
+   "description": "A data descriptor without its optional signature",
+   "open": "ok",
+   "findings": [],
+   "sha256": "dbc92a48dbae3e70ad1739110a9665095d515d147ebf5cea86d81452c5f1db06"
+  },
+  {
+   "file": "invalid/data-descriptor-wrong.eh3d",
+   "description": "The data descriptor states another CRC",
+   "open": "EH3D-PKG-007",
+   "findings": [],
+   "sha256": "86ba1ba6abd9a46fe0509b849c80d0c838259968820fcef57992c288ecc492e2"
+  },
+  {
+   "file": "invalid/local-zero-without-descriptor.eh3d",
+   "description": "Zeros in the local header without bit 3",
+   "open": "EH3D-PKG-007",
+   "findings": [],
+   "sha256": "42a834bf6a6daf8a77eb9da36621621ef0e137076eda6edb9890f13ad8331f83"
+  },
+  {
+   "file": "valid/entry-holding-a-record.eh3d",
+   "description": "An entry whose content looks like a local record",
+   "open": "ok",
+   "findings": [],
+   "sha256": "40188a4b0c175f16a722db720e293318248226c5b7d220659640eb04c605e80d"
+  },
+  {
+   "file": "invalid/entries-overlap.eh3d",
+   "description": "The record of an entry lies inside another one",
+   "open": "EH3D-PKG-007",
+   "findings": [],
+   "sha256": "ca711e2e63d54d0065c65f1be03752aca32ce72f6ef2a058c8d30b22444a7647"
+  },
+  {
+   "file": "invalid/duplicate-key-project.eh3d",
+   "description": "A member twice in project.json",
+   "open": "EH3D-PKG-015",
+   "findings": [],
+   "sha256": "efd1e88d89e3f59aaf7c3ace0bb80ffd6f9d576e426428b001a411f4c1225ded"
+  },
+  {
+   "file": "invalid/duplicate-key-integrity.eh3d",
+   "description": "A member twice in integrity.json",
+   "open": "EH3D-PKG-010",
+   "findings": [],
+   "sha256": "ce20e68ddc637c5689434b50f6bde29bb9141c81f55a5bd27c4af984e89caeb6"
+  },
+  {
+   "file": "invalid/duplicate-key-branch.eh3d",
+   "description": "A member twice in branch.json",
+   "open": "ok",
+   "findings": [
+    [
+     "EH3D-PKG-015",
+     "cnc"
+    ]
+   ],
+   "sha256": "5f84364ab2dc5fa9bd05fe461de88b7ff007bb39a33ab6bc1b57fbe8d31130fb"
+  },
+  {
+   "file": "invalid/surrogate-half.eh3d",
+   "description": "Half of a surrogate pair",
+   "open": "ok",
+   "findings": [
+    [
+     "EH3D-PKG-015",
+     "cnc"
+    ]
+   ],
+   "sha256": "bdbdf09d655532db369cba58925fd25c376c8937f65f0890c0f48e0358512390"
+  },
+  {
+   "file": "invalid/number-too-large.eh3d",
+   "description": "A number above the range of a double",
+   "open": "ok",
+   "findings": [
+    [
+     "EH3D-PKG-015",
+     "cnc"
+    ]
+   ],
+   "sha256": "2b2098fc4d5c3d044da78eed4ac0833ffd66563649006270574bf8e283defbaa"
+  },
+  {
+   "file": "invalid/integer-too-large.eh3d",
+   "description": "An integer above the range of a double",
+   "open": "ok",
+   "findings": [
+    [
+     "EH3D-PKG-015",
+     "cnc"
+    ]
+   ],
+   "sha256": "5362fef3da0eb02d15a3315851ecd0722ab66bb39cbd74aac86fbe4623ff66b2"
+  },
+  {
+   "file": "invalid/nesting-129.eh3d",
+   "description": "A record of 129 levels",
+   "open": "ok",
+   "findings": [
+    [
+     "EH3D-PKG-015",
+     "cnc"
+    ]
+   ],
+   "sha256": "dbc83828ad6e6e3ea19c98aa8add7f7824000a05952159af78cbe4f56c9174ef"
+  },
+  {
+   "file": "valid/same-key-in-two-objects.eh3d",
+   "description": "The same member name in two objects",
+   "open": "ok",
+   "findings": [],
+   "sha256": "c4de1d9d1d97d556e2f260428007b8434788f8a02f692e546a265b4b2eebee71"
+  },
+  {
+   "file": "valid/surrogate-pair.eh3d",
+   "description": "A whole surrogate pair",
+   "open": "ok",
+   "findings": [],
+   "sha256": "c2acc7541a0409ddcf2c088211af0c7ff2dd938c39dfa10109c9a5abf8d942ec"
+  },
+  {
+   "file": "valid/largest-number.eh3d",
+   "description": "A number near the largest double",
+   "open": "ok",
+   "findings": [],
+   "sha256": "427b1d9ec978b9b583434aa6c3398aae05d2623939deb714f90eee9df1985bd2"
+  },
+  {
+   "file": "valid/nesting-128.eh3d",
+   "description": "A record of 128 levels",
+   "open": "ok",
+   "findings": [],
+   "sha256": "ef675555f128f5f131d81766b553fe085bac3d8ad80565e75de75e81bd57c6fc"
+  },
+  {
+   "file": "valid/signed-branch-names-project.eh3d",
+   "description": "A signed branch that names its project",
+   "open": "ok",
+   "findings": [],
+   "sha256": "63e5da97b45e358144a1d24dd8d75d9206bb1495b576b0818b22d39878978115",
+   "options": {
+    "pubkey": true,
+    "require_signed": [
+     "cnc"
+    ]
+   }
+  },
+  {
+   "file": "invalid/signed-branch-other-project.eh3d",
+   "description": "A signed branch of another project",
+   "open": "ok",
+   "findings": [
+    [
+     "EH3D-PKG-021",
+     "cnc"
+    ]
+   ],
+   "sha256": "1fe37418bf5318d8d91ea9f2b0d33a49c9efc86c513f577e382de99d9f9b5fa9",
+   "options": {
+    "pubkey": true
+   }
+  },
+  {
+   "file": "valid/record-hash-signed.eh3d",
+   "description": "A project signature that covers branch.json",
+   "open": "ok",
+   "findings": [],
+   "sha256": "00b34925c64c908a50e35a53f0b0567c5b6133c98a62e0ae86208f25ef441b06",
+   "options": {
+    "pubkey": true,
+    "require_project": true
+   }
+  },
+  {
+   "file": "invalid/record-hash-changed.eh3d",
+   "description": "branch.json changed under a project signature",
+   "open": "ok",
+   "findings": [
+    [
+     "EH3D-PKG-021",
+     null
+    ]
+   ],
+   "sha256": "bf7478ddfc94ef1d11a394471b04979fb63f38b28e402bc6e792723865d898fe",
+   "options": {
+    "pubkey": true
+   }
+  },
+  {
+   "file": "valid/record-hash-unsigned.eh3d",
+   "description": "record_hash is not judged without a signature",
+   "open": "ok",
+   "findings": [],
+   "sha256": "856708600f12b862dbe15f889a60cd0efec983499db199f7a5ed6763f4ac8ad0"
   },
   {
    "file": "invalid/data-after-end.eh3d",

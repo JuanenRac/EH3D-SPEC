@@ -9,6 +9,7 @@ vectors, never for a real password.
 """
 import hashlib
 import struct
+import unicodedata
 
 M32 = 0xFFFFFFFF
 M64 = 0xFFFFFFFFFFFFFFFF
@@ -172,6 +173,26 @@ def associated_data(branch, name):
     """The associated data of one file of an encrypted branch."""
     parts = ("eh3d-branch-encryption-v1", "xchacha20-poly1305", branch, name)
     return b"\0".join(part.encode("utf-8") for part in parts)
+
+
+def open_file(key, branch, name, stored):
+    """The clear bytes of one stored file, or None when the key or the file is wrong."""
+    if len(stored) < 41 or stored[0] != 1:
+        return None
+    nonce, cipher = stored[1:25], stored[25:-16]
+    plain = xchacha20_poly1305(key, nonce, cipher, associated_data(branch, name))[:len(cipher)]
+    return plain if seal(key, branch, name, plain, nonce) == stored else None
+
+
+def open_with_password(password, salt, memory_kib, passes, lanes, branch, name, stored):
+    """The reading order of chapter 4.2: the password as typed and, then, its NFC form."""
+    normal = unicodedata.normalize("NFC", password)
+    for attempt in [password] + ([normal] if normal != password else []):
+        key = argon2id(attempt.encode("utf-8"), salt, memory_kib, passes, lanes)
+        plain = open_file(key, branch, name, stored)
+        if plain is not None:
+            return plain
+    return None
 
 
 def seal(key, branch, name, plain, nonce):

@@ -42,12 +42,17 @@ def schema_for(entry):
         "attachments/index.json": "attachment-index", "pcb/board.json": "pcb-board",
         "pcb/outline2d.json": "outline2d", "cad/board/outline2d.json": "outline2d",
         "cad/mounts2d.json": "mounts2d", "3dp/3dp.json": "program-record", "3dp/plate/plate.json": "3dp-plate",
-        "manufacturing/project.json": "manufacturing-job",
+        "manufacturing/project.json": "manufacturing-job", "common/release.json": "release",
+        "code/code.json": "code", "firmware/firmware.json": "firmware", "assembly/assembly.json": "assembly",
+        "test/test.json": "test", "product/product.json": "product",
+        "code/inventory.cdx.json": "inventory", "firmware/inventory.cdx.json": "inventory",
     }
     if entry in exact:
         return exact[entry]
     if entry.endswith("/branch.json"):
         return "branch"
+    if entry.startswith("production/lots/") and entry.endswith("/lot.json"):
+        return "production-lot"
     if entry.startswith("docs/") and entry.endswith("/index.json"):
         return "doc-index"
     if entry.endswith("/origin/report.json"):
@@ -97,11 +102,16 @@ class Vectors(unittest.TestCase):
                         value = json.loads(archive.read(entry))
                         self.assertEqual(schema_check.errors(schema(name), value), [], vector["file"] + " " + entry)
                         checked.add(name)
+                    for stem, shape in (("/units.jsonl", "production-unit"), ("/issues.jsonl", "production-issue")):
+                        if entry.startswith("production/lots/") and entry.endswith(stem):
+                            for line in archive.read(entry).splitlines():
+                                self.assertEqual(schema_check.errors(schema(shape), json.loads(line)), [])
+                                checked.add(shape)
                     if entry.startswith("audit/"):
                         for line in archive.read(entry).splitlines():
                             self.assertEqual(schema_check.errors(schema("audit-line"), json.loads(line)), [])
                             checked.add("audit-line")
-        self.assertGreaterEqual(len(checked), 14)
+        self.assertGreaterEqual(len(checked), 24)
 
     def test_every_schema_uses_only_checked_keywords(self):
         for path in glob.glob(os.path.join(ROOT, "schemas", "*.json")):
@@ -140,6 +150,17 @@ class Encryption(unittest.TestCase):
                 stored = archive.read(case["branch"] + "/" + case["name"])
                 self.assertEqual(stored.hex(), case["stored"])
                 self.assertEqual(len(stored), len(bytes.fromhex(case["plain"])) + 41)
+
+    def test_passwords_open_as_the_file_says(self):
+        with open(os.path.join(VECTORS, "encryption.json"), encoding="utf-8") as handle:
+            cases = json.load(handle)["password_cases"]
+        self.assertEqual(cases, make_vectors.password_cases())
+        for case in cases:
+            with self.subTest(case["name"]):
+                plain = branch_crypto.open_with_password(
+                    case["typed"], bytes.fromhex(case["salt"]), case["m"], case["t"], case["p"], case["branch"],
+                    case["file"], bytes.fromhex(case["stored"]))
+                self.assertEqual(plain, bytes.fromhex(case["plain"]) if case["opens"] else None)
 
 
 class Hostile(unittest.TestCase):
@@ -200,6 +221,53 @@ class Hostile(unittest.TestCase):
                 files[name] = files[name].replace(b'{', b'{"deep":' + b"[" * depth + b"]" * depth + b",", 1)
                 with self.subTest(depth=depth, record=name):
                     self.answer(make_vectors.build(files))
+
+    def test_a_changed_field_of_a_local_header_is_refused(self):
+        source = random.Random(20260003)
+        blob = make_vectors.build(make_vectors.project(make_vectors.two()))
+        headers = [at for at in range(len(blob) - 4) if blob[at:at + 4] == b"PK\x03\x04"]
+        for round_ in range(600):
+            # flags, method, CRC and the two sizes: offsets 6 to 9 and 14 to 25 of a local header
+            at = source.choice(headers) + source.choice(list(range(6, 10)) + list(range(14, 26)))
+            changed = bytearray(blob)
+            changed[at] ^= source.randint(1, 255)
+            with self.subTest(round=round_, at=at):
+                with self.assertRaises(validate.Refused) as raised:
+                    validate.open_project(bytes(changed))
+                self.assertEqual(raised.exception.code, "EH3D-PKG-007")
+
+    def test_random_json_text_in_the_records(self):
+        source = random.Random(20260004)
+        pieces = [b"{", b"}", b"[", b"]", b",", b":", b'"a"', b'"\\ud800"', b"1e999", b"9" * 500, b"null",
+                  b"[" * 200, b"]" * 200, b" ", b"\xff"]
+        base = make_vectors.project({"cnc": {"files": {"a.txt": b"a"}}}, sign=("cnc",))
+        for round_ in range(1500):
+            files = dict(base)
+            name = source.choice(["project.json", "cnc/branch.json"])
+            text = bytearray(files[name])
+            for _ in range(source.randint(1, 3)):
+                at = source.randrange(len(text))
+                text[at:at + source.randrange(3)] = source.choice(pieces)
+            files[name] = bytes(text)
+            with self.subTest(round=round_, record=name):
+                self.answer(make_vectors.build(files))
+
+    def test_damaged_elf_images(self):
+        source = random.Random(20260005)
+        for bits in (1, 2):
+            seed = bytearray(make_vectors.elf((".text", 1), (".symtab", 2)))
+            seed[4] = bits
+            for round_ in range(1000):
+                data = bytearray(seed)
+                for _ in range(source.randint(1, 4)):
+                    data[source.randrange(len(data))] = source.randrange(256)
+                if round_ % 4 == 0:
+                    data = data[:source.randrange(len(data))]
+                with self.subTest(bits=bits, round=round_):
+                    try:
+                        validate.elf_is_clean(bytes(data))
+                    except ValueError:
+                        pass
 
 
 class Primitives(unittest.TestCase):

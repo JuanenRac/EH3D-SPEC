@@ -1,6 +1,6 @@
 # EH3D-SPEC
 
-A especificação do ficheiro de projeto `.eh3d`, versão 1.0: um único ficheiro com o projeto inteiro e um ramo para cada programa.
+A especificação do ficheiro de projeto `.eh3d`, versão 1.1: um único ficheiro com o projeto inteiro e um ramo para cada programa.
 
 O texto normativo está em inglês, em [`spec/`](spec/). Este README é apenas uma tradução da página inicial.
 
@@ -11,6 +11,7 @@ Idiomas: [English](README.md) | [Español](README_spa.md) | [Deutsch](README_deu
 | Caminho | O que é |
 | --- | --- |
 | [`spec/`](spec/) | Os capítulos: contentor, registos, segurança, limites e códigos, versões, registo, pontos em aberto e vetores de cada regra |
+| [`spec/10-factory-package.md`](spec/10-factory-package.md) | Pacote para fabrico e a sua devolução |
 | [`spec/branches/`](spec/branches/) | Um capítulo por formato de ramo |
 | [`spec/formats/`](spec/formats/) | As chaves de cada ficheiro de texto dos ramos |
 | [`schemas/`](schemas/) | Esquemas JSON |
@@ -33,7 +34,7 @@ O validador termina com `VERIFY=PASS` (saída 0) ou `VERIFY=FAIL` (saída 2). N�
 
 | Área | Estado |
 | --- | --- |
-| Especificação 1.0 | 🟡 |
+| Especificação 1.1 | 🟡 |
 | Esquemas | 🟡 |
 | Vetores de conformidade | 🟢 |
 | Validador | 🟢 |

@@ -41,3 +41,7 @@ Schema: `schemas/attachment-index.schema.json`. The index MUST exist whenever th
 * At most 10000 attachments, and 10000 links each. One attachment is at most 1 GiB by default (a program MAY change that limit).
 
 A program MUST NOT run, open or download anything by itself. A file that is dangerous or of an unknown kind (decided from the record and again from the name and content) is extracted or opened only after a person agrees.
+
+## 3.5 common/release.json (version 1.1)
+
+What a package made for manufacture is, and what it was made from: chapter 10.2.
