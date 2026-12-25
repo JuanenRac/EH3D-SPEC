@@ -333,6 +333,590 @@
    "sha256": "9e7056e7081bc1e2489d3a5fc285aeb50324c32d80a9797caed117ef5bda9d4a"
   },
   {
+   "file": "valid/encrypted-known-password.eh3d",
+   "description": "Encrypted branches that the password of encryption.json opens",
+   "open": "ok",
+   "findings": [],
+   "sha256": "65bd3bdbd5a0e4339a5aeb1b7a7c00aa159e2c93379d3f4c31069f37f38507f3"
+  },
+  {
+   "file": "valid/project-signature-scope.eh3d",
+   "description": "A project signature does not cover branch.json, x- folders or audit/",
+   "open": "ok",
+   "findings": [],
+   "sha256": "35b9a60ee3738e91390ddaa03e71e86b7790b0e634a239976a3038fb13bc30b2",
+   "options": {
+    "pubkey": true,
+    "require_project": true
+   }
+  },
+  {
+   "file": "valid/comment-with-a-second-directory.eh3d",
+   "description": "The comment holds another directory, which is not the file",
+   "open": "ok",
+   "findings": [],
+   "sha256": "a59c626dfd365a267aca0ef73192287e4cc7bc54dda31dd22fffa439d2a7ed13"
+  },
+  {
+   "file": "invalid/several-disks.eh3d",
+   "description": "The end record names another disk",
+   "open": "EH3D-PKG-007",
+   "findings": [],
+   "sha256": "1fce653e8188948b54dc7913b3997fc9612394ef4548e5cd64b792bf67cd6136"
+  },
+  {
+   "file": "invalid/spare-bytes-in-directory.eh3d",
+   "description": "Bytes between the central directory and the end record",
+   "open": "EH3D-PKG-007",
+   "findings": [],
+   "sha256": "bafa13ebc7c8c4aea5f4feea3d6d266742d047ce53e545232641db2c78aabd02"
+  },
+  {
+   "file": "invalid/zip64-locator.eh3d",
+   "description": "A ZIP64 locator before the end record",
+   "open": "EH3D-PKG-005",
+   "findings": [],
+   "sha256": "523ccfc9f326e00134d087bf6a2cd069997f3761a7a94889dfab7da8da901ba3"
+  },
+  {
+   "file": "invalid/strong-encryption.eh3d",
+   "description": "The strong encryption flag",
+   "open": "EH3D-PKG-006",
+   "findings": [],
+   "sha256": "d07209ddaa1f0e153a1408082bea601340de3a43cb522f01aa2081e63559f82c"
+  },
+  {
+   "file": "invalid/device-entry.eh3d",
+   "description": "A Unix character device",
+   "open": "EH3D-PKG-003",
+   "findings": [],
+   "sha256": "bb3d3d2c562f03c8c42e44e73e3872c1f7f97ba5e2ba3db6c45bd08dce8314cd"
+  },
+  {
+   "file": "invalid/directory-attribute.eh3d",
+   "description": "An entry with the directory attribute",
+   "open": "EH3D-PKG-004",
+   "findings": [],
+   "sha256": "da2a99c93f3e773074cde7300fce4a53ea3d77c4becc40b21bd903500d0fc558"
+  },
+  {
+   "file": "invalid/name-not-nfc.eh3d",
+   "description": "A name that is not in normal form C",
+   "open": "EH3D-PKG-001",
+   "findings": [],
+   "sha256": "6755ad081a03b16d467c221a09037841335a16de1ae155fecb402bb830d3e70e"
+  },
+  {
+   "file": "invalid/name-too-long.eh3d",
+   "description": "A name of 241 bytes",
+   "open": "EH3D-PKG-001",
+   "findings": [],
+   "sha256": "9ba9c102a0996bd13863b35637f89066583561e52f68f2a13ad3219a82c0917c"
+  },
+  {
+   "file": "invalid/colon.eh3d",
+   "description": "A colon",
+   "open": "EH3D-PKG-001",
+   "findings": [],
+   "sha256": "d9e5de3d55246bfb7fda6a3055590fd21776214312e1db6afcbf92238dbc16dc"
+  },
+  {
+   "file": "invalid/control-character.eh3d",
+   "description": "A control character",
+   "open": "EH3D-PKG-001",
+   "findings": [],
+   "sha256": "c0d8d8393c855984e7cc9992f59585b851206503d95500933be9a2cef2305c78"
+  },
+  {
+   "file": "invalid/trailing-space.eh3d",
+   "description": "A part ending in a space",
+   "open": "EH3D-PKG-001",
+   "findings": [],
+   "sha256": "304809faf02a582244d7f89251be92060b22303cfb9be09119602c7f4a96b893"
+  },
+  {
+   "file": "invalid/empty-part.eh3d",
+   "description": "An empty part",
+   "open": "EH3D-PKG-001",
+   "findings": [],
+   "sha256": "ee19aff7f4bdc684efd41b7225efeea2a7565167dc0ea70fa126b1d8c0c0f423"
+  },
+  {
+   "file": "invalid/leading-slash.eh3d",
+   "description": "A name starting with a slash",
+   "open": "EH3D-PKG-001",
+   "findings": [],
+   "sha256": "55eeef3a6adeec90fc6ad2e43e4fa54be86fb0d92bc49ad81a29eed2eb1c070e"
+  },
+  {
+   "file": "invalid/reserved-superscript.eh3d",
+   "description": "A device name with a superscript digit",
+   "open": "EH3D-PKG-001",
+   "findings": [],
+   "sha256": "b83457ac742aa0b2cc9175579a4313feffd5573046951b81c77299da1f71938c"
+  },
+  {
+   "file": "invalid/duplicate-name-not-ascii.eh3d",
+   "description": "Non-ASCII names differing only in case",
+   "open": "EH3D-PKG-002",
+   "findings": [],
+   "sha256": "c8c07e1ebccce70362608a32f115b26c4f43a2b6503e557dc944625ad0dece4f"
+  },
+  {
+   "file": "invalid/file-under-docs.eh3d",
+   "description": "A file directly under docs/",
+   "open": "EH3D-PKG-009",
+   "findings": [],
+   "sha256": "347fc49918cee1d030787e3a52214297a1116e66bb6e863cf7db67c2198699b5"
+  },
+  {
+   "file": "invalid/bad-segment.eh3d",
+   "description": "A folder that is not a branch identifier",
+   "open": "EH3D-PKG-009",
+   "findings": [],
+   "sha256": "2c6fc9a678a0efc60c792dc436402c7210a7063cda709ed82364ef7b30247db6"
+  },
+  {
+   "file": "invalid/integrity-algorithm.eh3d",
+   "description": "Another algorithm",
+   "open": "EH3D-PKG-010",
+   "findings": [],
+   "sha256": "9d71a91e4c04b9353d85c4ad11cb7c2e982d4ca9d850bab91ae2639e1e0b8f7e"
+  },
+  {
+   "file": "invalid/integrity-missing-entry.eh3d",
+   "description": "A listed entry that is not there",
+   "open": "EH3D-PKG-010",
+   "findings": [],
+   "sha256": "bca45ac9cdeed8bb48e9e4306c8c7689edfe16f127d9af64fab3948d460cf0ae"
+  },
+  {
+   "file": "invalid/integrity-lists-itself.eh3d",
+   "description": "The record lists itself",
+   "open": "EH3D-PKG-010",
+   "findings": [],
+   "sha256": "e4ff272737dd1126429f845ffc1e2dad3cff870668c847f3cc51d4b613153535"
+  },
+  {
+   "file": "invalid/integrity-size-differs.eh3d",
+   "description": "A listed size differs",
+   "open": "EH3D-PKG-010",
+   "findings": [],
+   "sha256": "7d8f0c5254f7dae8b780b5ebb2ba8d6dd7f4b8a523477b86d8bca1985fceb529"
+  },
+  {
+   "file": "invalid/integrity-size-not-integer.eh3d",
+   "description": "A size that is true instead of 1",
+   "open": "EH3D-PKG-010",
+   "findings": [],
+   "sha256": "a74212d08ecab57548802647a8233a09edc16307c86eaaac6420542c5b4a0c08"
+  },
+  {
+   "file": "invalid/data-entry-too-large.eh3d",
+   "description": "An entry under cnc/ announced above 1 GiB",
+   "open": "EH3D-PKG-011",
+   "findings": [],
+   "sha256": "b28350ec8305dc7400dd4bcbd7e57173697dad5d6628fba64b961e24b44fe0eb"
+  },
+  {
+   "file": "invalid/total-too-large.eh3d",
+   "description": "Entries that announce more than 4 GiB together",
+   "open": "EH3D-PKG-011",
+   "findings": [],
+   "sha256": "291ab3c384bff3f7c02be33c3581dd53ab539034521e322feb8c28e5353c03fb"
+  },
+  {
+   "file": "invalid/older-major.eh3d",
+   "description": "format_version 0.9.0",
+   "open": "EH3D-PKG-013",
+   "findings": [],
+   "sha256": "b8c47a7350ab554d43d8473301c9744fe5fb975808ee0419324d7c4ae37ac33e"
+  },
+  {
+   "file": "invalid/version-with-other-digits.eh3d",
+   "description": "format_version written with digits outside ASCII",
+   "open": "EH3D-PKG-015",
+   "findings": [],
+   "sha256": "dc275b82dd3c3ade2bac2d5d5a956be994ef722758b9b525bcbae5d875cc8b4f"
+  },
+  {
+   "file": "invalid/schema-not-integer.eh3d",
+   "description": "schema of project.json is true",
+   "open": "EH3D-PKG-015",
+   "findings": [],
+   "sha256": "1e6de24740277b1c6cdb389c05f9bb126e100940883b96db98b12076388d112e"
+  },
+  {
+   "file": "invalid/created-not-text.eh3d",
+   "description": "created is a number",
+   "open": "EH3D-PKG-015",
+   "findings": [],
+   "sha256": "13cbef821ce3e6e289799ab8b96084f59e16d6a290b715a65a5f9be73d986903"
+  },
+  {
+   "file": "invalid/branch-record-not-json.eh3d",
+   "description": "branch.json is not JSON",
+   "open": "ok",
+   "findings": [
+    [
+     "EH3D-PKG-015",
+     "cnc"
+    ]
+   ],
+   "sha256": "4b0615899800bcec6adc13c1388a508819e2abc6491adc8400d8732b298b4a3d"
+  },
+  {
+   "file": "invalid/branch-app-empty.eh3d",
+   "description": "An empty app",
+   "open": "ok",
+   "findings": [
+    [
+     "EH3D-PKG-015",
+     "cnc"
+    ]
+   ],
+   "sha256": "0f1c999ee24e7471082b10fe61430ae27b91ec7e9de2621a4b0cfa5750701f9c"
+  },
+  {
+   "file": "invalid/branch-format-not-a-version.eh3d",
+   "description": "format is not major.minor",
+   "open": "ok",
+   "findings": [
+    [
+     "EH3D-PKG-015",
+     "cnc"
+    ]
+   ],
+   "sha256": "4bb928dccefa41d294d53ed87589e09a5a5422ea253f9171d83a2c047340c525"
+  },
+  {
+   "file": "invalid/branch-format-other-digits.eh3d",
+   "description": "format written with digits outside ASCII",
+   "open": "ok",
+   "findings": [
+    [
+     "EH3D-PKG-015",
+     "cnc"
+    ]
+   ],
+   "sha256": "92b04e1b1ecae7c6e4aa8a7a12ff7ab79063bdf962646020663d990065a422df"
+  },
+  {
+   "file": "invalid/branch-hash-malformed.eh3d",
+   "description": "content_hash is not 64 hexadecimal digits",
+   "open": "ok",
+   "findings": [
+    [
+     "EH3D-PKG-015",
+     "cnc"
+    ]
+   ],
+   "sha256": "5b33447fb605952370cde87f28382effa3dfdeadf1624ea339613bedac4a43bd"
+  },
+  {
+   "file": "invalid/branch-schema-zero.eh3d",
+   "description": "schema 0",
+   "open": "ok",
+   "findings": [
+    [
+     "EH3D-PKG-015",
+     "cnc"
+    ]
+   ],
+   "sha256": "16916c689cd3810df05d244fb22bb6cb7c8be1d3c6961d9fe80b35b6e709fc7f"
+  },
+  {
+   "file": "invalid/branch-schema-not-integer.eh3d",
+   "description": "schema of branch.json is true",
+   "open": "ok",
+   "findings": [
+    [
+     "EH3D-PKG-015",
+     "cnc"
+    ]
+   ],
+   "sha256": "5048c4ed27219e8cfa6b6ee9cb99b4f05f6c0a2cc677ba6d65be35409e6a4f21"
+  },
+  {
+   "file": "invalid/reference-to-itself.eh3d",
+   "description": "A reference to the same branch",
+   "open": "ok",
+   "findings": [
+    [
+     "EH3D-PKG-018",
+     "cnc"
+    ]
+   ],
+   "sha256": "b2152e0824f61715e24799f35bdc6c722284de09d51b42b7f675097243051beb"
+  },
+  {
+   "file": "invalid/reference-bad-hash.eh3d",
+   "description": "A reference with a malformed hash",
+   "open": "ok",
+   "findings": [
+    [
+     "EH3D-PKG-018",
+     "cnc"
+    ]
+   ],
+   "sha256": "e9a1fe2d88b84cacb5c23da6102f40d297d6f42df2f8a4c3a9c2102927a1244d"
+  },
+  {
+   "file": "invalid/reference-no-artifact.eh3d",
+   "description": "A reference without an artifact",
+   "open": "ok",
+   "findings": [
+    [
+     "EH3D-PKG-018",
+     "cnc"
+    ]
+   ],
+   "sha256": "92e82fbba3e1488722f4ab254c186aae93b90b8de9fe41d9c6d6148ed8a24359"
+  },
+  {
+   "file": "invalid/reference-negative-version.eh3d",
+   "description": "A negative artifact_version",
+   "open": "ok",
+   "findings": [
+    [
+     "EH3D-PKG-015",
+     "cnc"
+    ]
+   ],
+   "sha256": "f9ecad4d94a3ea058d4ce7d9001d0e50dbac63ccb7f9dc73b9e1d090e4fbec77"
+  },
+  {
+   "file": "invalid/project-signature-stale-index.eh3d",
+   "description": "A signed index that does not match the file",
+   "open": "ok",
+   "findings": [
+    [
+     "EH3D-PKG-016",
+     "cnc"
+    ],
+    [
+     "EH3D-PKG-021",
+     null
+    ]
+   ],
+   "sha256": "b5115c9c614891318a9e22c7d1c0b1723f74fbd066d60352544735b748d86843",
+   "options": {
+    "pubkey": true
+   }
+  },
+  {
+   "file": "invalid/signature-value-upper-case.eh3d",
+   "description": "A signature written in upper case",
+   "open": "ok",
+   "findings": [
+    [
+     "EH3D-PKG-021",
+     "cnc"
+    ]
+   ],
+   "sha256": "f9737a68db5166c1f05becd2be7e0311d523fecbc9d789f9098dea89df8007e2",
+   "options": {
+    "pubkey": true
+   }
+  },
+  {
+   "file": "invalid/signature-required-key-unknown.eh3d",
+   "description": "A required signature and no key",
+   "open": "ok",
+   "findings": [
+    [
+     "EH3D-PKG-022",
+     "cnc"
+    ]
+   ],
+   "sha256": "3b50082c01ae6774e5802b02f25bd55afc8662aaa8cce68fb7fadba4ca1b8522",
+   "options": {
+    "require_signed": [
+     "cnc"
+    ]
+   }
+  },
+  {
+   "file": "invalid/meta-tags-not-a-list.eh3d",
+   "description": "tags is a text",
+   "open": "ok",
+   "findings": [
+    [
+     "EH3D-PKG-015",
+     "common"
+    ]
+   ],
+   "sha256": "71375b793de5052279ffb18f07499d51f0e813af81a8cf7c9f32e6047cbbac2f"
+  },
+  {
+   "file": "invalid/meta-revision-not-text.eh3d",
+   "description": "revision is a number",
+   "open": "ok",
+   "findings": [
+    [
+     "EH3D-PKG-015",
+     "common"
+    ]
+   ],
+   "sha256": "67296fc342d3277dd1cee08bd5a934825611590b295903cbb9bfcf5b17a32649"
+  },
+  {
+   "file": "invalid/meta-schema-not-integer.eh3d",
+   "description": "schema of meta.json is a text",
+   "open": "ok",
+   "findings": [
+    [
+     "EH3D-PKG-015",
+     "common"
+    ]
+   ],
+   "sha256": "d9213de8f97bd27c7d210da3fb5800fa7201a3ba65ce53dcd7e909762a370512"
+  },
+  {
+   "file": "invalid/document-index-not-a-list.eh3d",
+   "description": "documents is an object",
+   "open": "ok",
+   "findings": [
+    [
+     "EH3D-PKG-015",
+     "docs/project"
+    ]
+   ],
+   "sha256": "a2bf0776ef4a2edc34d498d85311c07a6a89a5a60b9e8eab4726c18e90dcb8d6"
+  },
+  {
+   "file": "invalid/component-not-an-object.eh3d",
+   "description": "A link to a part that is a text",
+   "open": "ok",
+   "findings": [
+    [
+     "EH3D-PKG-015",
+     "attachments"
+    ]
+   ],
+   "sha256": "9e319ac3ade055b0c4c9f0fe55504ba81b363215815adb91bb22c7f1e4bec57f"
+  },
+  {
+   "file": "invalid/document-kind-empty.eh3d",
+   "description": "An empty kind",
+   "open": "ok",
+   "findings": [
+    [
+     "EH3D-PKG-015",
+     "docs/project"
+    ]
+   ],
+   "sha256": "4d8372ca62beab9e1be88c090f882f7740f4639e45b25b23b021c77b7059bc00"
+  },
+  {
+   "file": "invalid/attachment-inside-bad-url.eh3d",
+   "description": "A file inside with an address that is not one",
+   "open": "ok",
+   "findings": [
+    [
+     "EH3D-PKG-015",
+     "attachments"
+    ]
+   ],
+   "sha256": "4da20a6fa9a62d157f2ce77fef3154598f5944ac3403a4d0b5d1edbf00c1338e"
+  },
+  {
+   "file": "invalid/report-reason-not-text.eh3d",
+   "description": "A reason that is a number",
+   "open": "ok",
+   "findings": [
+    [
+     "EH3D-PKG-015",
+     "pcb"
+    ]
+   ],
+   "sha256": "ecaf7f626eb7f7f7eab8c1750e17ca79042441c6a9b65f08edc86d95cd80bc6d"
+  },
+  {
+   "file": "invalid/document-kind-mismatch.eh3d",
+   "description": "A markdown document that is not .md",
+   "open": "ok",
+   "findings": [
+    [
+     "EH3D-PKG-015",
+     "docs/project"
+    ]
+   ],
+   "sha256": "40a232aa74dad03699faccbc21cf64789590241380b75f2043f85022ebe934c6"
+  },
+  {
+   "file": "invalid/document-listed-twice.eh3d",
+   "description": "A path listed twice",
+   "open": "ok",
+   "findings": [
+    [
+     "EH3D-PKG-015",
+     "docs/project"
+    ]
+   ],
+   "sha256": "983a54f4693b0af08fc2a409853ea5d130f1bcbab5615d20239f54002ae26660"
+  },
+  {
+   "file": "invalid/attachment-url-with-user.eh3d",
+   "description": "A link with a user in its address",
+   "open": "ok",
+   "findings": [
+    [
+     "EH3D-PKG-015",
+     "attachments"
+    ]
+   ],
+   "sha256": "109d12362d98174c24407ac8f579a663097555d7e4d696e47c62a468d42ddf51"
+  },
+  {
+   "file": "invalid/attachment-size-differs.eh3d",
+   "description": "The parts do not add up to the size",
+   "open": "ok",
+   "findings": [
+    [
+     "EH3D-PKG-015",
+     "attachments"
+    ]
+   ],
+   "sha256": "98633d7ad5c51154fac723f5d030582231e958cdb4f648e1ad4860fcb4415915"
+  },
+  {
+   "file": "invalid/component-two-names.eh3d",
+   "description": "A link to a part with two names",
+   "open": "ok",
+   "findings": [
+    [
+     "EH3D-PKG-015",
+     "attachments"
+    ]
+   ],
+   "sha256": "f45422a8e4cbeeb43c2521787f307a6bc8f6ad0647dd9c449cbedca42fc6291d"
+  },
+  {
+   "file": "invalid/meta-bad-license.eh3d",
+   "description": "A licence that is not an identifier",
+   "open": "ok",
+   "findings": [
+    [
+     "EH3D-PKG-015",
+     "common"
+    ]
+   ],
+   "sha256": "b5b93cd08610eefac98a2c18196eb0baa170e5edd08e1dd9e51b187242968fe0"
+  },
+  {
+   "file": "invalid/meta-bad-url.eh3d",
+   "description": "A link that is not http",
+   "open": "ok",
+   "findings": [
+    [
+     "EH3D-PKG-015",
+     "common"
+    ]
+   ],
+   "sha256": "8c2e811bbab2215b9e8c8f6c2d3846a63f88dd99cbb4fbc81db16c5fd2d387e9"
+  },
+  {
    "file": "invalid/directory-entry.eh3d",
    "description": "An explicit directory",
    "open": "EH3D-PKG-004",

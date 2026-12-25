@@ -4,6 +4,21 @@ All notable changes to this project are documented here.
 
 ## [Unreleased]
 
+### Added
+
+- A threat model (chapter 4.5, informative): what integrity, signatures and encryption give and what they do not, and the bytes of the archive that nothing covers.
+- Known answers of the encryption of a branch (`vectors/encryption.json`), made by an implementation written apart from the reference one, and a vector with those encrypted branches.
+- A table of the rules and the vectors that show them (chapter 9), checked by a test.
+- Conformance vectors for rules that had none: structure of the archive, entries, names, roots, integrity record, versions, branch records, references, signatures, optional records and limits.
+- Informative notes on the local headers and the password of an encrypted branch, and more open points.
+
+### Fixed
+
+- `validate.py` accepted a boolean as a size of `integrity.json` or as a `schema`, a negative `artifact_version`, a `created`, `modified` or seal `reason` that is not a text, and versions written with digits outside ASCII.
+- `validate.py` did not check the types of the members of the optional records as their schemas state them.
+- `validate.py` refused a file whose comment holds the signature of an end record, and ended with a traceback on a record nested very deeply.
+- `validate.py` reported `021` besides `015` for a `branch.json` that cannot be read.
+
 ## [1.0.0] - The .eh3d format, version 1.0
 
 ### Added

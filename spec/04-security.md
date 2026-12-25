@@ -53,6 +53,8 @@ A signature says who signed, not that the content is right. A requirement for a 
 * Reading an encrypted branch without the key is refused (`023`); a wrong password and a damaged file give the same answer. An unknown algorithm or derivation is `015`.
 * A writer MUST NOT save a clear branch over an encrypted one (`023`). Decrypting is a separate, deliberate action.
 
+(Informative.) The key is 32 bytes. The reference implementation gives Argon2id the UTF-8 bytes of the password as it was typed, without Unicode normalisation; this version states no normalisation (chapter 8). Known answers, with the salt, the cost, the nonce, the associated data and the stored bytes of each file, are in `vectors/encryption.json`, and `vectors/valid/encrypted-known-password.eh3d` holds those files.
+
 Names, sizes, the number of files and the record of the branch are not hidden. This construction has had no independent review.
 
 ## 4.3 Seal
@@ -62,3 +64,44 @@ A seal `{by, at, reason?}` on the project or on a branch means read-only: a writ
 ## 4.4 What a reader must do with a hostile file
 
 A reader MUST treat every byte as untrusted: apply the limits of chapter 5 while decompressing, never build a path on disk from a name without the checks of chapter 1, never write over an existing file when extracting, never run, open or download anything that the file names.
+
+## 4.5 Threat model (informative)
+
+This section adds no rule. It says what the rules above give and what they do not, for somebody who **can change the file** and does not hold the signing keys or the password.
+
+### What each protection gives
+
+| Protection | Detects or prevents | Does not give |
+| --- | --- | --- |
+| `integrity.json` | Accidental damage; a change by somebody who did not rewrite the record | Nothing against somebody who rewrites it: it is not signed |
+| Branch signature | A change of `branch.json` or of any file of the branch, by anybody without the key | See below |
+| Project signature | A change of `project.json`: identifier, name, units, the list of branches and the content hash of each | See below |
+| Encryption | Reading the content of the files of a branch; a changed or renamed encrypted file (the tag fails) | Hiding names, sizes, the number of files or `branch.json`; saying who wrote the file |
+| Seal | A well behaved writer changing the project by mistake | Anything against somebody who edits the file |
+
+### Limits of the signatures
+
+* **Not covered by the project signature:** the folders `x-<name>/`, `audit/` and, although the signature covers the hash of the files of each branch, **the records `branch.json`**: their `depends`, `seal` and `encryption` can be changed or removed and the project signature stays valid. The records are covered only by their own branch signature.
+* **Not covered by a branch signature:** the identity of the project. A signed branch copied byte for byte into another project keeps a valid signature.
+* **Old versions:** an earlier file, or an earlier signed branch, stays valid. Nothing in a signature says that it is the newest one, and `created`, `modified` and the times of the ZIP are not evidence.
+* **Removal:** a signature can be removed. Only a program that **requires** a signature (finding `022`) notices it, and a required branch that was removed altogether has to be looked for (4.1).
+* **The key:** a valid signature says that a key was used. Who holds the key, how the public key reaches the reader and what to do when a key is lost or stolen are outside this version: there is no revocation.
+
+### Limits of the encryption
+
+* The associated data binds each file to the algorithm, the branch identifier and its name, not to the project. An encrypted branch, with its record, can be moved to another project, and an earlier version of an encrypted file (same salt) can be put back. Only a signature shows either.
+* Removing a file of an encrypted branch, or replacing the whole branch with a clear one, does not make any tag fail.
+* The salt and the cost are in clear: a password can be tried offline by anybody who has the file, so its strength is the protection.
+* The construction has had no independent review.
+
+### Bytes of the archive that nothing covers
+
+`integrity.json` covers the names, sizes and content of the entries. It does not cover the rest of the ZIP: extra fields, the comment, the fields of the local headers other than the name, and bytes before or between the entries. A reader takes sizes, method and CRC from the central directory and ignores those bytes, so two files can differ and hold the same project, and other data can travel inside one. A tool that reads the archive from its local headers instead of the central directory may see something else: use an `.eh3d` reader.
+
+### Text that two JSON libraries may read differently
+
+A member name repeated in one object, or an escape that is half of a surrogate pair, is never written by a conforming writer (canonical JSON, 1.3), but libraries differ in what they read from it (chapter 8). Do not build a decision on such a record.
+
+### Content
+
+Nothing here says that a design, a machine program or a simulation is right. A program from a project is checked against the limits of the person before it reaches a machine.

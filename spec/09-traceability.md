@@ -1,0 +1,98 @@
+# 9. Rules and their vectors (informative)
+
+Each rule of the specification that a file can break, or that says a file must open, with the vectors of `vectors/vectors.json` that show it. The code is the one of chapter 5; `-` means the file opens without it.
+
+## 1.2 Structure
+
+| Rule | Code | Vectors |
+| --- | --- | --- |
+| Nothing after the end record; a whole archive | `007` | `data-after-end`, `truncated`, `comment-with-a-second-directory` |
+| Not split over disks | `007` | `several-disks` |
+| No ZIP64 | `005` | `zip64-extra`, `zip64-locator` |
+| Central directory where the end record says, no spare bytes | `007` | `spare-bytes-in-directory` |
+
+## 1.2 Entries
+
+| Rule | Code | Vectors |
+| --- | --- | --- |
+| Deflate only, no ZIP encryption | `006` | `stored-method`, `zip-encryption`, `strong-encryption` |
+| General purpose flags | `008` | `flags` |
+| UTF-8 names and flag | `001` | `name-without-utf8-flag` |
+| No link, device or special entry | `003` | `symbolic-link`, `device-entry` |
+| No directory entry | `004` | `directory-entry`, `directory-attribute` |
+| No name twice | `002` | `duplicate-name`, `duplicate-name-not-ascii` |
+| Local header name | `007` | `local-name-mismatch` |
+| Name rules | `001` | `parent-path`, `backslash`, `reserved-name`, `reserved-superscript`, `trailing-dot`, `trailing-space`, `name-not-nfc`, `name-too-long`, `colon`, `control-character`, `empty-part`, `leading-slash` |
+
+## 1.3 Canonical JSON
+
+| Rule | Code | Vectors |
+| --- | --- | --- |
+| A reader accepts a record that is not canonical | - | `not-canonical` |
+
+## 2.1 to 2.4 Entries, records, integrity
+
+| Rule | Code | Vectors |
+| --- | --- | --- |
+| Allowed roots | `009` | `outside-roots`, `file-under-docs`, `bad-segment` |
+| `project.json` there | `009` | `no-project-json` |
+| A project that keeps every rule | - | `minimal`, `two-branches` |
+| `project.json` readable and shaped | `015` | `project-not-json`, `bad-format-version`, `version-with-other-digits`, `empty-id`, `long-id`, `empty-name`, `schema-not-integer`, `created-not-text` |
+| Versions of the file and of the record | `013` | `newer-major`, `older-major`, `newer-schema`, `newer-container` |
+| Newer minor and patch are read | - | `newer-minor`, `newer-patch` |
+| `integrity.json` there, complete and true | `010` | `no-integrity`, `wrong-digest`, `unlisted-entry`, `integrity-algorithm`, `integrity-missing-entry`, `integrity-lists-itself`, `integrity-size-differs`, `integrity-size-not-integer` |
+| CRC and size of an entry | `007` | `crc-mismatch`, `size-mismatch` |
+| Index of branches against the file | `015` | `not-in-index` |
+| `branch.json` there and valid | `015` | `branch-record-missing`, `branch-record-not-json`, `branch-folder`, `branch-app-empty`, `branch-format-not-a-version`, `branch-format-other-digits`, `branch-hash-malformed`, `branch-schema-zero`, `branch-schema-not-integer`, `reference-negative-version` |
+| Branch format and record versions | `024` | `branch-schema` |
+| Newer branch minor is read | - | `newer-branch-minor` |
+| Content hash of a branch | `016` | `branch-hash` |
+| Identifier taken as it is | - | `old-identifier` |
+| Unknown branches, `x-` folders and members | - | `unknown-branch-and-extension`, `unknown-members` |
+| References between branches | `018` | `dangling-reference`, `reference-to-itself`, `reference-bad-hash`, `reference-no-artifact` |
+| Out of date data | `019` | `stale-reference` |
+| Audit log | - | `audit-log` |
+
+## 3 Shared and optional records
+
+| Rule | Code | Vectors |
+| --- | --- | --- |
+| `common/meta/meta.json` | `015` | `meta-and-documents`, `bad-meta`, `meta-bad-license`, `meta-bad-url`, `meta-tags-not-a-list`, `meta-revision-not-text`, `meta-schema-not-integer` |
+| Document index | `015` | `bad-document-index`, `plain-text-title`, `translation-same-language`, `translation-of-itself`, `translation-without-lang`, `newer-document-kind-and-language`, `document-kind-mismatch`, `document-listed-twice`, `document-index-not-a-list`, `document-kind-empty` |
+| Import report | `015` | `origin-report`, `bad-origin-report`, `report-reason-not-text` |
+| Attachments | `015` | `attachments`, `attachments-without-index`, `attachments-without-schema`, `attachments-newer-schema`, `danger-not-a-text`, `attachment-url-with-user`, `attachment-size-differs`, `component-two-names`, `component-not-an-object`, `attachment-inside-bad-url` |
+| Job of `manufacturing` | - | `manufacturing-job` |
+| Program record | - | `program-record` |
+
+## 4 Security
+
+| Rule | Code | Vectors |
+| --- | --- | --- |
+| Signatures that verify, and without the key | - | `signed`, `signed-without-key`, `signed-newer-members` |
+| A signature that does not verify | `021` | `broken-signature`, `signature-value-upper-case`, `project-signature-stale-index` |
+| A required signature | `022` | `signature-required`, `project-signature-required`, `signature-required-key-unknown`, `unknown-algorithm-required` |
+| Unknown algorithm is not judged | - | `unknown-signature-algorithm` |
+| What the project signature covers | - | `project-signature-scope` |
+| An encrypted branch opens without its key | - | `encrypted-branch` |
+| The encryption itself (`vectors/encryption.json`) | - | `encrypted-known-password` |
+| Seal | - | `sealed` |
+
+## 5 Limits
+
+| Rule | Code | Vectors |
+| --- | --- | --- |
+| Entries | `011` | `too-many-entries` |
+| Size of an entry, by its place | `011` | `too-large`, `data-entry-too-large` |
+| Total size | `011` | `total-too-large` |
+| Records, `integrity.json`, audit log | `011` | `branch-record-too-large`, `optional-record-too-large`, `integrity-too-large`, `audit-log-too-large` |
+
+## Without a vector
+
+| Rule | Why |
+| --- | --- |
+| Central directory above 64 MiB (`011`) | The file would be very large |
+| Entries that inflate past a limit while announcing less (`007`, `011`) | Shown only in part by `size-mismatch` |
+| Time and memory budget (`012`) | A property of the reader, not of a file |
+| Writing rules: `014`, `017`, `020`, `023`, `025`, `026`, what a writer keeps and drops (2.8) | They are about a change, not about a file; the tests of an implementation cover them |
+| Reading an encrypted branch with a wrong password or without one (`023`) | An operation of a reader; `vectors/encryption.json` gives the right answers |
+| Cost of the key derivation above the maximum (4.2) | Refused when the password is asked for, not when the file opens |
