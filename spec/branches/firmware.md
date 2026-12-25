@@ -38,7 +38,7 @@ Schema: `schemas/firmware.schema.json`.
 
 `source.branch_hash` is the branch hash of `code` when the image was built (chapter 2.5). It is data and **not** a reference in `depends`: it stays true and stays there when `code` is not in the file. A writer MUST NOT add a `depends` of `firmware` on `code`.
 
-An `elf` image may hold source paths and symbols. A writer SHOULD offer to strip them before the image leaves.
+An `elf` image holds source paths and symbols. They MUST be removed when the image is exported (chapter 10.4).
 
 ### Steps
 
@@ -62,5 +62,5 @@ A program that programs a chip:
 * MUST NOT program, run or send anything because it opened the file;
 * MUST verify integrity and, when the file came for manufacture, the project signature (chapter 10) before writing;
 * MUST read the identity of the chip and compare it with `component.chip`, and stop when it differs;
-* **MUST ask a person to confirm each irreversible operation**, also in an automatic line. A `fuse` step without `irreversible`, or with a value other than `false`, is irreversible. No setting, signature or earlier answer replaces the confirmation;
+* **MUST ask a person to confirm each irreversible operation on each unit**, also in an automatic line. One confirmation never covers a second unit, a lot or a second operation. A `fuse` step without `irreversible`, or with a value other than `false`, is irreversible. No setting, signature or earlier answer replaces the confirmation;
 * MUST NOT do a target that holds a step of a `kind` it does not know.

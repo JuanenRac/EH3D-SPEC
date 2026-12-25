@@ -29,6 +29,7 @@ MAX_RECORD = 16 * MIB
 MAX_INTEGRITY = 64 * MIB
 MAX_AUDIT = 64 * MIB
 MAX_DIRECTORY = 64 * MIB
+MAX_DEPTH = 128
 FABRICATION = ("code", "firmware", "assembly", "test", "product")
 BIG_ROOTS = ("cad/", "3dp/", "cnc/", "pnp/", "laser/", "manufacturing/")
 SEGMENT = r"[a-z0-9](?:[a-z0-9-]{0,30}[a-z0-9])?"
@@ -138,17 +139,18 @@ def read_zip(blob):
             raise Refused(11, "size limit")
         if local >= cd_offset:
             raise Refused(7, "local header offset")
-        entries.append((name, raw, local, packed, size, crc))
+        entries.append((name, raw, local, packed, size, crc, flags, method))
     if position != end:
         raise Refused(7, "central directory size")
+    # every local record is checked, and none overlaps another, before anything is inflated
+    spans = [local_record(blob, entry, cd_offset) for entry in entries]
+    reached = 0
+    for local, _start, stop in sorted(spans):
+        if local < reached:
+            raise Refused(7, "entries overlap")
+        reached = stop
     files = {}
-    for name, raw, local, packed, size, crc in entries:
-        if blob[local:local + 4] != b"PK\x03\x04":
-            raise Refused(7, "bad local header")
-        name_len, extra_len = struct.unpack("<2H", blob[local + 26:local + 30])
-        if blob[local + 30:local + 30 + name_len] != raw:
-            raise Refused(7, "the local header of %r has another name" % name)
-        start = local + 30 + name_len + extra_len
+    for (name, _raw, _local, packed, size, crc, _flags, _method), (_, start, _stop) in zip(entries, spans):
         inflater = zlib.decompressobj(-15)
         try:
             data = inflater.decompress(blob[start:start + packed], size + 1)
@@ -160,13 +162,82 @@ def read_zip(blob):
     return files
 
 
-def parse_json(blob):
-    def constant(word):
-        raise ValueError(word)
+def local_record(blob, entry, cd_offset):
+    """Check the local header of an entry; return (first byte, start of the data, end of the record)."""
+    name, raw, local, packed, size, crc, flags, method = entry
+    if local + 30 > cd_offset or blob[local:local + 4] != b"PK\x03\x04":
+        raise Refused(7, "bad local header")
+    (_need, own_flags, own_method, _time, _date, own_crc, own_packed, own_size, name_len,
+     extra_len) = struct.unpack("<5H3I2H", blob[local + 4:local + 30])
+    if blob[local + 30:local + 30 + name_len] != raw:
+        raise Refused(7, "the local header of %r has another name" % name)
+    start = local + 30 + name_len + extra_len
+    stop = start + packed
+    central, own = (crc, packed, size), (own_crc, own_packed, own_size)
+    descriptor = flags & 0x0008
+    if (own_flags, own_method) != (flags, method) or (own != central and not (descriptor and own == (0, 0, 0))):
+        raise Refused(7, "the local header of %r says something else" % name)
+    if descriptor:
+        fields = struct.pack("<3I", *central)
+        if blob[stop:stop + 16] == b"PK\x07\x08" + fields:
+            stop += 16
+        elif blob[stop:stop + 12] == fields:
+            stop += 12
+        else:
+            raise Refused(7, "the data descriptor of %r says something else" % name)
+    if stop > cd_offset:
+        raise Refused(7, "the data of %r runs into the central directory" % name)
+    return local, start, stop
+
+
+def _members(pairs):
+    record = dict(pairs)
+    if len(record) != len(pairs):
+        raise ValueError("a member name twice")
+    return record
+
+
+def _float(text):
+    value = float(text)
+    if value in (float("inf"), float("-inf")):
+        raise ValueError("number out of range")
+    return value
+
+
+def _integer(text):
+    value = int(text)
     try:
-        return json.loads(blob.decode("utf-8"), parse_constant=constant)
+        float(value)
+    except OverflowError:
+        raise ValueError("number out of range")
+    return value
+
+
+def _constant(word):
+    raise ValueError(word)
+
+
+def parse_json(blob):
+    """A JSON record, read as chapter 1.4 asks; ValueError when it is not one."""
+    try:
+        value = json.loads(blob.decode("utf-8"), parse_constant=_constant, parse_float=_float,
+                           parse_int=_integer, object_pairs_hook=_members)
     except RecursionError:
         raise ValueError("nested too deeply")
+    pending = [(value, 1)]
+    while pending:
+        item, depth = pending.pop()
+        if isinstance(item, str):
+            if any("\ud800" <= c <= "\udfff" for c in item):
+                raise ValueError("half of a surrogate pair")
+        elif isinstance(item, (dict, list)):
+            if depth > MAX_DEPTH:
+                raise ValueError("nested too deeply")
+            if isinstance(item, dict):
+                pending += [(key, depth) for key in item]
+                item = item.values()
+            pending += [(inner, depth + 1) for inner in item]
+    return value
 
 
 def classify(name):
@@ -502,6 +573,52 @@ def check_release(files, project_id, branches):
     fits("release", record)
     require(record["project_id"] == project_id)
     require(all(item["id"] in branches for item in record["source"]["branches"] if item["included"]))
+    if record["profile"] != "developer":
+        # editable sources leave only when the person marked them for this export (chapter 10.5)
+        present = {word for word in ("code", "cad") if word in branches or "docs/" + word in branches}
+        if any(name.startswith("origin/") for content in branches.values() for name in content):
+            present.add("origin")
+        require(present <= set(record.get("marked", [])))
+
+
+def elf_is_clean(data):
+    """True when an ELF image holds no symbol table and no debug section; ValueError when unreadable."""
+    require(len(data) >= 52 and data[:4] == b"\x7fELF" and data[4] in (1, 2) and data[5] in (1, 2))
+    order = "<" if data[5] == 1 else ">"
+    wide = data[4] == 2
+
+    def read(kind, at):
+        require(at + struct.calcsize(order + kind) <= len(data))
+        return struct.unpack_from(order + kind, data, at)
+
+    table = read("Q" if wide else "I", 40 if wide else 32)[0]
+    width, count, names = read("3H", 58 if wide else 46)
+    if not table:
+        return True
+    # extended numbering (count 0) is not read, so such an image cannot be shown to be clean
+    require(width >= (64 if wide else 40) and 0 < count and names < count and table + width * count <= len(data))
+    sections = []
+    for number_ in range(count):
+        at = table + number_ * width
+        name, kind = read("2I", at)
+        offset, length = read("2Q", at + 24) if wide else read("2I", at + 16)
+        sections.append((name, kind, offset, length))
+    _, _, offset, length = sections[names]
+    require(offset + length <= len(data))
+    text = data[offset:offset + length]
+    for name, kind, _offset, _length in sections:
+        if kind == 2 or text.startswith((b".debug", b".zdebug", b".stab", b".gnu.debug", b".gnu_debug"), name):
+            return False
+    return True
+
+
+def check_clean_images(files):
+    """In a package, an ELF image left without its symbols and debug sections (chapter 10.4)."""
+    for target in parse_json(files["firmware.json"])["targets"]:
+        for image in target["images"]:
+            data = files[image["file"]]
+            if image["kind"] == "elf" or data.startswith(b"\x7fELF"):
+                require(elf_is_clean(data))
 
 
 def signature_status(record, label, keys):
@@ -596,6 +713,8 @@ def diagnose(files, project, keys, require_signed, require_project):
                 checks.append(check_report)
             if branch in FABRICATION and branch + ".json" in content:
                 checks.append(globals()["check_" + branch])
+            if branch == "firmware" and "firmware.json" in content and "release.json" in branches.get("common", {}):
+                checks.append(check_clean_images)
             if branch in ("code", "firmware") and "inventory.cdx.json" in content:
                 checks.append(check_inventory)
             if branch == "common" and "release.json" in content:
@@ -620,6 +739,8 @@ def diagnose(files, project, keys, require_signed, require_project):
         if record.get("signature") is not None:
             if record["branch"] != branch or record["content_hash"] != hashes[branch]:
                 status = "invalid"
+            elif record.get("project_id") not in (None, project["id"]):
+                status = "invalid"
             else:
                 status = signature_status(record, "eh3d-branch-signature-v1", keys)
         if status == "invalid":
@@ -628,7 +749,12 @@ def diagnose(files, project, keys, require_signed, require_project):
             note(22, branch)
 
     status = signature_status(project, "eh3d-project-signature-v1", keys)
-    if project.get("signature") is not None and not index_matches:
+    records_match = all(
+        item.get("record_hash") is None
+        or ("branch.json" in branches.get(item["id"], {})
+            and item["record_hash"] == canonical.sha256(branches[item["id"]]["branch.json"]))
+        for item in project["branches"])
+    if project.get("signature") is not None and not (index_matches and records_match):
         status = "invalid"
     if status == "invalid":
         note(21, None)

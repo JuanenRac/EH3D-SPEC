@@ -33,7 +33,7 @@ A code never changes its meaning. A code is never reused. All are errors except 
 | `EH3D-PKG-004` | Explicit directory entry | |
 | `EH3D-PKG-005` | ZIP64 records not allowed | |
 | `EH3D-PKG-006` | Encrypted entry or compression method not allowed | |
-| `EH3D-PKG-007` | Damaged archive | Also data after the end, several disks, CRC or size mismatch, a local name that differs |
+| `EH3D-PKG-007` | Damaged archive | Also data after the end, several disks, CRC or size mismatch, a local header or data descriptor that differs, entries that overlap |
 | `EH3D-PKG-008` | General-purpose flags not allowed | |
 | `EH3D-PKG-009` | Entry outside the allowed roots or required entry missing | |
 | `EH3D-PKG-010` | Integrity record missing, incomplete or different | |

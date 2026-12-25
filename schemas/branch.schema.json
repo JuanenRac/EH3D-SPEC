@@ -10,6 +10,7 @@
     "format": {"type": "string", "pattern": "^[0-9]+\\.[0-9]+$"},
     "app_version": {"type": "string", "minLength": 1},
     "content_hash": {"type": "string", "pattern": "^[0-9a-f]{64}$"},
+    "project_id": {"type": ["string", "null"], "minLength": 1, "maxLength": 128},
     "depends": {
       "type": "array",
       "items": {

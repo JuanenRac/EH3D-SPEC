@@ -101,6 +101,28 @@ Each rule of the specification that a file can break, or that says a file must o
 | Signature of a lot | `021` | `production-lot-signature-broken` |
 | `product` record | `015` | `product`, `product-missing-file` |
 | `common/release.json` | `015` | `factory-package`, `return-package`, `release-branch-absent` |
+| Sources leave only when marked, or in the `developer` profile | `015` | `package-sources-marked`, `package-developer-sources`, `package-code-not-marked`, `package-cad-not-marked`, `package-origin-not-marked` |
+| ELF images of a package without symbols and debug sections | `015` | `package-elf-stripped`, `elf-symbols-outside-package`, `package-elf-symbols`, `package-elf-debug` |
+| A note of a lot is short | `015` | `production-note-short`, `production-note-long` |
+
+## 1.4 Stricter reading (version 1.1)
+
+| Rule | Code | Vectors |
+| --- | --- | --- |
+| Method, flags, CRC and sizes of the local header | `007` | `local-header-method`, `local-header-flags`, `local-header-crc`, `local-header-size`, `local-header-compressed-size`, `local-zero-without-descriptor` |
+| Data descriptor | `007` | `data-descriptor`, `data-descriptor-without-signature`, `data-descriptor-wrong` |
+| Entries do not overlap | `007` | `entry-holding-a-record`, `entries-overlap` |
+| A member name once in an object | `015`, `010` | `same-key-in-two-objects`, `duplicate-key-project`, `duplicate-key-integrity`, `duplicate-key-branch` |
+| No half of a surrogate pair | `015` | `surrogate-pair`, `surrogate-half` |
+| Numbers in the range of a double | `015` | `largest-number`, `number-too-large`, `integer-too-large` |
+| Nesting of at most 128 levels | `015` | `nesting-128`, `nesting-129` |
+
+## 4.6 What signatures cover (version 1.1)
+
+| Rule | Code | Vectors |
+| --- | --- | --- |
+| A branch signature names its project | `021` | `signed-branch-names-project`, `signed-branch-other-project` |
+| A project signature covers `branch.json` | `021` | `record-hash-signed`, `record-hash-unsigned`, `record-hash-changed` |
 
 ## Without a vector
 
@@ -111,4 +133,6 @@ Each rule of the specification that a file can break, or that says a file must o
 | Time and memory budget (`012`) | A property of the reader, not of a file |
 | Writing rules: `014`, `017`, `020`, `023`, `025`, `026`, what a writer keeps and drops (2.8) | They are about a change, not about a file; the tests of an implementation cover them |
 | Reading an encrypted branch with a wrong password or without one (`023`) | An operation of a reader; `vectors/encryption.json` gives the right answers |
+| Order of the password forms (4.2) | An operation of a reader; `password_cases` of `vectors/encryption.json` |
+| Confirmation of each fuse on each unit, warning where a note is typed, removal of source paths kept as program text | Behaviour of a program, not of a file |
 | Cost of the key derivation above the maximum (4.2) | Refused when the password is asked for, not when the file opens |

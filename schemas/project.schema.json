@@ -22,7 +22,8 @@
           "app": {"type": "string"},
           "format": {"type": "string"},
           "app_version": {"type": "string"},
-          "content_hash": {"type": "string", "pattern": "^[0-9a-f]{64}$"}
+          "content_hash": {"type": "string", "pattern": "^[0-9a-f]{64}$"},
+          "record_hash": {"type": ["string", "null"], "pattern": "^[0-9a-f]{64}$"}
         }
       }
     },

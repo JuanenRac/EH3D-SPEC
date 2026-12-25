@@ -7,7 +7,7 @@ Added in version 1.1. This chapter is about what **programs** do when a project 
 "Export for manufacture" makes a **new** file from a project according to a profile. The original is not changed.
 
 1. The exporter MUST verify the source (chapters 2 and 4) before reading it.
-2. It copies the entries of the chosen branches byte for byte. It keeps `id` and `name` of the project.
+2. It copies the entries of the chosen branches byte for byte, except what 10.4 cleans and the `origin/` folders that are left out (10.5). It keeps `id` and `name` of the project. A branch whose files change gets its new `content_hash` and loses its signature unless the owner signs again; a reference to it from another branch becomes out of date (`019`); the exporter MUST tell the person.
 3. It removes the references to branches that are not in the new file (chapter 2.8, rule 7). That rewrites a `branch.json`, which drops its signature unless the owner signs again; the exporter MUST tell the person.
 4. It writes `common/release.json` (10.2).
 5. It MUST show the list of files that leave, `attachments` and `docs` included, before writing.
@@ -28,6 +28,7 @@ Schema: `schemas/release.schema.json`. Optional; a record like those of chapter 
 | `created` | optional time |
 | `profile` | `pcb-fab`, `assembly`, `ems`, `developer`, `return`; open word |
 | `project_id` | MUST equal the `id` of `project.json` (`015`) |
+| `marked` | optional list of the sources the person marked by hand for this export: `code`, `cad`, `origin` (10.5) |
 | `revision` | optional text |
 | `source.content_hash` | project content hash of the original (chapter 2.5) |
 | `source.branches` | list of `{id, format, content_hash, included}`: **every** branch of the original, also the ones left out |
@@ -51,23 +52,29 @@ This is a rule of programs, not of the format: an unsigned file with `common/rel
 
 The licence of the project itself stays in `common/meta/meta.json`.
 
+### ELF images
+
+An `elf` image holds paths of the computer that built it and names of the program. **An exporter MUST remove both from every ELF image before it leaves**, in every profile: the symbol table, the debug sections and any other source path. When it cannot, it MUST NOT export that image. The original project is not changed. The exporter then writes the new `size` and `sha256` in `firmware.json`; `source` stays.
+
+In a file with `common/release.json`, an image of the `firmware` branch that is of `kind` `elf`, or is an ELF file, MUST be readable and MUST have no section of type symbol table (`SHT_SYMTAB`) and no section whose name starts with `.debug`, `.zdebug`, `.stab`, `.gnu.debug` or `.gnu_debug` (`015`). The dynamic symbol table, which a loader needs, may stay. An image whose section count is kept elsewhere (extended numbering) is not accepted.
+
 ## 10.5 Profiles
 
 The five profiles of the suite are starting points that the person MAY edit.
 
 | Profile | Branches | Not included unless marked |
 | --- | --- | --- |
-| `pcb-fab` | `manufacturing`; `pcb` optional | everything else |
-| `assembly` | `manufacturing`, `pnp`, `assembly`; `pcb` optional | `code` |
-| `ems` | `manufacturing`, `pcb`, `pnp`, `assembly`, `cad`, `3dp`, `cnc`, `laser`, `firmware`, `test`, `product` | `code` |
+| `pcb-fab` | `manufacturing`; `pcb` optional | everything else, `origin/` |
+| `assembly` | `manufacturing`, `pnp`, `assembly`; `pcb` optional | `code`, `cad`, `origin/` |
+| `ems` | `manufacturing`, `pcb`, `pnp`, `assembly`, `3dp`, `cnc`, `laser`, `firmware`, `test`, `product` | `code`, `cad`, `origin/` |
 | `developer` | every branch | |
 | `return` | `production` | everything else |
 
 `common` is in every package. `docs/<name>` goes with the branch `<name>`; `docs/project` and `attachments` are offered and not included without a yes.
 
-**`code` MUST NOT be in a package of another profile than `developer` unless the person marks it by hand for that export.** A saved or edited profile does not replace the mark.
+**Sources** are the branch `code`, the design of the branch `cad` and the `origin/` folder of every branch (the files a design was imported from and their report), with `docs/code` and `docs/cad`. **They MUST NOT be in a package of another profile than `developer` unless the person marks them by hand for that export.** A saved or edited profile does not replace the mark.
 
-The `cad` design and the `origin/` folders of the included branches are editable sources too; the exporter SHOULD list them apart.
+The exporter writes each mark in `marked` of `release.json`: `code`, `cad` or `origin`. A file whose `release.json` has another profile than `developer`, one it does not know included, and holds `code` or `docs/code`, `cad` or `docs/cad`, or an entry under an `origin/` folder, without the matching word, is invalid (`015` on `common`). `origin/` is left out whole, report included.
 
 ## 10.6 The return
 

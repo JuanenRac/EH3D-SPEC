@@ -30,6 +30,13 @@
       "minLength": 1,
       "maxLength": 128
     },
+    "marked": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "minLength": 1
+      }
+    },
     "revision": {
       "type": "string"
     },

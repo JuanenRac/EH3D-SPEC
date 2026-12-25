@@ -31,9 +31,8 @@ These rules are part of version 1.0. The versions below were released before all
 
 Points 6 to 11 of 8.1 are answered by chapters 1.4, 4.2 and 4.6, with the exceptions below.
 
-1. **The validator and the vectors do not yet apply** chapter 1.4, the password rule of 4.2 or the rules of 4.6.
-2. **The reference reader** (EH3D-COMMON) does not check the records of the new branches; the vectors of those records give other findings with it.
+1. **The reference reader** (EH3D-COMMON) applies neither chapter 1.4, 4.6 and the password rule of 4.2 nor the checks of the new branches and of the packages; the vectors of those rules give other results with it.
+2. **Paths inside an ELF image** that are kept as program text (for example in assertion messages) are not found by looking at the sections; the exporter has to build or clean the image without them (10.4).
 3. **Very large data** (disk images, videos above 256 MiB) has no place in a project before a version 2.0 with ZIP64.
-4. **Confirmation of a fuse**: whether one confirmation may cover a whole lot is not stated; the text asks for each operation.
-5. **A lot signature** names the project and the lot, not the package the factory received.
-6. **Encryption for the public key of a recipient** is not defined.
+4. **A lot signature** names the project and the lot, not the package the factory received.
+5. **Encryption for the public key of a recipient** is not defined.

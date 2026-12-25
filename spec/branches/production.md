@@ -16,7 +16,7 @@ What was made: lots, units, what was programmed, what was measured and what went
 `production` MUST NOT hold personal data: no names, addresses, telephone numbers, e-mail addresses or anything else that names a person, of the factory or of a customer.
 
 * An operator and a station are **codes**: 1 to 16 characters of `A-Z`, `0-9`, `_` and `-`, starting with a letter or a digit (`015`). Who a code stands for is kept by the factory, outside the project.
-* A `note` describes the defect, not the person. A program that writes it SHOULD say so where it is typed.
+* A `note` is a short free text, at most 200 characters (`015`), about the defect and not about a person. A program that takes a note MUST show, where it is typed, the warning not to put personal data in it.
 * `serial` and `device_id` identify a unit, never its owner.
 
 A format cannot prove that a text names nobody; the program that imports SHOULD show the notes to the person.
@@ -52,7 +52,7 @@ Schema of a line: `schemas/production-unit.schema.json`. A line ends with a line
 
 ## issues.jsonl
 
-Schema of a line: `schemas/production-issue.schema.json`: `code` (required), `serial?`, `step?`, `action?` (`repair`, `scrap`, `use-as-is`, `return`; open word), `note?`.
+Schema of a line: `schemas/production-issue.schema.json`: `code` (required), `serial?`, `step?`, `action?` (`repair`, `scrap`, `use-as-is`, `return`; open word), `note?` (at most 200 characters).
 
 ## Signature of a lot
 

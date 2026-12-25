@@ -34,7 +34,7 @@ A project is one file whose name ends in `.eh3d` (a reader SHOULD compare the ex
 5. A name MUST NOT appear twice, comparing names after Unicode NFC and lower-casing (`002`).
 6. The name in the local header of an entry MUST be, byte for byte, the name in its central directory record (`007`).
 
-(Informative.) A reader takes the size, the method and the CRC of an entry from the central directory. This version compares only the name of the local header; a ZIP writer gives both the same values. Extra fields other than ZIP64 and the comment are not interpreted. The end record that rule 1 names is the last one whose comment length reaches exactly the end of the file: bytes inside a comment that look like another end record, or like another central directory, are not one. Chapter 4.5 says what nothing covers.
+(Informative.) A reader takes the size, the method and the CRC of an entry from the central directory. Since 1.1 the method, the flags, the CRC and the sizes of the local header are compared too (1.4); a ZIP writer gives both the same values. Extra fields other than ZIP64 and the comment are not interpreted. The end record that rule 1 names is the last one whose comment length reaches exactly the end of the file: bytes inside a comment that look like another end record, or like another central directory, are not one. Chapter 4.5 says what nothing covers.
 
 ### Names
 
@@ -62,8 +62,8 @@ A reader accepts any valid JSON in these records and MUST NOT refuse a file only
 
 ## 1.4 Stricter reading (version 1.1)
 
-These rules make a 1.1 reader refuse, or report, files that no conforming writer of 1.0 produces (chapter 6.2). They are not yet applied by the validator and the vectors of this draft (chapter 8).
+These rules make a 1.1 reader refuse, or report, files that no conforming writer of 1.0 produces (chapter 6.2).
 
-1. The method, the general purpose flags, the CRC and the two sizes of a local header MUST be those of the central directory record (`007`). With the data descriptor (bit 3) the CRC and the sizes of the local header are zero, or equal, and those of the descriptor equal.
-2. The local records of two entries (header, name, extra field, data and descriptor) MUST NOT overlap (`007`).
-3. In every JSON record of this specification a reader MUST treat as invalid: a member name twice in one object, an escape that is half of a surrogate pair, a number that overflows an IEEE 754 double, and nesting deeper than 128 levels. The code is the one the record already has for being invalid (`015`; `010` for `integrity.json`).
+1. The method, the general purpose flags, the CRC and the two sizes of a local header MUST be those of the central directory record (`007`). With the data descriptor (bit 3) the CRC and both sizes of the local header are all zero, or all those of the central record, and the descriptor that follows the data (32 bit values, with or without its signature `PK\x07\x08`) states those of the central record (`007`).
+2. The local records of two entries (header, name, extra field, data and descriptor) MUST NOT overlap, and none may reach into the central directory (`007`).
+3. In every JSON record of this specification a reader MUST treat as invalid: a member name twice in one object, an escape that is half of a surrogate pair, a number that overflows an IEEE 754 double, and nesting deeper than 128 levels (the outermost object or array is level 1). The code is the one the record already has for being invalid (`015`; `010` for `integrity.json`; `021` for the `signature.json` of a lot). The audit log is a history and is not judged.

@@ -47,7 +47,7 @@ A reader MUST accept an artifact name it does not know.
 
 ## 7.3 Version numbers
 
-See chapter 6. Diagnostic codes 001 to 026 are assigned (chapter 5); the next free code is 027.
+See chapter 6. The words of `marked` in `common/release.json` are `code`, `cad` and `origin`. Diagnostic codes 001 to 026 are assigned (chapter 5); the next free code is 027.
 
 ## 7.4 Signature labels and identifiers
 
