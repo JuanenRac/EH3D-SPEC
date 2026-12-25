@@ -20,7 +20,7 @@ Draft of version 1.1.
 
 - The `cad` design and the `origin/` folders are sources: they leave only marked by hand, and the `ems` profile no longer holds `cad`.
 - ELF images lose symbols, debug sections and source paths when they are exported.
-- A note of a production issue has at most 200 characters, with a warning where it is typed.
+- A note of a production issue has at most 1000 characters, with a warning where it is typed.
 - Irreversible operations are confirmed on each unit.
 - Stricter reading (chapter 1.4) and password in Unicode NFC (chapter 4.2). A minor version may now refuse files that no conforming writer produces (chapter 6.2).
 

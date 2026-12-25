@@ -477,12 +477,12 @@ def export_vectors(ok, finding):
         yield finding("package-%s-not-marked" % word, "A package with %s that nobody marked" % word,
                       package({names[word]: make()}), [(15, "common")])
 
-    for name, length in (("production-note-short", 200), ("production-note-long", 201)):
+    for name, length in (("production-note-short", 1000), ("production-note-long", 1001)):
         blob = build(project({"production": production_branch(sign=False, note="\u00f1" * length)}))
-        if length <= 200:
-            yield ok(name, "A note of 200 characters", blob)
+        if length <= 1000:
+            yield ok(name, "A note of 1000 characters", blob)
         else:
-            yield finding(name, "A note of 201 characters", blob, [(15, "production")])
+            yield finding(name, "A note of 1001 characters", blob, [(15, "production")])
 
 
 def strict_vectors(ok, refused, finding):

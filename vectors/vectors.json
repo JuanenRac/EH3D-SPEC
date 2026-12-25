@@ -483,14 +483,14 @@
   },
   {
    "file": "valid/production-note-short.eh3d",
-   "description": "A note of 200 characters",
+   "description": "A note of 1000 characters",
    "open": "ok",
    "findings": [],
-   "sha256": "66d811c07a13acadc1f71cebf0c3c5f2eac1e155e282e1894d4e886f3f2221c1"
+   "sha256": "27ae1e3e217cc43004968934f0aa2986ad581fc0bc4ea67f06952732e2b5a5d7"
   },
   {
    "file": "invalid/production-note-long.eh3d",
-   "description": "A note of 201 characters",
+   "description": "A note of 1001 characters",
    "open": "ok",
    "findings": [
     [
@@ -498,7 +498,7 @@
      "production"
     ]
    ],
-   "sha256": "a8bcee6878e371b63171a87035d46bc2e053915d4f160a93d657345d782d9d48"
+   "sha256": "24752ff56638d79fe3b2b5dcdba8af7231121118652e4a0df0fcf68bfe50f92f"
   },
   {
    "file": "invalid/local-header-method.eh3d",
