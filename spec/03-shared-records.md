@@ -8,6 +8,8 @@ A **text** in several languages is an object whose keys are languages and whose 
 
 Schema: `schemas/meta.schema.json`. Title and description (texts), authors `{name, contact?}` (the name not empty), licence (SPDX identifier or expression: letters, digits, space, `.-+()`, 1 to 128), tags, revision, customer, standards, materials, links `{title, url}` where the title is a text by language and the address is an `http://` or `https://` address without spaces or control characters.
 
+**Preview** (version 1.2). `preview` is optional: the name inside `common` of one picture of the project, for a list of files. It is under `preview/`, is `png`, `jpg`, `jpeg` or `webp` with content of that kind, and has at most 2 MiB (`015`). SVG is not allowed: it can hold scripts and links. A writer SHOULD make it at most 1024 pixels wide and high. A reader MUST decode it as hostile data, with a limit of its own on the pixels, and MUST NOT need it for anything else. Nobody promises that the picture shows the current design.
+
 `common` MAY hold other files (a passport, notes). Their formats are not fixed by this version.
 
 ## 3.2 docs/<name>/index.json
@@ -45,3 +47,9 @@ A program MUST NOT run, open or download anything by itself. A file that is dang
 ## 3.5 common/release.json (version 1.1)
 
 What a package made for manufacture is, and what it was made from: chapter 10.2.
+
+## 3.6 x-<name>/extension.json (version 1.2)
+
+Schema: `schemas/extension.schema.json`. An extension MAY say what it is, so that a program that does not know it can tell the person whose data it is: `schema` (1), `name` (a text by language), `description?` (a text), `vendor?`, `version?`, `homepage?` (an `http` or `https` address).
+
+It is **never** a finding: a record that is not valid is taken as absent, because the content of an extension is not judged. It is what the extension says of itself, not a proof. A program MUST NOT open the address by itself.

@@ -124,6 +124,36 @@ Each rule of the specification that a file can break, or that says a file must o
 | A branch signature names its project | `021` | `signed-branch-names-project`, `signed-branch-other-project` |
 | A project signature covers `branch.json` | `021` | `record-hash-signed`, `record-hash-unsigned`, `record-hash-changed` |
 
+## 1.5, 3, 4.7 and 10.8 (version 1.2)
+
+| Rule | Code | Vectors |
+| --- | --- | --- |
+| Names that some systems cannot hold or that mislead | `027` | `name-for-windows`, `name-turned-round`, `name-invisible`, `file-and-folder` |
+| Names in any script are fine | - | `name-in-any-script` |
+| Preview of the project | `015` | `preview`, `preview-missing`, `preview-other-kind`, `preview-active`, `preview-too-large` |
+| An extension says what it is, and is not judged | - | `extension-described`, `extension-record-not-judged` |
+| Extensions under the project signature | `021` | `extensions-signed`, `extensions-unsigned`, `extensions-changed`, `extensions-added` |
+| Test firmware that is in `firmware` | `028` | `test-firmware-unknown` |
+| Results that agree with the plan | `028` | `lot-agrees`, `lot-pass-without-step`, `lot-pass-outside-limits`, `lot-unknown-step`, `lot-failed-unit`, `lot-of-another-plan` |
+| Programmed images that are those of `firmware` | `028` | `lot-other-image`, `lot-of-other-images` |
+| Manuals that are in the file | `028` | `manual-missing`, `manual-left-out-of-a-package` |
+
+## 2.8 Writing (version 1.2)
+
+The cases of `vectors/writing.json` (chapter 11.3).
+
+| Rule | Cases |
+| --- | --- |
+| Own branch only (`017`) | `write`, `refuse-other-program` |
+| Everything else is kept | `write-keeps-unknown`, `write-delete-file`, `write-leaves-derived-data` |
+| Seals, majors, encrypted branches (`020`, `024`, `023`) | `refuse-sealed-project`, `refuse-sealed-branch`, `refuse-newer-major`, `refuse-clear-over-encrypted` |
+| A newer minor keeps its number | `write-keeps-newer-minor`, `write-keeps-format-version` |
+| Nothing is written over what is damaged or cannot be read (`010`, `015`) | `refuse-damaged-project`, `refuse-unreadable-record` |
+| Signatures that no longer hold go | `write-drops-signatures`, `write-updates-record-hash` |
+| References to a branch that left | `remove-branch` |
+| A new branch | `write-new-branch` |
+| Names (`001`) | `refuse-bad-name`, `refuse-name-not-portable` |
+
 ## Without a vector
 
 | Rule | Why |
@@ -131,7 +161,8 @@ Each rule of the specification that a file can break, or that says a file must o
 | Central directory above 64 MiB (`011`) | The file would be very large |
 | Entries that inflate past a limit while announcing less (`007`, `011`) | Shown only in part by `size-mismatch` |
 | Time and memory budget (`012`) | A property of the reader, not of a file |
-| Writing rules: `014`, `017`, `020`, `023`, `025`, `026`, what a writer keeps and drops (2.8) | They are about a change, not about a file; the tests of an implementation cover them |
+| Writing rules: `014`, `025`, `026` | They need a disk that fails, another program or a key; the tests of an implementation cover them |
+| Taking out or showing an awkward name (1.5), limit of pixels of a preview (3.1) | Behaviour of a program, not of a file |
 | Reading an encrypted branch with a wrong password or without one (`023`) | An operation of a reader; `vectors/encryption.json` gives the right answers |
 | Order of the password forms (4.2) | An operation of a reader; `password_cases` of `vectors/encryption.json` |
 | Confirmation of each fuse on each unit, warning where a note is typed, removal of source paths kept as program text | Behaviour of a program, not of a file |

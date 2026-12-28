@@ -1,6 +1,6 @@
 # 5. Limits and diagnostic codes
 
-## 5.1 Limits of a `.eh3d` file (version 1.1)
+## 5.1 Limits of a `.eh3d` file (version 1.2)
 
 | Limit | Value | Code |
 | --- | --- | --- |
@@ -17,13 +17,15 @@
 
 The branches `code`, `firmware`, `assembly`, `test`, `production` and `product` have the general limit of 256 MiB per entry, because a reader of version 1.0 applies it to them.
 
+The picture `preview` of `common/meta/meta.json` has at most 2 MiB; more is `015` and not a refusal (chapter 3.1).
+
 A size is that of the entry uncompressed, as it is stored (an encrypted file with its 41 bytes). Every limit applies when the file is opened, also to entries the reader does not read.
 
 A reader MUST enforce the size limits on the announced sizes before decompressing and again while decompressing; an entry that gives another size than announced is `007`. The time and memory budget is a property of a reader and not of a file.
 
 ## 5.2 Codes
 
-A code never changes its meaning. A code is never reused. All are errors except `019`, which is a warning.
+A code never changes its meaning. A code is never reused. All are errors except `019`, `027` and `028`, which are warnings: they never make a file fail.
 
 | Code | Title | When |
 | --- | --- | --- |
@@ -45,7 +47,7 @@ A code never changes its meaning. A code is never reused. All are errors except 
 | `EH3D-PKG-016` | Branch content hash differs from its record | |
 | `EH3D-PKG-017` | Write to a branch of another application refused | Writing only |
 | `EH3D-PKG-018` | Reference between branches invalid or dangling | |
-| `EH3D-PKG-019` | Derived data out of date | Warning |
+| `EH3D-PKG-019` | Derived data out of date | Warning (2.7) |
 | `EH3D-PKG-020` | Branch or project sealed read-only | Writing only |
 | `EH3D-PKG-021` | Signature does not verify | |
 | `EH3D-PKG-022` | Signature required but missing or its key unknown | |
@@ -53,6 +55,8 @@ A code never changes its meaning. A code is never reused. All are errors except 
 | `EH3D-PKG-024` | Branch format version newer than supported | |
 | `EH3D-PKG-025` | File changed on disk since it was read | Writing only |
 | `EH3D-PKG-026` | Signature there already and its replacement not agreed | Writing only |
+| `EH3D-PKG-027` | Name that some systems cannot hold or that misleads | Warning, since 1.2 (1.5) |
+| `EH3D-PKG-028` | Records of manufacture that do not agree | Warning, since 1.2 (10.8) |
 
 ## 5.3 Refusals and findings
 

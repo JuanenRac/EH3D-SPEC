@@ -83,7 +83,7 @@ This section adds no rule. It says what the rules above give and what they do no
 
 ### Limits of the signatures
 
-* **Not covered by the project signature:** the folders `x-<name>/`, `audit/` and, although the signature covers the hash of the files of each branch, **the records `branch.json`**: their `depends`, `seal` and `encryption` can be changed or removed and the project signature stays valid. The records are covered only by their own branch signature.
+* **Not covered by the project signature:** `audit/`; the folders `x-<name>/`, unless `extensions` is there (4.7); and, although the signature covers the hash of the files of each branch, **the records `branch.json`**: their `depends`, `seal` and `encryption` can be changed or removed and the project signature stays valid. The records are covered only by their own branch signature.
 * Since 1.1 both gaps can be closed (4.6). **Not covered by a branch signature without `project_id`:** the identity of the project. A signed branch copied byte for byte into another project keeps a valid signature.
 * **Old versions:** an earlier file, or an earlier signed branch, stays valid. Nothing in a signature says that it is the newest one, and `created`, `modified` and the times of the ZIP are not evidence.
 * **Removal:** a signature can be removed. Only a program that **requires** a signature (finding `022`) notices it, and a required branch that was removed altogether has to be looked for (4.1).
@@ -116,3 +116,13 @@ Both members are optional and are covered by the signature that holds them, beca
 * **A project signature covers the branch records.** A writer of 1.1 that signs a project first sets `record_hash` in each item of `branches`: the SHA-256 of the bytes of its `branch.json`. A project signature whose index has a `record_hash` that does not match is invalid (`021`). Without the signature the member is not judged, and a writer that changes a `branch.json` removes or updates it.
 
 A receiver that needs these protections checks that the members are there.
+
+## 4.7 Extensions under the project signature (version 1.2)
+
+`project.json` MAY have `extensions`: a list with `{id, content_hash}` for each `x-<name>` folder of the file, `id` the name of the folder and `content_hash` the hash of all its files (chapter 2.5, `extension.json` included).
+
+* A writer of 1.2 that signs a project sets it first, as an empty list when there is no extension.
+* A project signature is invalid (`021`) when the member is there and is not such a list, or does not name every extension of the file, with its current hash and nothing else. A folder added after signing is then noticed.
+* Without a signature the list is not judged. A writer that changes, adds or removes an extension updates the list or removes the member, and drops the project signature.
+
+`audit/` stays outside: it grows after signing. A 1.1 reader keeps the member as unknown and does not judge it.

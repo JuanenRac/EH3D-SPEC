@@ -4,6 +4,22 @@ All notable changes to this project are documented here.
 
 ## [Unreleased]
 
+Version 1.2 of the format: names that every system can hold, extensions under the signature, records that agree with each other and cases for writers. A 1.1 file is a valid 1.2 file and nothing has to be migrated.
+
+### Added
+
+- Warning `027` for a name that some systems cannot create or that misleads the person who reads it, and rules to take such a file out (chapter 1.5).
+- Optional member `extensions` of `project.json`: the project signature covers the `x-` folders, and one added after signing is noticed (chapter 4.7).
+- Warning `028` when the test plan, the images, the lots and the manuals do not agree with each other, for example a unit passed without a required test (chapter 10.8).
+- Optional `preview` picture in `common/meta/meta.json`, left out of a package for a factory unless the person says yes (chapters 3.1 and 10.1).
+- Optional `extension.json`, with which an `x-` folder says what it is (chapter 3.6).
+- Chapter 11, conformance: what a program may claim, and cases for writers (`vectors/writing.json`, `tools/compare_writer.py`) with a small writer that passes them (`tools/write.py`).
+- `registry/registry.json`, the names and codes for programs, made from the chapters; `--json` in the validator.
+
+### Changed
+
+- Written down: how names are lower-cased, that the unknown members of the index stay when a branch is written, and that a writer leaves `format_version` as it is.
+
 ## [1.1.0] - Branches of manufacture, the package for a factory and stricter reading
 
 ### Added

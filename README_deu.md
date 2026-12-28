@@ -1,6 +1,6 @@
 # EH3D-SPEC
 
-Die Spezifikation der Projektdatei `.eh3d`, Version 1.1: eine einzige Datei mit dem ganzen Projekt und einem Zweig für jedes Programm.
+Die Spezifikation der Projektdatei `.eh3d`, Version 1.2: eine einzige Datei mit dem ganzen Projekt und einem Zweig für jedes Programm.
 
 Der normative Text ist englisch und liegt in [`spec/`](spec/). Dieses README ist nur eine Übersetzung der Startseite.
 
@@ -12,10 +12,12 @@ Sprachen: [English](README.md) | [Español](README_spa.md) | **Deutsch** | [Fran
 | --- | --- |
 | [`spec/`](spec/) | Die Kapitel: Container, Datensätze, Sicherheit, Grenzen und Codes, Versionen, Register, offene Punkte und die Vektoren je Regel |
 | [`spec/10-factory-package.md`](spec/10-factory-package.md) | Paket für die Fertigung und seine Rückgabe |
+| [`spec/11-conformance.md`](spec/11-conformance.md) | Konformität: wie man ein Lese- oder Schreibprogramm prüft |
 | [`spec/branches/`](spec/branches/) | Ein Kapitel je Zweigformat |
 | [`spec/formats/`](spec/formats/) | Die Schlüssel jeder Textdatei in den Zweigen |
 | [`schemas/`](schemas/) | JSON-Schemas |
-| [`vectors/`](vectors/) | Gültige und ungültige Dateien mit erwartetem Ergebnis (`vectors.json`) |
+| [`registry/`](registry/) | Namen und Codes für Programme (`registry.json`) |
+| [`vectors/`](vectors/) | Gültige und ungültige Dateien mit erwartetem Ergebnis (`vectors.json`); Schreibfälle (`writing.json`) |
 | [`tools/`](tools/) | Vektorgenerator und Prüfprogramm (Python 3, nur Standardbibliothek) |
 
 ## Verwendung
@@ -34,7 +36,7 @@ Das Prüfprogramm endet mit `VERIFY=PASS` (Rückgabe 0) oder `VERIFY=FAIL` (Rüc
 
 | Bereich | Stand |
 | --- | --- |
-| Spezifikation 1.1 | 🟡 |
+| Spezifikation 1.2 | 🟡 |
 | Schemas | 🟡 |
 | Konformitätsvektoren | 🟢 |
 | Prüfprogramm | 🟢 |

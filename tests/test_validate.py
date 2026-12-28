@@ -1,6 +1,7 @@
 # EH3D-SPEC - tests/test_validate.py
 # Copyright (C) 2026 JuanenRac (Electro Hobby 3D) <electrohobby3d@gmail.com>
 # GPL-3.0-or-later - see LICENSE
+import contextlib
 import glob
 import io
 import json
@@ -17,9 +18,11 @@ sys.path.insert(0, os.path.join(ROOT, "tools"))
 import branch_crypto  # noqa: E402
 import canonical  # noqa: E402
 import ed25519  # noqa: E402
+import make_registry  # noqa: E402
 import make_vectors  # noqa: E402
 import schema_check  # noqa: E402
 import validate  # noqa: E402
+import write  # noqa: E402
 
 VECTORS = os.path.join(ROOT, "vectors")
 with open(os.path.join(VECTORS, "vectors.json"), encoding="utf-8") as handle:
@@ -85,7 +88,7 @@ class Vectors(unittest.TestCase):
 
     def test_vectors_are_reproducible(self):
         built = {"%s/%s.eh3d" % (v[0], v[1]): v[3] for v in make_vectors.vectors()}
-        on_disk = {os.path.relpath(p, VECTORS).replace(os.sep, "/") for p in glob.glob(VECTORS + "/*/*.eh3d")}
+        on_disk = {os.path.relpath(p, VECTORS).replace(os.sep, "/") for p in glob.glob(VECTORS + "/*valid/*.eh3d")}
         self.assertEqual(set(built), on_disk)
         for vector in LIST:
             self.assertEqual(canonical.sha256(built[vector["file"]]), vector["sha256"], vector["file"])
@@ -118,6 +121,75 @@ class Vectors(unittest.TestCase):
             with open(path, encoding="utf-8") as handle:
                 loaded = json.load(handle)
             schema_check.errors(loaded, {}, loaded)
+
+
+class Writing(unittest.TestCase):
+    """The writing rules, with the cases of vectors/writing.json."""
+
+    def setUp(self):
+        with open(os.path.join(VECTORS, "writing.json"), encoding="utf-8") as handle:
+            self.cases = json.load(handle)["cases"]
+
+    def blob(self, name):
+        with open(os.path.join(VECTORS, name), "rb") as handle:
+            return handle.read()
+
+    def test_the_small_writer_passes_every_case(self):
+        for case in self.cases:
+            with self.subTest(case["name"]):
+                if "refused" in case:
+                    with self.assertRaises(validate.Refused) as raised:
+                        write.apply(self.blob(case["before"]), case["operation"])
+                    self.assertEqual(raised.exception.code, case["refused"])
+                else:
+                    result = write.apply(self.blob(case["before"]), case["operation"])
+                    self.assertEqual(write.differences(result, self.blob(case["after"])), [])
+
+    def test_a_writer_that_breaks_a_rule_is_noticed(self):
+        """The file before, given back as it is, is never the right answer."""
+        for case in self.cases:
+            if "after" in case:
+                with self.subTest(case["name"]):
+                    self.assertNotEqual(write.differences(self.blob(case["before"]), self.blob(case["after"])), [])
+
+    def test_cases_are_reproducible_and_listed_in_chapter_9(self):
+        files, cases = make_vectors.writing_files()
+        self.assertEqual(cases, self.cases)
+        on_disk = {os.path.relpath(p, VECTORS).replace(os.sep, "/") for p in glob.glob(VECTORS + "/writing/*")}
+        self.assertEqual(set(files), on_disk)
+        for name, blob in files.items():
+            self.assertEqual(blob, self.blob(name), name)
+        with open(os.path.join(ROOT, "spec", "09-traceability.md"), encoding="utf-8") as handle:
+            table = handle.read().split("## 2.8 Writing", 1)[1].split("\n## ", 1)[0]
+        named = set(re.findall("`((?:write|refuse|remove)(?:-[a-z]+)*)`", table))
+        self.assertEqual(named, {case["name"] for case in cases})
+
+
+class Registry(unittest.TestCase):
+    def test_the_file_is_that_of_the_chapters(self):
+        with open(make_registry.PATH, encoding="utf-8") as handle:
+            text = handle.read()
+        self.assertEqual(text, make_registry.text())
+        codes = json.loads(text)["codes"]
+        self.assertEqual([item["code"] for item in codes], ["EH3D-PKG-%03d" % n for n in range(1, len(codes) + 1)])
+        self.assertEqual({int(item["code"][-3:]) for item in codes if item["level"] == "warning"}, validate.WARNINGS)
+
+
+class Output(unittest.TestCase):
+    def answer(self, name):
+        out = io.StringIO()
+        with contextlib.redirect_stdout(out):
+            status = validate.main([os.path.join(VECTORS, name + ".eh3d"), "--json"])
+        return status, json.loads(out.getvalue())
+
+    def test_json_of_the_three_kinds_of_answer(self):
+        status, answer = self.answer("valid/name-for-windows")
+        self.assertEqual((status, answer["open"], answer["pass"]), (0, "ok", True))
+        self.assertEqual(answer["findings"], [{"code": "EH3D-PKG-027", "level": "warning", "branch": "x-a"}])
+        status, answer = self.answer("invalid/branch-hash")
+        self.assertEqual((status, answer["open"], answer["pass"]), (2, "ok", False))
+        status, answer = self.answer("invalid/truncated")
+        self.assertEqual((status, answer["open"], answer["pass"]), (2, "EH3D-PKG-007", False))
 
 
 class Traceability(unittest.TestCase):
@@ -174,7 +246,10 @@ class Hostile(unittest.TestCase):
 
     def test_changed_and_cut_archives(self):
         source = random.Random(20260001)
-        seeds = [open(os.path.join(VECTORS, v["file"]), "rb").read() for v in LIST]
+        seeds = []
+        for vector in LIST:
+            with open(os.path.join(VECTORS, vector["file"]), "rb") as handle:
+                seeds.append(handle.read())
         for round_ in range(3000):
             blob = bytearray(source.choice(seeds))
             for _ in range(source.randint(1, 4)):
@@ -188,7 +263,13 @@ class Hostile(unittest.TestCase):
         source = random.Random(20260002)
         values = [None, True, -1, 0, 1, 2 ** 64, 1.5, "", "x", "1.0", "\ud800", [], [1], {}, {"a": 1}]
         base = make_vectors.project(dict(make_vectors.two(), **make_vectors.docs_branches(),
-                                         **make_vectors.attachment_branch(), **{"cnc": {"files": {"a.txt": b"a"}}}))
+                                         **make_vectors.attachment_branch(), **{"cnc": {"files": {"a.txt": b"a"}}},
+                                         firmware=make_vectors.firmware_branch(), test=make_vectors.test_branch(),
+                                         production=make_vectors.production_branch(sign=False),
+                                         product=make_vectors.product_branch()),
+                                    # an algorithm nobody has: the list is judged and nothing is computed
+                                    record={"extensions": [{"id": "x-a", "content_hash": "0" * 64}],
+                                            "signature": {"algorithm": "later", "key_id": "x", "value": "x"}})
         records = [name for name in base if name.endswith(".json")]
 
         def places(value):
@@ -211,6 +292,16 @@ class Hostile(unittest.TestCase):
             holder, key = source.choice(found)
             holder[key] = source.choice(values)
             files[name] = json.dumps(record).encode("ascii")
+            if name != "project.json":
+                # the hashes follow, so that the records of the branches are read and compared
+                branch = validate.classify(name)[0]
+                content = {n[len(branch) + 1:]: d for n, d in files.items() if n.startswith(branch + "/")}
+                content.pop("branch.json", None)
+                head = json.loads(files["project.json"])
+                for item in head["branches"]:
+                    if item["id"] == branch:
+                        item["content_hash"] = canonical.content_hash(content)
+                files["project.json"] = canonical.data(head)
             with self.subTest(round=round_, record=name, member=key, value=holder[key]):
                 self.answer(make_vectors.build(files))
 

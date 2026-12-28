@@ -1,6 +1,6 @@
 # EH3D-SPEC
 
-La especificación del archivo de proyecto `.eh3d`, versión 1.1: un solo archivo con el proyecto entero y una rama para cada programa.
+La especificación del archivo de proyecto `.eh3d`, versión 1.2: un solo archivo con el proyecto entero y una rama para cada programa.
 
 El texto normativo está en inglés, en [`spec/`](spec/). Este README es solo una traducción de la portada.
 
@@ -12,10 +12,12 @@ Idiomas: [English](README.md) | **Español** | [Deutsch](README_deu.md) | [Fran�
 | --- | --- |
 | [`spec/`](spec/) | Los capítulos: contenedor, registros, seguridad, límites y códigos, versiones, registro, puntos abiertos y vectores de cada regla |
 | [`spec/10-factory-package.md`](spec/10-factory-package.md) | Paquete para fabricación y su devolución |
+| [`spec/11-conformance.md`](spec/11-conformance.md) | Conformidad: cómo probar un lector o un escritor |
 | [`spec/branches/`](spec/branches/) | Un capítulo por formato de rama |
 | [`spec/formats/`](spec/formats/) | Las claves de cada archivo de texto de las ramas |
 | [`schemas/`](schemas/) | Esquemas JSON |
-| [`vectors/`](vectors/) | Archivos válidos y no válidos con el resultado esperado (`vectors.json`) |
+| [`registry/`](registry/) | Nombres y códigos para programas (`registry.json`) |
+| [`vectors/`](vectors/) | Archivos válidos y no válidos con el resultado esperado (`vectors.json`); casos de escritura (`writing.json`) |
 | [`tools/`](tools/) | Generador de vectores y validador (Python 3, solo biblioteca estándar) |
 
 ## Uso
@@ -34,7 +36,7 @@ El validador termina con `VERIFY=PASS` (salida 0) o `VERIFY=FAIL` (salida 2). No
 
 | Área | Estado |
 | --- | --- |
-| Especificación 1.1 | 🟡 |
+| Especificación 1.2 | 🟡 |
 | Esquemas | 🟡 |
 | Vectores de conformidad | 🟢 |
 | Validador | 🟢 |

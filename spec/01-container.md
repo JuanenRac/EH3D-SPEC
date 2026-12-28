@@ -1,6 +1,6 @@
 # 1. Conventions and the ZIP container
 
-This is part of the `.eh3d` 1.1 specification. The normative language is English. Text of this specification is licensed CC BY 4.0 (`LICENSE-DOCS`).
+This is part of the `.eh3d` 1.2 specification. The normative language is English. Text of this specification is licensed CC BY 4.0 (`LICENSE-DOCS`).
 
 ## 1.1 Words
 
@@ -31,7 +31,7 @@ A project is one file whose name ends in `.eh3d` (a reader SHOULD compare the ex
 2. The general purpose flags MUST be a subset of `0x0808` (bit 11, UTF-8 name, and bit 3, data descriptor) (`008`).
 3. A name that is not ASCII MUST set the UTF-8 flag, and every name MUST be valid UTF-8 (`001`).
 4. An entry MUST NOT be a symbolic link, a device or another special file (Unix host, file type other than regular or directory) (`003`), and MUST NOT be a directory entry (name ending in `/`, or directory attribute) (`004`).
-5. A name MUST NOT appear twice, comparing names after Unicode NFC and lower-casing (`002`).
+5. A name MUST NOT appear twice, comparing names after Unicode NFC and lower-casing (`002`). Lower-casing is the full mapping of the Unicode Standard, the same in every language of the computer.
 6. The name in the local header of an entry MUST be, byte for byte, the name in its central directory record (`007`).
 
 (Informative.) A reader takes the size, the method and the CRC of an entry from the central directory. Since 1.1 the method, the flags, the CRC and the sizes of the local header are compared too (1.4); a ZIP writer gives both the same values. Extra fields other than ZIP64 and the comment are not interpreted. The end record that rule 1 names is the last one whose comment length reaches exactly the end of the file: bytes inside a comment that look like another end record, or like another central directory, are not one. Chapter 4.5 says what nothing covers.
@@ -67,3 +67,15 @@ These rules make a 1.1 reader refuse, or report, files that no conforming writer
 1. The method, the general purpose flags, the CRC and the two sizes of a local header MUST be those of the central directory record (`007`). With the data descriptor (bit 3) the CRC and both sizes of the local header are all zero, or all those of the central record, and the descriptor that follows the data (32 bit values, with or without its signature `PK\x07\x08`) states those of the central record (`007`).
 2. The local records of two entries (header, name, extra field, data and descriptor) MUST NOT overlap, and none may reach into the central directory (`007`).
 3. In every JSON record of this specification a reader MUST treat as invalid: a member name twice in one object, an escape that is half of a surrogate pair, a number that overflows an IEEE 754 double, and nesting deeper than 128 levels (the outermost object or array is level 1). The code is the one the record already has for being invalid (`015`; `010` for `integrity.json`; `021` for the `signature.json` of a lot). The audit log is a history and is not judged.
+
+## 1.5 Names that every system can hold (version 1.2)
+
+The name rules of 1.2 leave names that some computers cannot create, or that show a person something else than what they are. A file that has them opens; the finding is the **warning** `027`.
+
+1. A name is **awkward** when it holds one of `<`, `>`, `"`, `|`, `?`, `*`; a character that turns the direction of the text (U+061C, U+200E, U+200F, U+202A to U+202E, U+2066 to U+2069); or one that is not seen or that breaks a line (U+200B, U+2028, U+2029, U+2060 to U+2065, U+FEFF). The joiners U+200C and U+200D are not awkward: some languages need them.
+2. A name is also awkward when it is the folder of another entry, compared as in rule 5 of 1.2: `x-a/part` with `x-a/Part/one.txt`. No disk holds a file and a folder of one name.
+3. A writer MUST NOT add an awkward name, and SHOULD refuse it with `001`. It keeps those that are already there, like everything it does not own.
+4. A program that takes entries out to a disk MUST change an awkward name or leave the entry out, and MUST tell the person. It MUST NOT let two entries end in one file.
+5. A program that shows an awkward name MUST make the characters of rule 1 visible, for example as `\u202e`.
+
+The finding names the branch or the `x-` folder of the entry, and nothing for `audit/`.

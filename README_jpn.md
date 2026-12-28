@@ -1,6 +1,6 @@
 # EH3D-SPEC
 
-プロジェクトファイル `.eh3d` の仕様、バージョン 1.1 です。1つのファイルにプロジェクト全体を収め、プログラムごとに1つのブランチを持ちます。
+プロジェクトファイル `.eh3d` の仕様、バージョン 1.2 です。1つのファイルにプロジェクト全体を収め、プログラムごとに1つのブランチを持ちます。
 
 規定となる本文は英語で、[`spec/`](spec/) にあります。この README はトップページの翻訳にすぎません。
 
@@ -12,10 +12,12 @@
 | --- | --- |
 | [`spec/`](spec/) | 各章: コンテナ、レコード、セキュリティ、上限とコード、バージョン、登録簿、未確定事項、各ルールのベクター |
 | [`spec/10-factory-package.md`](spec/10-factory-package.md) | 製造向けパッケージとその返却 |
+| [`spec/11-conformance.md`](spec/11-conformance.md) | 適合性: 読み込みと書き込みの確認方法 |
 | [`spec/branches/`](spec/branches/) | ブランチ形式ごとの章 |
 | [`spec/formats/`](spec/formats/) | ブランチ内の各テキストファイルのキー |
 | [`schemas/`](schemas/) | JSON スキーマ |
-| [`vectors/`](vectors/) | 正しいファイルと誤ったファイル、期待される結果 (`vectors.json`) |
+| [`registry/`](registry/) | プログラム向けの名前とコード (`registry.json`) |
+| [`vectors/`](vectors/) | 正しいファイルと誤ったファイル、期待される結果 (`vectors.json`)、書き込みのケース (`writing.json`) |
 | [`tools/`](tools/) | ベクター生成ツールと検証ツール (Python 3、標準ライブラリのみ) |
 
 ## 使い方
@@ -34,7 +36,7 @@ py -3 tests/test_validate.py
 
 | 分野 | 状況 |
 | --- | --- |
-| 仕様 1.1 | 🟡 |
+| 仕様 1.2 | 🟡 |
 | スキーマ | 🟡 |
 | 適合性テストベクター | 🟢 |
 | 検証ツール | 🟢 |

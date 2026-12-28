@@ -1,0 +1,354 @@
+{
+ "specification": "1.2",
+ "codes": [
+  {
+   "code": "EH3D-PKG-001",
+   "title": "Invalid entry name",
+   "level": "error",
+   "writing_only": false
+  },
+  {
+   "code": "EH3D-PKG-002",
+   "title": "Duplicate entry name",
+   "level": "error",
+   "writing_only": false
+  },
+  {
+   "code": "EH3D-PKG-003",
+   "title": "Link, device or special entry",
+   "level": "error",
+   "writing_only": false
+  },
+  {
+   "code": "EH3D-PKG-004",
+   "title": "Explicit directory entry",
+   "level": "error",
+   "writing_only": false
+  },
+  {
+   "code": "EH3D-PKG-005",
+   "title": "ZIP64 records not allowed",
+   "level": "error",
+   "writing_only": false
+  },
+  {
+   "code": "EH3D-PKG-006",
+   "title": "Encrypted entry or compression method not allowed",
+   "level": "error",
+   "writing_only": false
+  },
+  {
+   "code": "EH3D-PKG-007",
+   "title": "Damaged archive",
+   "level": "error",
+   "writing_only": false
+  },
+  {
+   "code": "EH3D-PKG-008",
+   "title": "General-purpose flags not allowed",
+   "level": "error",
+   "writing_only": false
+  },
+  {
+   "code": "EH3D-PKG-009",
+   "title": "Entry outside the allowed roots or required entry missing",
+   "level": "error",
+   "writing_only": false
+  },
+  {
+   "code": "EH3D-PKG-010",
+   "title": "Integrity record missing, incomplete or different",
+   "level": "error",
+   "writing_only": false
+  },
+  {
+   "code": "EH3D-PKG-011",
+   "title": "Limit exceeded",
+   "level": "error",
+   "writing_only": false
+  },
+  {
+   "code": "EH3D-PKG-012",
+   "title": "Time or memory budget exceeded",
+   "level": "error",
+   "writing_only": false
+  },
+  {
+   "code": "EH3D-PKG-013",
+   "title": "Format version newer than supported",
+   "level": "error",
+   "writing_only": false
+  },
+  {
+   "code": "EH3D-PKG-014",
+   "title": "Atomic replacement failed",
+   "level": "error",
+   "writing_only": true
+  },
+  {
+   "code": "EH3D-PKG-015",
+   "title": "Branch or project record missing or invalid",
+   "level": "error",
+   "writing_only": false
+  },
+  {
+   "code": "EH3D-PKG-016",
+   "title": "Branch content hash differs from its record",
+   "level": "error",
+   "writing_only": false
+  },
+  {
+   "code": "EH3D-PKG-017",
+   "title": "Write to a branch of another application refused",
+   "level": "error",
+   "writing_only": true
+  },
+  {
+   "code": "EH3D-PKG-018",
+   "title": "Reference between branches invalid or dangling",
+   "level": "error",
+   "writing_only": false
+  },
+  {
+   "code": "EH3D-PKG-019",
+   "title": "Derived data out of date",
+   "level": "warning",
+   "writing_only": false
+  },
+  {
+   "code": "EH3D-PKG-020",
+   "title": "Branch or project sealed read-only",
+   "level": "error",
+   "writing_only": true
+  },
+  {
+   "code": "EH3D-PKG-021",
+   "title": "Signature does not verify",
+   "level": "error",
+   "writing_only": false
+  },
+  {
+   "code": "EH3D-PKG-022",
+   "title": "Signature required but missing or its key unknown",
+   "level": "error",
+   "writing_only": false
+  },
+  {
+   "code": "EH3D-PKG-023",
+   "title": "Branch encrypted and its key not available",
+   "level": "error",
+   "writing_only": false
+  },
+  {
+   "code": "EH3D-PKG-024",
+   "title": "Branch format version newer than supported",
+   "level": "error",
+   "writing_only": false
+  },
+  {
+   "code": "EH3D-PKG-025",
+   "title": "File changed on disk since it was read",
+   "level": "error",
+   "writing_only": true
+  },
+  {
+   "code": "EH3D-PKG-026",
+   "title": "Signature there already and its replacement not agreed",
+   "level": "error",
+   "writing_only": true
+  },
+  {
+   "code": "EH3D-PKG-027",
+   "title": "Name that some systems cannot hold or that misleads",
+   "level": "warning",
+   "writing_only": false
+  },
+  {
+   "code": "EH3D-PKG-028",
+   "title": "Records of manufacture that do not agree",
+   "level": "warning",
+   "writing_only": false
+  }
+ ],
+ "branches": [
+  {
+   "id": "pcb",
+   "format": "1.0",
+   "chapter": "branches/pcb.md"
+  },
+  {
+   "id": "cad",
+   "format": "1.0",
+   "chapter": "branches/cad.md"
+  },
+  {
+   "id": "3dp",
+   "format": "1.0",
+   "chapter": "branches/3dp.md"
+  },
+  {
+   "id": "laser",
+   "format": "1.0",
+   "chapter": "branches/laser.md"
+  },
+  {
+   "id": "cnc",
+   "format": "1.0",
+   "chapter": "branches/cnc.md"
+  },
+  {
+   "id": "pnp",
+   "format": "1.0",
+   "chapter": "branches/pnp.md"
+  },
+  {
+   "id": "manufacturing",
+   "format": "1.0",
+   "chapter": "branches/manufacturing.md"
+  },
+  {
+   "id": "drillpro",
+   "format": "1.0",
+   "chapter": "branches/manufacturing-results.md"
+  },
+  {
+   "id": "routepro",
+   "format": "1.0",
+   "chapter": "branches/manufacturing-results.md"
+  },
+  {
+   "id": "isocam",
+   "format": "1.0",
+   "chapter": "branches/manufacturing-results.md"
+  },
+  {
+   "id": "stencilcam",
+   "format": "1.0",
+   "chapter": "branches/manufacturing-results.md"
+  },
+  {
+   "id": "gerberviewer",
+   "format": "1.0",
+   "chapter": "branches/manufacturing-results.md"
+  },
+  {
+   "id": "autolevel",
+   "format": "1.0",
+   "chapter": "branches/autolevel.md"
+  },
+  {
+   "id": "camdebug",
+   "format": "1.0",
+   "chapter": "branches/camdebug.md"
+  },
+  {
+   "id": "common",
+   "format": "1.0",
+   "chapter": "branches/shared.md"
+  },
+  {
+   "id": "docs/<name>",
+   "format": "1.0",
+   "chapter": "branches/shared.md"
+  },
+  {
+   "id": "attachments",
+   "format": "1.0",
+   "chapter": "branches/shared.md"
+  },
+  {
+   "id": "code",
+   "format": "1.0",
+   "chapter": "branches/code.md"
+  },
+  {
+   "id": "firmware",
+   "format": "1.0",
+   "chapter": "branches/firmware.md"
+  },
+  {
+   "id": "assembly",
+   "format": "1.0",
+   "chapter": "branches/assembly.md"
+  },
+  {
+   "id": "test",
+   "format": "1.0",
+   "chapter": "branches/test.md"
+  },
+  {
+   "id": "production",
+   "format": "1.0",
+   "chapter": "branches/production.md"
+  },
+  {
+   "id": "product",
+   "format": "1.0",
+   "chapter": "branches/product.md"
+  },
+  {
+   "id": "vision",
+   "format": "reserved",
+   "chapter": "branches/vision.md"
+  },
+  {
+   "id": "x-<name>",
+   "format": "free",
+   "chapter": "branches/shared.md"
+  }
+ ],
+ "artifacts": [
+  {
+   "name": "outline2d",
+   "version": 1,
+   "meaning": "Outline of a board or a 2D drawing"
+  },
+  {
+   "name": "mesh3d",
+   "version": 1,
+   "meaning": "A 3D model"
+  },
+  {
+   "name": "toolpath",
+   "version": 1,
+   "meaning": "A machine program"
+  },
+  {
+   "name": "placements",
+   "version": 1,
+   "meaning": "Table of part positions"
+  },
+  {
+   "name": "bom",
+   "version": 1,
+   "meaning": "Bill of materials"
+  },
+  {
+   "name": "feeders",
+   "version": 1,
+   "meaning": "Table of feeders"
+  },
+  {
+   "name": "job-layers",
+   "version": 1,
+   "meaning": "Layers of the `manufacturing` job"
+  },
+  {
+   "name": "file",
+   "version": 1,
+   "meaning": "Any other file"
+  }
+ ],
+ "labels": [
+  "eh3d-branch-signature-v1",
+  "eh3d-project-signature-v1",
+  "eh3d-branch-encryption-v1",
+  "eh3d-lot-signature-v1"
+ ],
+ "algorithms": [
+  "sha256",
+  "ed25519",
+  "xchacha20-poly1305",
+  "argon2id-v19"
+ ]
+}

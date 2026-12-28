@@ -24,7 +24,7 @@
 | `production` | 1.0 | whoever manufactures; imported by the owner | `branches/production.md` |
 | `product` | 1.0 | STUDIO, SUITE-LAUNCHER | `branches/product.md` |
 | `vision` | reserved | nothing writes it yet | `branches/vision.md` |
-| `x-<name>` | free | anybody | `branches/shared.md` |
+| `x-<name>` | free | anybody | `branches/shared.md`, chapter 3.6 |
 
 `audit` and `docs` alone are not branches.
 
@@ -47,7 +47,9 @@ A reader MUST accept an artifact name it does not know.
 
 ## 7.3 Version numbers
 
-See chapter 6. The words of `marked` in `common/release.json` are `code`, `cad` and `origin`. Diagnostic codes 001 to 026 are assigned (chapter 5); the next free code is 027.
+See chapter 6. The words of `marked` in `common/release.json` are `code`, `cad` and `origin`. Diagnostic codes 001 to 028 are assigned (chapter 5); the next free code is 029.
+
+The tables of 5.2, 7.1, 7.2 and 7.4 are also in `registry/registry.json`, for programs (chapter 11.4).
 
 ## 7.4 Signature labels and identifiers
 

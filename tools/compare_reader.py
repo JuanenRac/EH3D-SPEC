@@ -14,6 +14,9 @@ import re
 import subprocess
 import sys
 
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import validate
+
 VECTORS = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "vectors")
 FINDING = re.compile(r"^(error|warning) (EH3D-PKG-\d{3}).*?\[([^\]]*)\]")
 CODE = re.compile(r"EH3D-PKG-\d{3}")
@@ -48,7 +51,7 @@ def main(argv):
                         for m in map(FINDING.match, lines) if m}, key=str)
         wanted = sorted((tuple(f) for f in vector["findings"]), key=str)
         if vector["open"] == "ok":
-            failing = any(not code.endswith("019") for code, _ in wanted)
+            failing = any(not validate.is_warning(code) for code, _ in wanted)
             good = opened and found == wanted and status == (2 if failing else 0)
         else:
             codes = CODE.findall(output)

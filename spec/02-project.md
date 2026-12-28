@@ -23,7 +23,7 @@ Schema: `schemas/project.schema.json`.
 | Field | Type | Rule |
 | --- | --- | --- |
 | `schema` | integer | Version of the record. 1. Absent means 1. A greater value is refused (`013`). |
-| `format_version` | string `major.minor.patch` | Version of the file format. A writer of this specification writes `1.1.0` in a new project and MUST NOT lower the number of an existing one. Missing or unreadable is `015`; a major other than 1 is refused (`013`). Any minor and patch of major 1 MUST be read. |
+| `format_version` | string `major.minor.patch` | Version of the file format. A writer of this specification writes `1.2.0` in a new project and MUST NOT lower the number of an existing one; it SHOULD leave it as it is, because a reader never needs it to know what the file holds. Missing or unreadable is `015`; a major other than 1 is refused (`013`). Any minor and patch of major 1 MUST be read. |
 | `container_version` | string `major.minor` | Version of the container rules. `1.0`. A major other than 1, or unreadable, is refused (`013`). |
 | `id` | string | Identifier of the project, 1 to 128 characters (Unicode code points); an empty or longer one is `015`. A new project gets a UUID version 7 (2.6). |
 | `name` | string | Name of the project; an empty one is `015`. |
@@ -33,7 +33,7 @@ Schema: `schemas/project.schema.json`.
 | `seal` | object, optional | `{by, at, reason?}`. The project is read-only (`020`). |
 | `signature` | object, optional | `{algorithm, key_id, value}` (chapter 4). |
 
-Since 1.1 an item of `branches` MAY have `record_hash` (chapter 4.6), and `branch.json` MAY have `project_id`.
+Since 1.1 an item of `branches` MAY have `record_hash` (chapter 4.6), and `branch.json` MAY have `project_id`. Since 1.2 `project.json` MAY have `extensions` (chapter 4.7).
 
 Optional members that are unset MUST be left out; a reader MUST accept `null` for them. A reader MUST accept members it does not know and a writer MUST keep them, also those inside `seal`, `signature`, `encryption`, `depends` and the index of branches.
 
@@ -108,8 +108,10 @@ When `hash` differs from the current branch hash of the source, the derived bran
 3. A writer MUST NOT write a sealed project or branch (`020`), nor a branch whose `format` has another major than the one it handles (`024`), nor over a file that changed since it was read (`025`). A writer of an older minor that rewrites a branch of a newer minor MUST keep the newer number.
 4. A writer MUST replace the file in one step (temporary file, then rename) (`014` when that fails), and SHOULD verify the new file before replacing.
 5. A writer that changes a branch MUST drop the project signature, and MUST drop the branch signature unless it signs again. It SHOULD tell the person.
-6. A writer MUST keep unknown members of records, at any depth, and unknown files of a branch it rewrites.
-7. A writer MUST remove a reference to a branch that is no longer in the file, and SHOULD remove a reference when all the files it names are gone.
+6. A writer MUST keep unknown members of records, at any depth, and unknown files of a branch it rewrites. That includes the unknown members of the item of a branch in the index when the branch is written.
+7. A writer MUST remove a reference to a branch that is no longer in the file, and SHOULD remove a reference when all the files it names are gone. The record of the branch that held the reference changes, so its signature goes with rule 5.
+
+The cases of `vectors/writing.json` show these rules (chapter 11.3).
 
 ## 2.9 Audit log
 

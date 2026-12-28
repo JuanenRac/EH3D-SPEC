@@ -27,6 +27,17 @@
         }
       }
     },
+    "extensions": {
+      "type": ["array", "null"],
+      "items": {
+        "type": "object",
+        "required": ["id", "content_hash"],
+        "properties": {
+          "id": {"type": "string", "pattern": "^x-[a-z0-9-]{0,29}[a-z0-9]$"},
+          "content_hash": {"type": "string", "pattern": "^[0-9a-f]{64}$"}
+        }
+      }
+    },
     "seal": {"anyOf": [{"type": "null"}, {"$ref": "#/$defs/seal"}]},
     "signature": {"anyOf": [{"type": "null"}, {"$ref": "#/$defs/signature"}]}
   },

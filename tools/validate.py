@@ -4,11 +4,13 @@
 """A small checker of .eh3d files following the specification (stdlib only).
 
 usage: validate.py FILE [--require-signed BRANCH[,BRANCH]]
-                   [--require-project-signature] [--pubkey KEY.pub]...
+                   [--require-project-signature] [--pubkey KEY.pub]... [--json]
 
 Exit 0 when the file opens without errors, 2 when not or on a usage error.
+With --json the answer is one JSON object (chapter 11.4).
 It does not decrypt branches and does not check the content of program files.
 """
+import functools
 import json
 import os
 import re
@@ -30,6 +32,9 @@ MAX_INTEGRITY = 64 * MIB
 MAX_AUDIT = 64 * MIB
 MAX_DIRECTORY = 64 * MIB
 MAX_DEPTH = 128
+MAX_PREVIEW = 2 * MIB
+SPECIFICATION = "1.2"
+WARNINGS = {19, 27, 28}
 FABRICATION = ("code", "firmware", "assembly", "test", "product")
 BIG_ROOTS = ("cad/", "3dp/", "cnc/", "pnp/", "laser/", "manufacturing/")
 SEGMENT = r"[a-z0-9](?:[a-z0-9-]{0,30}[a-z0-9])?"
@@ -44,6 +49,12 @@ RESERVED = {"con", "prn", "aux", "nul", "conin$", "conout$"}
 RESERVED |= {base + digit for base in ("com", "lpt") for digit in "123456789\u00b9\u00b2\u00b3"}
 HEX64 = re.compile(r"[0-9a-f]{64}")
 VERSION = r"[0-9]{1,9}\.[0-9]{1,9}"
+# characters that Windows does not take in a name, and those that hide or turn round what a person reads
+AWKWARD = re.compile("[<>\"|?*\u061c\u200b\u200e\u200f\u2028-\u202e\u2060-\u2069\ufeff]")
+PICTURES = {"png": lambda b: b.startswith(b"\x89PNG\r\n\x1a\n"),
+            "jpg": lambda b: b.startswith(b"\xff\xd8\xff"),
+            "webp": lambda b: b[:4] == b"RIFF" and b[8:12] == b"WEBP"}
+PICTURES["jpeg"] = PICTURES["jpg"]
 
 
 class Refused(Exception):
@@ -61,6 +72,19 @@ def check_name(name):
         bad = bad or part.split(".")[0].rstrip().lower() in RESERVED
     if bad:
         raise Refused(1, "invalid entry name %r" % name)
+
+
+def folded(name):
+    return unicodedata.normalize("NFC", name).lower()
+
+
+def awkward_names(names):
+    """The names that cannot be taken out as they are on every system (chapter 1.5)."""
+    folders = set()
+    for name in names:
+        parts = folded(name).split("/")
+        folders.update("/".join(parts[:count]) for count in range(1, len(parts)))
+    return [name for name in names if AWKWARD.search(name) or folded(name) in folders]
 
 
 def entry_limit(name):
@@ -130,7 +154,7 @@ def read_zip(blob):
         if name.endswith("/") or is_dir:
             raise Refused(4, "directory entry")
         check_name(name)
-        key = unicodedata.normalize("NFC", name).lower()
+        key = folded(name)
         if key in seen:
             raise Refused(2, "duplicate name %r" % name)
         seen.add(key)
@@ -326,20 +350,23 @@ def check_integrity(files):
         raise Refused(10, "integrity record missing, incomplete or different")
 
 
-def fits(name, record):
-    """The shape of an optional record is that of its schema; its `schema` member is not negative."""
+@functools.lru_cache(maxsize=None)
+def schema(name):
     path = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "schemas", name + ".schema.json")
     with open(path, encoding="utf-8") as handle:
-        require(not schema_check.errors(json.load(handle), record))
+        return json.load(handle)
+
+
+def fits(name, record):
+    """The shape of an optional record is that of its schema; its `schema` member is not negative."""
+    require(not schema_check.errors(schema(name), record))
     if "schema" in record:
         number(record["schema"])
 
 
 def fits_only(name, record):
     """The shape of a line or a document that has no `schema` member of this specification."""
-    path = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "schemas", name + ".schema.json")
-    with open(path, encoding="utf-8") as handle:
-        require(not schema_check.errors(json.load(handle), record))
+    require(not schema_check.errors(schema(name), record))
 
 
 def localized(value):
@@ -371,6 +398,11 @@ def check_meta(files):
         strings(link, "url")
         localized(link["title"])
         web_address(link["url"])
+    preview = record.get("preview")
+    if preview is not None:
+        picture = files[preview]
+        require(preview.startswith("preview/") and len(picture) <= MAX_PREVIEW)
+        require(PICTURES[preview.rsplit(".", 1)[-1].lower()](picture))
 
 
 def check_doc_index(files):
@@ -621,6 +653,60 @@ def check_clean_images(files):
                 require(elf_is_clean(data))
 
 
+def disagreements(branches, records):
+    """The branches of manufacture whose sound records say things that cannot all be true (chapter 10.8)."""
+    def held(branch):
+        content, record = branches.get(branch, {}), records.get(branch)
+        if branch + ".json" not in content or record.get("encryption") is not None:
+            return None
+        return parse_json(content[branch + ".json"])
+
+    found = set()
+    firmware, plan, product = held("firmware"), held("test"), held("product")
+    images = None if firmware is None else {
+        (target["id"], image["id"]): image["sha256"] for target in firmware["targets"] for image in target["images"]}
+    steps = {} if plan is None else {step["id"]: step for step in plan["steps"]}
+    if images is not None and any((step["firmware"]["target"], step["firmware"]["image"]) not in images
+                                  for step in steps.values() if "firmware" in step):
+        found.add("test")
+    package = "release.json" in branches.get("common", {})
+    for manual in (product or {}).get("manuals", []):
+        # a package may leave the documents out (chapter 10.5)
+        if "path" in manual and not package:
+            folder, _, name = manual["path"].partition("/")[2].partition("/")
+            if name not in branches.get("docs/" + folder, {}):
+                found.add("product")
+    production = records.get("production")
+    if production is None or production.get("encryption") is not None:
+        return found
+    for files in lot_folders(branches["production"]).values():
+        built = parse_json(files["lot.json"]).get("built_from", {}).get("firmware")
+        same_images = images is not None and built == canonical.content_hash(
+            {name: data for name, data in branches["firmware"].items() if name != "branch.json"})
+        for unit in lines(files.get("units.jsonl", b"")):
+            if same_images and any(images.get((item["target"], item["image"])) != item["sha256"]
+                                   for item in unit.get("programmed", [])):
+                found.add("production")
+            test = unit.get("test")
+            if plan is None or test is None or (test["plan"], test["version"]) != (
+                    plan["plan"]["id"], plan["plan"]["version"]):
+                continue
+            passed = set()
+            for done in test["steps"]:
+                step, value = steps.get(done["id"]), done.get("value")
+                if step is None:
+                    found.add("production")
+                elif done["pass"]:
+                    passed.add(done["id"])
+                    if type(value) in (int, float) and not (
+                            step.get("min", value) <= value <= step.get("max", value)):
+                        found.add("production")
+            needed = {name for name, step in steps.items() if step.get("required", True)}
+            if unit["result"] == "pass" and not needed <= passed:
+                found.add("production")
+    return found
+
+
 def signature_status(record, label, keys):
     signature = record.get("signature")
     if signature is None:
@@ -644,11 +730,13 @@ def diagnose(files, project, keys, require_signed, require_project):
     def note(number, branch):
         findings.add(("EH3D-PKG-%03d" % number, branch))
 
-    branches = {}
+    branches, extensions = {}, {}
     for name, blob in files.items():
         branch, inner = classify(name)
-        if branch is not None and not branch.startswith("x-"):
-            branches.setdefault(branch, {})[inner] = blob
+        if branch is not None:
+            (extensions if branch.startswith("x-") else branches).setdefault(branch, {})[inner] = blob
+    for name in awkward_names(files):
+        note(27, classify(name)[0])
     hashes = {b: canonical.content_hash({n: d for n, d in fs.items() if n != "branch.json"}) for b, fs in branches.items()}
     records = {}
     for branch, content in branches.items():
@@ -748,12 +836,25 @@ def diagnose(files, project, keys, require_signed, require_project):
         elif status != "valid" and branch in require_signed:
             note(22, branch)
 
+    if not any(code == "EH3D-PKG-015" for code, _ in findings):
+        # only records that are sound on their own are compared with each other
+        for branch in disagreements(branches, records):
+            note(28, branch)
+
     status = signature_status(project, "eh3d-project-signature-v1", keys)
     records_match = all(
         item.get("record_hash") is None
         or ("branch.json" in branches.get(item["id"], {})
             and item["record_hash"] == canonical.sha256(branches[item["id"]]["branch.json"]))
         for item in project["branches"])
+    stated = project.get("extensions")
+    if stated is not None:
+        try:
+            listed = {item["id"]: item["content_hash"] for item in stated}
+        except (KeyError, TypeError):
+            listed = None
+        records_match = records_match and listed is not None and len(listed) == len(stated) and listed == {
+            name: canonical.content_hash(content) for name, content in extensions.items()}
     if project.get("signature") is not None and not (index_matches and records_match):
         status = "invalid"
     if status == "invalid":
@@ -794,6 +895,10 @@ def open_project(blob, keys=None, require_signed=(), require_project=False):
     return diagnose(files, project, keys or {}, set(require_signed), require_project)
 
 
+def is_warning(code):
+    return int(code[-3:]) in WARNINGS
+
+
 def load_public_key(path):
     with open(path, "r", encoding="ascii") as handle:
         lines = handle.read(512).split()
@@ -804,7 +909,7 @@ def load_public_key(path):
 
 
 def main(argv):
-    path, keys, signed, project_signature = None, {}, set(), False
+    path, keys, signed, project_signature, as_json = None, {}, set(), False, False
     args = list(argv)
     try:
         while args:
@@ -813,6 +918,8 @@ def main(argv):
                 signed.update(args.pop(0).split(","))
             elif arg == "--require-project-signature":
                 project_signature = True
+            elif arg == "--json":
+                as_json = True
             elif arg == "--pubkey":
                 key_id, key = load_public_key(args.pop(0))
                 keys[key_id] = key
@@ -828,12 +935,23 @@ def main(argv):
     try:
         findings = open_project(blob, keys, signed, project_signature)
     except Refused as error:
+        if as_json:
+            print(json.dumps({"specification": SPECIFICATION, "open": error.code, "detail": str(error),
+                              "findings": [], "pass": False}))
+            return 2
         print("error %s: %s" % (error.code, error))
         print("VERIFY=FAIL")
         return 2
+    ordered = sorted(findings, key=lambda f: (f[0], f[1] or ""))
+    if as_json:
+        passed = all(is_warning(code) for code, _ in ordered)
+        print(json.dumps({"specification": SPECIFICATION, "open": "ok", "pass": passed, "findings": [
+            {"code": code, "level": "warning" if is_warning(code) else "error", "branch": branch}
+            for code, branch in ordered]}))
+        return 0 if passed else 2
     errors = 0
-    for code, branch in sorted(findings, key=lambda f: (f[0], f[1] or "")):
-        warning = code.endswith("019")
+    for code, branch in ordered:
+        warning = is_warning(code)
         errors += not warning
         print("%s %s [%s]" % ("warning" if warning else "error", code, branch or "project"))
     print("VERIFY=FAIL" if errors else "VERIFY=PASS")

@@ -1,5 +1,5 @@
 {
- "specification": "1.1",
+ "specification": "1.2",
  "vectors": [
   {
    "file": "valid/minimal.eh3d",
@@ -739,6 +739,285 @@
    "open": "ok",
    "findings": [],
    "sha256": "856708600f12b862dbe15f889a60cd0efec983499db199f7a5ed6763f4ac8ad0"
+  },
+  {
+   "file": "valid/name-for-windows.eh3d",
+   "description": "A name with a character Windows does not take",
+   "open": "ok",
+   "findings": [
+    [
+     "EH3D-PKG-027",
+     "x-a"
+    ]
+   ],
+   "sha256": "a48c5689371ebd870f9b4a1ad5c3a45b78f5f4c21c2294175b2deaa76806de14"
+  },
+  {
+   "file": "valid/name-turned-round.eh3d",
+   "description": "A name with a character that turns the text round",
+   "open": "ok",
+   "findings": [
+    [
+     "EH3D-PKG-027",
+     "x-a"
+    ]
+   ],
+   "sha256": "e0791cbaf03db9b300c6e4e93db77b6f9ad38a3570cc48ce44a09895076391a1"
+  },
+  {
+   "file": "valid/name-invisible.eh3d",
+   "description": "A name with a character nobody sees",
+   "open": "ok",
+   "findings": [
+    [
+     "EH3D-PKG-027",
+     "x-a"
+    ]
+   ],
+   "sha256": "7b0799ac1e8cd7b304bb760d7c9e625576350fecc7c8a47edc1749d6debe36d3"
+  },
+  {
+   "file": "valid/file-and-folder.eh3d",
+   "description": "A name that is a file and a folder",
+   "open": "ok",
+   "findings": [
+    [
+     "EH3D-PKG-027",
+     "x-a"
+    ]
+   ],
+   "sha256": "fde8a408cb7c2585cd9cf3a353dbff880097328108b530c27a56b1d454fa9f38"
+  },
+  {
+   "file": "valid/name-in-any-script.eh3d",
+   "description": "Names in several scripts, with joiners and accents",
+   "open": "ok",
+   "findings": [],
+   "sha256": "70de2d51d9df3e559cb8641fa08322698844205e71d2e087ae43be3e6c482f14"
+  },
+  {
+   "file": "valid/preview.eh3d",
+   "description": "A picture of the project",
+   "open": "ok",
+   "findings": [],
+   "sha256": "518b616687912d60f9bc0a6003a3154ca4734fbbf2c01ce306e9c5ceda4bc49e"
+  },
+  {
+   "file": "invalid/preview-missing.eh3d",
+   "description": "A preview that is not in the file",
+   "open": "ok",
+   "findings": [
+    [
+     "EH3D-PKG-015",
+     "common"
+    ]
+   ],
+   "sha256": "0c4ceb76b020776fd300c1ded17149505e134b68580b74b4f99533ad000821ef"
+  },
+  {
+   "file": "invalid/preview-other-kind.eh3d",
+   "description": "A preview whose content is not of its extension",
+   "open": "ok",
+   "findings": [
+    [
+     "EH3D-PKG-015",
+     "common"
+    ]
+   ],
+   "sha256": "23ea8181dbe7d39148e8214f2dc4bdeb035a0cc9fab6180e275965e624b8aca7"
+  },
+  {
+   "file": "invalid/preview-active.eh3d",
+   "description": "A preview of a kind that is not a plain picture",
+   "open": "ok",
+   "findings": [
+    [
+     "EH3D-PKG-015",
+     "common"
+    ]
+   ],
+   "sha256": "d3231338a2fa2d50b3f36ab69469d96dcaf072e562335d3a2b49daadc3d10f63"
+  },
+  {
+   "file": "invalid/preview-too-large.eh3d",
+   "description": "A preview above 2 MiB",
+   "open": "ok",
+   "findings": [
+    [
+     "EH3D-PKG-015",
+     "common"
+    ]
+   ],
+   "sha256": "8989a640fb9f1bde9013fead344cf2a65670b462e8be3e64b941a0eebc035307"
+  },
+  {
+   "file": "valid/extension-described.eh3d",
+   "description": "An extension that says what it is",
+   "open": "ok",
+   "findings": [],
+   "sha256": "1e08def76d14b89d5b64d4accf6106984c3d0bd6c3004f0c958be6e630712480"
+  },
+  {
+   "file": "valid/extension-record-not-judged.eh3d",
+   "description": "The record of an extension is never a finding",
+   "open": "ok",
+   "findings": [],
+   "sha256": "551728d88bd596a7723a7beb98cf97cdbf7275e9e44b2cfa003537d31219b95e"
+  },
+  {
+   "file": "valid/extensions-signed.eh3d",
+   "description": "A project signature that covers the extensions",
+   "open": "ok",
+   "findings": [],
+   "sha256": "eb81fcca3ba00507d14773b4cbc66110d3c8a89ce7959a773a99915b0088e624",
+   "options": {
+    "pubkey": true,
+    "require_project": true
+   }
+  },
+  {
+   "file": "valid/extensions-unsigned.eh3d",
+   "description": "extensions is not judged without a signature",
+   "open": "ok",
+   "findings": [],
+   "sha256": "73089121e5bfa947bb6a1894ad42cc781b48dee7e7d6adfddd0f05eceae1a289"
+  },
+  {
+   "file": "invalid/extensions-changed.eh3d",
+   "description": "An extension changed under the signature",
+   "open": "ok",
+   "findings": [
+    [
+     "EH3D-PKG-021",
+     null
+    ]
+   ],
+   "sha256": "485bda79b4cb22510f4efb0c6e08fdf8bd0faa7f7f2008f95fd1b84fd0fe6ef0",
+   "options": {
+    "pubkey": true
+   }
+  },
+  {
+   "file": "invalid/extensions-added.eh3d",
+   "description": "An extension added under the signature",
+   "open": "ok",
+   "findings": [
+    [
+     "EH3D-PKG-021",
+     null
+    ]
+   ],
+   "sha256": "f39e17e9ab5fe466a53a39f849472086413eb66473c5f521e7b36cd61a5072d4",
+   "options": {
+    "pubkey": true
+   }
+  },
+  {
+   "file": "valid/lot-agrees.eh3d",
+   "description": "A lot that agrees with the plan and the images",
+   "open": "ok",
+   "findings": [],
+   "sha256": "badc04bdcf048b166b8b80c45b52e8c164a21da0f96ac729a11f3c91becd167f"
+  },
+  {
+   "file": "valid/lot-of-another-plan.eh3d",
+   "description": "A lot tested with another version of the plan is not compared",
+   "open": "ok",
+   "findings": [],
+   "sha256": "279b4670cd5cfb4f0a330afa42eb7295d85de84406cd030b250939d4c1640d1b"
+  },
+  {
+   "file": "valid/lot-of-other-images.eh3d",
+   "description": "A lot built from other images is not compared",
+   "open": "ok",
+   "findings": [],
+   "sha256": "d649d97ccb7ad0c5588c56b3918fad055aa680919dbb413fdca724c0803ff48f"
+  },
+  {
+   "file": "valid/lot-failed-unit.eh3d",
+   "description": "A unit that failed may lack steps",
+   "open": "ok",
+   "findings": [],
+   "sha256": "9f53d70caa8e3cfb0a08e84de09d9f782dfcec555c5d5135bd03c7e4c499f5c1"
+  },
+  {
+   "file": "valid/test-firmware-unknown.eh3d",
+   "description": "A step whose test firmware is not in the file",
+   "open": "ok",
+   "findings": [
+    [
+     "EH3D-PKG-028",
+     "test"
+    ]
+   ],
+   "sha256": "2d8c5ffe0e8740a569754a6fb10ee18b3ab217a20c3f2d16c28b33d2cbcfeba0"
+  },
+  {
+   "file": "valid/lot-pass-without-step.eh3d",
+   "description": "A unit passed without a required step",
+   "open": "ok",
+   "findings": [
+    [
+     "EH3D-PKG-028",
+     "production"
+    ]
+   ],
+   "sha256": "2c888fe7b059b5fdbe53723ab86332366ffc072b3cf68a19ba6647d7e3dd7233"
+  },
+  {
+   "file": "valid/lot-pass-outside-limits.eh3d",
+   "description": "A step passed with a value outside its limits",
+   "open": "ok",
+   "findings": [
+    [
+     "EH3D-PKG-028",
+     "production"
+    ]
+   ],
+   "sha256": "9019aa07f5239bc1e91df8363e686c406275d82eb3832f3495b52b32f5eb99a6"
+  },
+  {
+   "file": "valid/lot-unknown-step.eh3d",
+   "description": "A result of a step that the plan does not have",
+   "open": "ok",
+   "findings": [
+    [
+     "EH3D-PKG-028",
+     "production"
+    ]
+   ],
+   "sha256": "72939322428db3319316f16dad416b7de222450c90a6fddccddf201c74d673c1"
+  },
+  {
+   "file": "valid/lot-other-image.eh3d",
+   "description": "A unit programmed with an image the branch does not have",
+   "open": "ok",
+   "findings": [
+    [
+     "EH3D-PKG-028",
+     "production"
+    ]
+   ],
+   "sha256": "7cb8cc0a8b0e768f7a8cc09779273f242cb294f1a62a0bc2930c8f853e3cca55"
+  },
+  {
+   "file": "valid/manual-missing.eh3d",
+   "description": "A manual that is not in the file",
+   "open": "ok",
+   "findings": [
+    [
+     "EH3D-PKG-028",
+     "product"
+    ]
+   ],
+   "sha256": "f4712dfc3c28c41be7984e968c4ccfc05aaac6e1c84cffef0af71a8a33451e8c"
+  },
+  {
+   "file": "valid/manual-left-out-of-a-package.eh3d",
+   "description": "A package may leave the manual out",
+   "open": "ok",
+   "findings": [],
+   "sha256": "2035fa03210be974a2cbd7d63b1abedb6044bef02617a9ba48cce57b51fe33bc"
   },
   {
    "file": "invalid/data-after-end.eh3d",

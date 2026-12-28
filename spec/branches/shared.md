@@ -6,7 +6,7 @@
 | `docs/project` | any program | documents of the project, with `index.json` (chapter 3.2) |
 | `docs/<program>` | that program | its documents, with `index.json` |
 | `attachments` | any program, only through the rules of chapter 3.4 | files attached to the project |
-| `x-<name>` | anybody | anything; no `branch.json` is required, it is not listed in the index, not hashed per branch, not judged |
+| `x-<name>` | anybody | anything; no `branch.json` is required, it is not listed in `branches`, not judged; it MAY say what it is in `extension.json` (chapter 3.6) |
 | `audit/` | writers that are asked to | `log.jsonl` (chapter 2.9); not a branch |
 
-Extension folders and `audit/` are listed in `integrity.json` like every entry. Extension folders are covered by the project content hash; a signature does not cover them.
+Extension folders and `audit/` are listed in `integrity.json` like every entry. Extension folders are covered by the project content hash; the project signature covers them only through `extensions` (chapter 4.7).

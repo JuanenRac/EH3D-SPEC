@@ -6,7 +6,7 @@
 2. **Registry of names.** The reference library lists the branch names it knows without `isocam` and `camdebug`. The list is not used to refuse anything.
 3. **Plans as text.** The text plans of DRILLPRO and ROUTEPRO are reports in the language of the program and are not meant to be parsed.
 4. **`vision`** is reserved.
-5. **No conformance vectors** for the limits that need very large files (chapter 9).
+5. **No conformance vectors** for the limits that need very large files (chapter 9). The writing rules have theirs since 1.2 (chapter 11.3).
 6. **A member name twice in one object.** Canonical JSON cannot hold it, but this version does not say what a reader does with it. Readers differ: one reports the record as invalid (`015`), another takes the last value.
 7. **Half a surrogate pair** (for example `\ud800`) and a number no double holds (`1e999`) are accepted by some JSON libraries and refused by others.
 8. **The password of an encrypted branch** is not normalised by any rule: the same text typed with another Unicode form gives another key.
@@ -35,3 +35,12 @@ Points 6 to 11 of 8.1 are answered by chapters 1.4, 4.2 and 4.6, with the except
 2. **Very large data** (disk images, videos above 256 MiB) has no place in a project before a version 2.0 with ZIP64.
 3. **A lot signature** names the project and the lot, not the package the factory received.
 4. **Encryption for the public key of a recipient** is not defined.
+
+## 8.4 Version 1.2
+
+1. **The newest version of a project.** Nothing in a file says that a later one exists (4.5). A counter would be kept unchanged by writers of 1.0 and 1.1, so it could not be trusted.
+2. **When something was signed.** The `signature` member is outside its own message, so a time inside it would prove nothing; a time in the record is what the signer says.
+3. **The audit log** is not signed and not covered (2.9).
+4. **Reference designators** named by `firmware`, `code` and `attachments` are not compared with those of `pcb`.
+5. **A media type** for the file (`application/...`) is not registered.
+6. Points 2 to 4 of 8.3 are still open.

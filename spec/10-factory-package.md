@@ -10,10 +10,11 @@ Added in version 1.1. This chapter is about what **programs** do when a project 
 2. It copies the entries of the chosen branches byte for byte, except what 10.4 cleans and the `origin/` folders that are left out (10.5). It keeps `id` and `name` of the project. A branch whose files change gets its new `content_hash` and loses its signature unless the owner signs again; a reference to it from another branch becomes out of date (`019`); the exporter MUST tell the person.
 3. It removes the references to branches that are not in the new file (chapter 2.8, rule 7). That rewrites a `branch.json`, which drops its signature unless the owner signs again; the exporter MUST tell the person.
 4. It writes `common/release.json` (10.2).
-5. It MUST show the list of files that leave, `attachments` and `docs` included, before writing.
-6. It MUST NOT include `audit/` or `x-` folders unless the person marks them.
-7. It MUST sign the project (10.3).
-8. It writes a new index of branches and a new `integrity.json`.
+5. It leaves out the `preview` of `common/meta/meta.json`, picture and member, when a branch of the original is left out, unless the person says yes after seeing it: a picture can show what was left out (since 1.2).
+6. It MUST show the list of files that leave, `attachments` and `docs` included, before writing.
+7. It MUST NOT include `audit/` or `x-` folders unless the person marks them.
+8. It MUST sign the project (10.3).
+9. It writes a new index of branches and a new `integrity.json`.
 
 A seal is kept. A program MUST NOT export over an existing file.
 
@@ -90,3 +91,21 @@ The owner **imports** it:
 ## 10.7 Encrypting for a factory
 
 A branch is encrypted with a password (chapter 4.2); one password per branch. The password goes to the factory through another way than the file. Encryption for the public key of a recipient is not in this version.
+
+## 10.8 Records that agree with each other (version 1.2)
+
+Each record of manufacture can be right and the whole still wrong: a unit passed without a test, or programmed with another image. A reader that knows the branches named here compares them and reports the **warning** `028` on the branch in the last column. It says that a person has to look, not who is wrong.
+
+| What is compared | Only when | On |
+| --- | --- | --- |
+| `steps[].firmware` of `test.json` names a target and an image of `firmware.json` | `firmware` is there | `test` |
+| Each result of a unit names a step of the plan | the plan and version of the unit are those of `test.json` | `production` |
+| A step that passed with a number is within `min` and `max` | the same | `production` |
+| A unit of `result` `pass` passed every required step | the same | `production` |
+| The `sha256` of each `programmed` image is that of `firmware.json` | `built_from.firmware` is the current hash of `firmware` | `production` |
+| `path` of a manual in `product.json` is a file of the project | there is no `common/release.json` | `product` |
+
+* A branch that is absent, encrypted or without its record is not compared.
+* The comparison is made only when no record has the finding `015`.
+* A program that imports a return (10.6) MUST make these comparisons with the project it imports into, and show the result before it writes.
+* A lot made with an older plan or older images is not compared and is not wrong for it.
