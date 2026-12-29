@@ -649,6 +649,15 @@ def later_vectors(ok, finding):
     yield finding("reference-list-null", "null in the place of a list", build(project(
         {"cnc": {"files": {"a.txt": b"a\n"}, "record": {"depends": None}}})), [(15, "cnc")])
 
+    unset = dict.fromkeys(("license", "revision", "customer", "preview"))
+    yield ok("null-in-optional-members", "null in optional members that are no list and no text", build(project(
+        {"common": {"files": {"meta/meta.json": pretty(unset)}},
+         "cnc": {"files": {"a.txt": b"a\n"},
+                 "record": dict.fromkeys(("seal", "signature", "encryption", "project_id"))}},
+        record=dict.fromkeys(("created", "modified", "seal", "signature")))))
+    yield finding("text-null", "null in the place of a text in several languages", build(project(
+        {"common": {"files": {"meta/meta.json": pretty({"title": None})}}})), [(15, "common")])
+
     note = {"extension.json": pretty({"schema": 1, "name": {"en": "Synthetic extension"}, "vendor": "Example",
                                       "homepage": "https://example.com/"}), "data.bin": b"\x01"}
     yield ok("extension-described", "An extension that says what it is", build(project({"x-other": {"files": note}})))
@@ -1056,6 +1065,10 @@ def vectors():
     fraction["project.json"] = fraction["project.json"].replace(b'"schema":1', b'"schema":1.0')
     yield refused("schema-with-a-point", "schema of project.json is 1.0, which is not written as an integer",
                   build(fraction), 15)
+    unlisted = project()
+    unlisted["project.json"] = js({key: value for key, value in json.loads(unlisted["project.json"]).items()
+                                   if key != "branches"})
+    yield refused("no-branches", "project.json without its list of branches", build(unlisted), 15)
     yield refused("created-not-text", "created is a number", build(project(record={"created": 5})), 15)
 
     def record_of(name, description, changes, codes=(15,)):

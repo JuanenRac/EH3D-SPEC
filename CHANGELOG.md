@@ -25,6 +25,7 @@ Version 1.2 of the format: names that every system can hold, extensions under th
 - New keys of `machine.cfg`, `laser.cfg` and `motion.txt`, the `skip` column of the feeders, and two more credentials that never travel. A reader ignores an unknown section of a text file of a project.
 - A forbidden zone of `laser.cfg` reaches 100000 mm, as in the program.
 - Names of members without `x-` are reserved for the specification.
+- Written down: `null` in the place of a list or of a text is `015`, `branches` is always there, a `schema` member has no point, the numbers of a version have 1 to 9 digits (also in the schemas), and how numbers are written in the files of `pnp`.
 - Written down: how names are lower-cased, that the unknown members of the index stay when a branch is written, and that a writer leaves `format_version` as it is.
 
 ## [1.1.0] - Branches of manufacture, the package for a factory and stricter reading

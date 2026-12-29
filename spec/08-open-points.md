@@ -23,7 +23,7 @@ These rules are part of version 1.0. The versions below were released before all
 | Released versions | What differs |
 | --- | --- |
 | EH3D-COMMON up to 0.5.2 and the programs built on it | A document kind or a language they do not know is the finding `015` (3); local names are not compared (1.2); unknown members inside `seal`, `signature`, `encryption` and the records of chapter 3 are lost when a record is written again (2.8); an empty `id` or `name` is not refused (2.2); an attachment index without `schema` is `015` (3.4); the limits of the audit log and of the optional records are not applied when a file is opened (5.1); a ZIP comment that holds a second central directory changes which entries are read after the checks, and bytes between the central directory and the end record are accepted (1.2); an empty document kind is accepted (3) |
-| EH3D-COMMON up to 0.5.5 | Keeps `extensions` when it leaves an extension out and signs (4.7); reports `015` for the name of an attachment that is not safe (3.4) |
+| EH3D-COMMON up to 0.5.5 | Keeps `extensions` when it leaves an extension out and signs (4.7); reports `015` for the name of an attachment that is not safe (3.4); opens a `project.json` without `branches` instead of reporting `015` (2.2) |
 | SUITE-LAUNCHER up to 0.1.4 | Writes the older shape of the `manufacturing` job (`branches/manufacturing.md`); refuses a newer minor (6.3) |
 | PHOENIX-PCB up to 0.3.3 | A project made from the command line gets an identifier derived from its content, not a UUID version 7 (2.6) |
 | PHOENIX-CAD up to 0.2.6 | Accepts only format 1.0 of `cad` and `docs/cad` (6.3); a project made from the command line does not get a UUID version 7 (2.6) |

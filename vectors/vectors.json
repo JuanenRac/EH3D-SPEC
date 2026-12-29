@@ -1063,6 +1063,29 @@
    "parts": []
   },
   {
+   "file": "valid/null-in-optional-members.eh3d",
+   "description": "null in optional members that are no list and no text",
+   "open": "ok",
+   "findings": [],
+   "sha256": "882bf568a25dbacf89f4e3744c2dea33d69ff9ab32c094dabd89bfd3eb5def4e",
+   "parts": []
+  },
+  {
+   "file": "invalid/text-null.eh3d",
+   "description": "null in the place of a text in several languages",
+   "open": "ok",
+   "findings": [
+    [
+     "EH3D-PKG-015",
+     "common"
+    ]
+   ],
+   "sha256": "f102f720dde4b41003ba8c403de298bcb5a8c34f43b95c85f05a1679fa49a903",
+   "parts": [
+    "shared"
+   ]
+  },
+  {
    "file": "valid/extension-described.eh3d",
    "description": "An extension that says what it is",
    "open": "ok",
@@ -1798,6 +1821,14 @@
    "open": "EH3D-PKG-015",
    "findings": [],
    "sha256": "ea333d12ada67be4edba6243f90b9071cf92b5d442bd914c371e83ccc40bfac1",
+   "parts": []
+  },
+  {
+   "file": "invalid/no-branches.eh3d",
+   "description": "project.json without its list of branches",
+   "open": "EH3D-PKG-015",
+   "findings": [],
+   "sha256": "fa434e4b24b8de3975fbae9d64388b072d972c1107ddb7d826974c123f7de64a",
    "parts": []
   },
   {

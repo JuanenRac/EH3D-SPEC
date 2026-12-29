@@ -37,7 +37,9 @@ Each rule of the specification that a file can break, or that says a file must o
 | Allowed roots | `009` | `outside-roots`, `file-under-docs`, `bad-segment` |
 | `project.json` there | `009` | `no-project-json` |
 | A project that keeps every rule | - | `minimal`, `two-branches` |
-| `project.json` readable and shaped | `015` | `project-not-json`, `bad-format-version`, `version-with-other-digits`, `empty-id`, `long-id`, `empty-name`, `schema-not-integer`, `schema-with-a-point`, `created-not-text` |
+| `project.json` readable and shaped | `015` | `project-not-json`, `bad-format-version`, `version-with-other-digits`, `empty-id`, `long-id`, `empty-name`, `schema-not-integer`, `schema-with-a-point`, `created-not-text`, `no-branches` |
+| `null` in an optional member is read as absent | - | `null-in-optional-members` |
+| `null` in the place of a list or of a text | `015` | `reference-list-null`, `text-null` |
 | Versions of the file and of the record | `013` | `newer-major`, `older-major`, `newer-schema`, `newer-container` |
 | Newer minor and patch are read | - | `newer-minor`, `newer-patch` |
 | `integrity.json` there, complete and true | `010` | `no-integrity`, `wrong-digest`, `unlisted-entry`, `integrity-algorithm`, `integrity-missing-entry`, `integrity-lists-itself`, `integrity-size-differs`, `integrity-size-not-integer` |

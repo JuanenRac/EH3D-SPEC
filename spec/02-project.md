@@ -29,13 +29,15 @@ Schema: `schemas/project.schema.json`.
 | `name` | string | Name of the project; an empty one is `015`. |
 | `units` | string | Units of the project. The suite writes `millimetres`. |
 | `created`, `modified` | string, optional | Written by the caller, RFC 3339 recommended. The library reads no clock. |
-| `branches` | array | One entry per branch that is not an extension: `id`, `app`, `format`, `app_version`, `content_hash`. |
+| `branches` | array | One entry per branch that is not an extension: `id`, `app`, `format`, `app_version`, `content_hash`. Always there, an empty list when there is no branch; absent or not a list is `015`. |
 | `seal` | object, optional | `{by, at, reason?}`. The project is read-only (`020`). |
 | `signature` | object, optional | `{algorithm, key_id, value}` (chapter 4). |
 
 Since 1.1 an item of `branches` MAY have `record_hash` (chapter 4.6), and `branch.json` MAY have `project_id`. Since 1.2 `project.json` MAY have `extensions` (chapter 4.7).
 
-Optional members that are unset MUST be left out; a reader MUST accept `null` for them. A list is different: an empty one is left out, and `null` in its place is `015` (`depends`, `uses`, the lists of chapter 3).
+Optional members that are unset MUST be left out; a reader MUST accept `null` for them. Lists and texts in several languages are different: an optional one that is unset is left out, and `null` in its place is `015` (`depends`, `uses`, `title`, `description`, `text`, the lists of chapter 3). The one exception is `extensions` (4.7), where `null` is read as absent.
+
+In every record of this specification a `schema` member is written without a point or an exponent: `1.0` makes the record invalid. Each number of a version (`format_version`, `container_version`, the `format` of a branch or of a reference) has 1 to 9 ASCII digits; another form is treated as unreadable, with the code of that member.
 
 A member of a record whose name does not start with `x-` is reserved for this specification. A program that adds one of its own SHOULD call it `x-<name>`, so that a later version cannot give it another meaning.
 

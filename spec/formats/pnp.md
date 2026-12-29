@@ -29,6 +29,10 @@ The following applies to the three tables, except the KiCad `.pos` form.
 - **Formula guard.** A writer SHOULD put one `'` in front of a text that a spreadsheet would take for a formula: past any leading `'`, it starts with `=`, `+`, `-`, `@`, tab or CR, is not blank and is not made only of numbers. A reader removes that one `'` from such a cell.
 - **Decimal comma.** Where a section below says so, and only when the delimiter is not a comma, a number with exactly one comma between two digits and no point is read with a point.
 
+### 1.3 Numbers
+
+The following holds for the three tables, the KiCad `.pos` form and `machine.cfg`. A decimal number MAY have a sign (`+` or `-`) and an exponent (`1e3`, `-2.5E-1`), and MAY start or end with the point (`.5`, `5.`); `inf` and `nan` are refused. A whole number is digits with, at most, a sign in front (`+5`): no point and no exponent. A comma is a decimal mark only where 1.2 and the sections below say so. A writer SHOULD write plain numbers, without `+` and without an exponent.
+
 ## 2. Parts: `parts/<name>`
 
 A reader looks at the first non-blank line. If it starts with `#`, the file is a KiCad `.pos` (2.2); otherwise it is a CSV (2.1). The extension does not matter.
