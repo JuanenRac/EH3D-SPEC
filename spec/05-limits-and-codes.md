@@ -62,7 +62,7 @@ A code never changes its meaning. A code is never reused. All are errors except 
 | `EH3D-PKG-029` | Extensions are not those the project signature names | Warning, since 1.2 (4.7) |
 | `EH3D-PKG-030` | Preview that cannot be used | Warning, since 1.2 (3.1) |
 | `EH3D-PKG-031` | Encryption that this version cannot open | Warning, since 1.2 (4.2); to decrypt it is refused with `015` |
-| `EH3D-PKG-032` | Attachment whose identifier is not that of its content or address | Warning, since 1.2 (3.4); to hand it over it is refused with `015` |
+| `EH3D-PKG-032` | Attachment inside whose identifier is not that of its content | Warning, since 1.2 (3.4); to hand it over it is refused with `015` |
 | `EH3D-PKG-033` | Bytes after the end of the compressed data of an entry | Warning, since 1.2 (1.2) |
 
 ## 5.3 Refusals and findings

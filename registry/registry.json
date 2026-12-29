@@ -220,7 +220,7 @@
   },
   {
    "code": "EH3D-PKG-032",
-   "title": "Attachment whose identifier is not that of its content or address",
+   "title": "Attachment inside whose identifier is not that of its content",
    "level": "warning",
    "refuses_file": false,
    "writing_only": false

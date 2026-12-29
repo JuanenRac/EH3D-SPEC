@@ -464,12 +464,11 @@ def attachment_parts(files, digest):
 
 
 def attachments_are_their_own(files):
-    """False when an identifier is not that of the content in parts, or of the address of a link (chapter 3.4)."""
+    """False when the identifier of a file inside is not that of its content in parts (chapter 3.4)."""
     for item in parse_json(files["index.json"])["attachments"]:
         if item["storage"] == "link":
-            held = [item["url"].encode("utf-8")]
-        else:
-            held = [files[name] for name in attachment_parts(files, item["sha256"])]
+            continue   # its document is not in the file: nothing to compare
+        held = [files[name] for name in attachment_parts(files, item["sha256"])]
         if canonical.sha256(b"".join(held)) != item["sha256"]:
             return False
     return True

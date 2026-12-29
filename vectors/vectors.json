@@ -46,7 +46,7 @@
    "description": "One file inside and one link",
    "open": "ok",
    "findings": [],
-   "sha256": "c7c19622c6138bdc7fa7829b70b431853b0042dac761d6b2c40a504c48160d23",
+   "sha256": "ab0d6d2324364ef4b82fdff0a83e9c9f4a963895f280452ccaea57d42f0e2971",
    "parts": []
   },
   {
@@ -197,7 +197,7 @@
    "description": "An attachment index without schema, with danger and added",
    "open": "ok",
    "findings": [],
-   "sha256": "974987fa93c6c48e88b7c16d76e407d6b1a6a0e06719f8135ea215ddfb3d2ff8",
+   "sha256": "cbb57b43e825d3cb23b092ef6585d5714b5d8cdc775ff14a0d44e6744fb606c2",
    "parts": []
   },
   {
@@ -1044,7 +1044,7 @@
      "attachments"
     ]
    ],
-   "sha256": "09748653a64db8e809a41a0c88558c18e590dd07dc1d0ba2f191d3c300070c4f",
+   "sha256": "9bbb079bd40bffd860ff4fa1a18e2895172b9ef7aeb86e263de65dc31a4a72b5",
    "parts": [
     "shared"
    ]
@@ -1644,26 +1644,19 @@
    ]
   },
   {
-   "file": "valid/attachment-link-other-identifier.eh3d",
-   "description": "A link whose identifier is not the hash of its address",
+   "file": "valid/attachment-link.eh3d",
+   "description": "A link, identified by the hash of a document that is not in the file",
    "open": "ok",
-   "findings": [
-    [
-     "EH3D-PKG-032",
-     "attachments"
-    ]
-   ],
-   "sha256": "da90b3e94b2eee2138356ce39034b3b03c67c1a506b2e2ace33b79274d38989a",
-   "parts": [
-    "shared"
-   ]
+   "findings": [],
+   "sha256": "202fec713cff134c339942096cce196154835327e044442b1bdc593bad23f8a2",
+   "parts": []
   },
   {
    "file": "valid/attachment-url-with-at-later.eh3d",
    "description": "An @ after the host part of an address",
    "open": "ok",
    "findings": [],
-   "sha256": "140309e68a15a759c9c566cb7e1042cf5363de90899f20f4338974e1a77f3c95",
+   "sha256": "3ce5413995e75cea396eb7b1a58ab6e29b7db31a48792cbfa555df0f176ebf5a",
    "parts": []
   },
   {
@@ -1671,7 +1664,7 @@
    "description": "An address without a host",
    "open": "ok",
    "findings": [],
-   "sha256": "aa9cda83a02409b06dbb01644ac2e2728fccebb2eace89e2e7fbd552b0bc20d9",
+   "sha256": "9d86a4d854e0221572d086f9c11b87b6f7debee64f775681ec75f7777306e10b",
    "parts": []
   },
   {
@@ -1679,7 +1672,7 @@
    "description": "An address of 2048 bytes",
    "open": "ok",
    "findings": [],
-   "sha256": "8a4ff5e5bf79cc7a8f190a6133cc351ba69e0398e40d224175c403ed19954e29",
+   "sha256": "be6544113ac99ca7191d5bb68db3ed36a1818a97e16b30f4584ab93ff8d7c9da",
    "parts": []
   },
   {
@@ -1692,7 +1685,7 @@
      "attachments"
     ]
    ],
-   "sha256": "20b531f6ce2fcef340f937e15da188dc92cec03a0233e3dcc7517bfcfdad0971",
+   "sha256": "95209b593d968d39654173ee7b65d444372f80b88511b339afa6039108a82b7c",
    "parts": [
     "shared"
    ]
@@ -1707,7 +1700,7 @@
      "attachments"
     ]
    ],
-   "sha256": "d20b624a1eb3db1d9f35505d2dbb021b58823c27859dbedf20d05910394803cd",
+   "sha256": "6bf6240eec7be40fc04a4ffe9279f3cbe0f7593393084026762c9048625979f2",
    "parts": [
     "shared"
    ]
@@ -2631,7 +2624,7 @@
      "attachments"
     ]
    ],
-   "sha256": "9e319ac3ade055b0c4c9f0fe55504ba81b363215815adb91bb22c7f1e4bec57f",
+   "sha256": "e47269d89d4e51c8af2d52d373809bc1d656a54ade096d17fa92c23324b193d6",
    "parts": [
     "shared"
    ]
@@ -2661,7 +2654,7 @@
      "attachments"
     ]
    ],
-   "sha256": "4da20a6fa9a62d157f2ce77fef3154598f5944ac3403a4d0b5d1edbf00c1338e",
+   "sha256": "36667257358c0e1d1819c8b1b6eced3ae3cb208857f13832c07d5b0738533fe0",
    "parts": [
     "shared"
    ]
@@ -2721,7 +2714,7 @@
      "attachments"
     ]
    ],
-   "sha256": "109d12362d98174c24407ac8f579a663097555d7e4d696e47c62a468d42ddf51",
+   "sha256": "430a2548126a1fa6f4567dc231bed383b4171c885df1b590e0717eaf76c1255a",
    "parts": [
     "shared"
    ]
@@ -2736,7 +2729,7 @@
      "attachments"
     ]
    ],
-   "sha256": "98633d7ad5c51154fac723f5d030582231e958cdb4f648e1ad4860fcb4415915",
+   "sha256": "60b957e6eac3aaeedf096902dbaa62b8851f82a8c2cadaaf7e94ac6fc95d0845",
    "parts": [
     "shared"
    ]
@@ -2751,7 +2744,7 @@
      "attachments"
     ]
    ],
-   "sha256": "f45422a8e4cbeeb43c2521787f307a6bc8f6ad0647dd9c449cbedca42fc6291d",
+   "sha256": "29c5cdaf59b40bd46f17e399771d3104f8eac8f10360f13c7d539d3722eb7f2d",
    "parts": [
     "shared"
    ]
@@ -3115,7 +3108,7 @@
      "attachments"
     ]
    ],
-   "sha256": "9699bca39a34e95ed9dd203a2980e98ad2aef28d7a2a7de6a55e360d5b55f0ff",
+   "sha256": "f24da939c2b719e0cf829264e8c1b03f359572323986b7c0ba745b6e75038ea5",
    "parts": [
     "shared"
    ]
@@ -3130,7 +3123,7 @@
      "attachments"
     ]
    ],
-   "sha256": "da69c4c0e91b3beaf5d637a3693ce42ae69c3353da77f637a8f8bc40a04a9fde",
+   "sha256": "d9632cc4eea10cb02fa52cf2b7483c8a9bd704c623701184bfa90b380e920cb3",
    "parts": [
     "shared"
    ]

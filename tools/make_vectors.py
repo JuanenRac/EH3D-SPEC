@@ -181,7 +181,7 @@ def attachment_branch():
     index = {"schema": 1, "attachments": [
         {"sha256": digest, "name": "note.txt", "size": len(content), "kind": "text", "storage": "inside",
          "components": [{"reference": "R1"}]},
-        {"sha256": canonical.sha256(b"https://example.com/datasheet.pdf"), "name": "datasheet.pdf", "kind": "pdf",
+        {"sha256": canonical.sha256(b"synthetic datasheet\n"), "name": "datasheet.pdf", "kind": "pdf",
          "storage": "link", "url": "https://example.com/datasheet.pdf"}]}
     return {"attachments": {"files": {"index.json": pretty(index), "blobs/%s/00000" % digest: content}}}
 
@@ -761,8 +761,8 @@ def one_reading_vectors(ok, refused, finding):
         return build(project({"attachments": {"files": {
             "index.json": pretty(index), "blobs/%s/00000" % digest: first, "blobs/%s/00001" % digest: second}}}))
 
-    def link(url, digest=None):
-        index = {"schema": 1, "attachments": [{"sha256": digest or canonical.sha256(url.encode("utf-8")),
+    def link(url):
+        index = {"schema": 1, "attachments": [{"sha256": canonical.sha256(b"synthetic document\n"),
                                                "name": "a.pdf", "kind": "pdf", "storage": "link", "url": url}]}
         return build(project({"attachments": {"files": {"index.json": pretty(index)}}}))
 
@@ -770,8 +770,8 @@ def one_reading_vectors(ok, refused, finding):
     yield ok("attachment-in-parts", "An attachment in two parts", in_parts(b"synthetic ", b"attachment\n"))
     yield ok("attachment-in-parts-other-content", "Two parts that together are not the content of the identifier",
              in_parts(b"synthetic ", b"attachment\n", "1" * 64), other)
-    yield ok("attachment-link-other-identifier", "A link whose identifier is not the hash of its address",
-             link("https://example.com/a.pdf", "1" * 64), other)
+    yield ok("attachment-link", "A link, identified by the hash of a document that is not in the file",
+             link("https://example.com/a.pdf"))
     yield ok("attachment-url-with-at-later", "An @ after the host part of an address",
              link("https://example.com?x=@"))
     yield ok("attachment-url-without-host", "An address without a host", link("https:///a.pdf"))

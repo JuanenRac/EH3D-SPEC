@@ -65,7 +65,7 @@ Each rule of the specification that a file can break, or that says a file must o
 | Import report | `015` | `origin-report`, `bad-origin-report`, `report-reason-not-text` |
 | Attachments | `015` | `attachments`, `attachment-in-parts`, `attachments-without-index`, `attachments-without-schema`, `attachments-newer-schema`, `danger-not-a-text`, `attachment-url-with-user`, `attachment-size-differs`, `component-two-names`, `component-not-an-object`, `attachment-inside-bad-url` |
 | Address of an attachment | `015` | `attachment-url-longest`, `attachment-url-too-long`, `attachment-url-with-at-later`, `attachment-url-without-host`, `attachment-inside-url-with-user` |
-| Identifier of an attachment (version 1.2) | `032` | `attachment-in-parts-other-content`, `attachment-link-other-identifier` |
+| Identifier of an attachment (version 1.2) | `032` | `attachment-in-parts-other-content`; a link gets none: `attachment-link` |
 | Job of `manufacturing` | - | `manufacturing-job` |
 | Program record | - | `program-record` |
 | Outline of a board with cutouts and keep-outs (`outline2d` version 2) | - | `outline-with-cutouts` |

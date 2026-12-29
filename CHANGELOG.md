@@ -16,7 +16,7 @@ Version 1.2 of the format: names that every system can hold, extensions under th
 - Chapter 11, conformance: what a program may claim, by parts that each vector names, and cases for writers (`vectors/writing.json`, `tools/compare_writer.py`) with a small writer that passes them (`tools/write.py`).
 - `registry/registry.json`, the names and codes for programs, made from the chapters; `--json` in the validator.
 - Warning `031` when a branch says it is encrypted in a way that this version cannot open: another algorithm or key derivation, parameters that are absent or outside the limits, or a file too short to be an encrypted one. The file opens and the branch is kept; decrypting it is refused with `015`, with cases in `vectors/encryption.json` (chapter 4.2).
-- Warning `032` when the identifier of an attachment is not that of its content in several parts, or that of the address of a link. A program compares the whole content before it hands an attachment over (chapter 3.4).
+- Warning `032` when the identifier of an attachment is not that of its content in several parts. A program compares the whole content before it hands an attachment over (chapter 3.4).
 - Warning `033` for bytes after the end of the compressed data of an entry (chapter 1.2).
 - `vectors/signatures.json`, signatures that a verifier must accept or refuse, and four vectors of them.
 - The part `encryption` in the validator and in the vectors.
@@ -32,7 +32,7 @@ Version 1.2 of the format: names that every system can hold, extensions under th
 - Names of members without `x-` are reserved for the specification.
 - Written down: `null` in the place of a list or of a text is `015`, `branches` is always there, a `schema` member has no point, the numbers of a version have 1 to 9 digits (also in the schemas), and how numbers are written in the files of `pnp`.
 - The verification of Ed25519 is written in full: S below the order of the group, canonical points, no point of small order, and the equation without the cofactor (chapter 4.1).
-- The identifier of a link is the SHA-256 of its address (chapter 3.4).
+- The identifier of a link is the SHA-256 of the document it points to, and a program compares the document with it. The official example gave that of the address and is corrected (chapter 3.4).
 - One definition of an address and of its host part, measured in bytes, for every record (chapter 3).
 - Written down: a JSON record with a byte order mark is invalid, `$` in a pattern is only the end of the text, and an integer that no double holds is judged from its text when a signature is checked (chapters 1.4 and 4.1).
 - Written down: `klipper.response_wait_ms` is compared with 1000 times `klipper.busy_limit_s`, with examples.
