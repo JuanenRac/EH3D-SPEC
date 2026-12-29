@@ -9,7 +9,7 @@ usage: validate.py FILE [--require-signed BRANCH[,BRANCH]]
 
 Exit 0 when the file opens without errors, 2 when not or on a usage error.
 With --json the answer is one JSON object (chapter 11.4). The parts are those of chapter 11.1:
-shared, manufacture and signatures; `core` alone applies none of them. All are applied by default.
+shared, manufacture, signatures and encryption; `core` alone applies none of them. All are applied by default.
 It does not decrypt branches and does not check the content of program files.
 """
 import functools
@@ -22,6 +22,7 @@ import unicodedata
 import zlib
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import branch_crypto
 import canonical
 import ed25519
 import schema_check
@@ -36,8 +37,8 @@ MAX_DIRECTORY = 64 * MIB
 MAX_DEPTH = 128
 MAX_PREVIEW = 2 * MIB
 SPECIFICATION = "1.2"
-WARNINGS = {19, 27, 28, 29, 30}
-PARTS = ("shared", "manufacture", "signatures")
+WARNINGS = {19, 27, 28, 29, 30, 31, 32, 33}
+PARTS = ("shared", "manufacture", "signatures", "encryption")
 SHARED = ("common", "docs/project", "attachments")
 FABRICATION = ("code", "firmware", "assembly", "test", "product")
 BIG_ROOTS = ("cad/", "3dp/", "cnc/", "pnp/", "laser/", "manufacturing/")
@@ -111,8 +112,22 @@ def entry_limit(name):
     return 1024 * MIB if name.startswith(BIG_ROOTS) else 256 * MIB
 
 
-def read_zip(blob):
-    """Return {name: bytes} of an archive, applying the container rules."""
+def has_zip64(extra):
+    """True when the extra field of a header, central or local, holds one of ZIP64."""
+    at = 0
+    while at + 4 <= len(extra):
+        tag, length = struct.unpack("<2H", extra[at:at + 4])
+        if tag == 1:
+            return True
+        at += 4 + length
+    return False
+
+
+def read_zip(blob, followed=None):
+    """Return {name: bytes} of an archive, applying the container rules.
+
+    The list `followed` gets the names of the entries with bytes after the end of their compressed data.
+    """
     if len(blob) < 22:
         raise Refused(7, "too short")
     # the end record is the last one whose comment reaches exactly the end of the file: a comment
@@ -150,12 +165,8 @@ def read_zip(blob):
             raise Refused(1, "name is not UTF-8")
         if not raw.isascii() and not flags & 0x0800:
             raise Refused(1, "non-ASCII name without the UTF-8 flag")
-        at = 0
-        while at + 4 <= len(extra):
-            tag, length = struct.unpack("<2H", extra[at:at + 4])
-            if tag == 1:
-                raise Refused(5, "zip64 extra field")
-            at += 4 + length
+        if has_zip64(extra):
+            raise Refused(5, "zip64 extra field")
         if flags & 0x0041:
             raise Refused(6, "encrypted entry")
         if method != 8:
@@ -196,6 +207,8 @@ def read_zip(blob):
             raise Refused(7, str(error))
         if len(data) != size or not inflater.eof or zlib.crc32(data) != crc:
             raise Refused(7, "size or CRC of %r" % name)
+        if inflater.unused_data and followed is not None:
+            followed.append(name)
         files[name] = data
     return files
 
@@ -210,6 +223,8 @@ def local_record(blob, entry, cd_offset):
     if blob[local + 30:local + 30 + name_len] != raw:
         raise Refused(7, "the local header of %r has another name" % name)
     start = local + 30 + name_len + extra_len
+    if has_zip64(blob[local + 30 + name_len:start]):
+        raise Refused(5, "zip64 extra field in the local header of %r" % name)
     stop = start + packed
     central, own = (crc, packed, size), (own_crc, own_packed, own_size)
     descriptor = flags & 0x0008
@@ -394,9 +409,17 @@ def localized(value):
 
 
 def web_address(value, limit=2048):
+    """An address of chapter 3; the limit is in characters, as in the schemas."""
     require(isinstance(value, str) and value.startswith(("http://", "https://")))
     require(limit is None or len(value) <= limit)
     require(not any(c.isspace() or unicodedata.category(c) == "Cc" for c in value))
+
+
+def attachment_address(value):
+    """An address of an attachment: at most 2048 bytes, and no user or password in its host part (chapter 3.4)."""
+    web_address(value, None)
+    require(len(value.encode("utf-8")) <= 2048)
+    require("@" not in re.split("[/?#]", value.split("//", 1)[1], maxsplit=1)[0])
 
 
 def check_meta(files):
@@ -436,6 +459,22 @@ def attachment_names_are_safe(files):
         return True  # an index that cannot be read is 015
 
 
+def attachment_parts(files, digest):
+    return sorted(name for name in files if name.startswith("blobs/%s/" % digest))
+
+
+def attachments_are_their_own(files):
+    """False when an identifier is not that of the content in parts, or of the address of a link (chapter 3.4)."""
+    for item in parse_json(files["index.json"])["attachments"]:
+        if item["storage"] == "link":
+            held = [item["url"].encode("utf-8")]
+        else:
+            held = [files[name] for name in attachment_parts(files, item["sha256"])]
+        if canonical.sha256(b"".join(held)) != item["sha256"]:
+            return False
+    return True
+
+
 def check_doc_index(files):
     record = parse_json(files["index.json"])
     fits("doc-index", record)
@@ -471,18 +510,17 @@ def check_attachments(files):
         for key in ("danger", "added"):
             require(item.get(key) is None or isinstance(item[key], str))
         require("/" not in name and "\\" not in name and name not in ("", ".", "..") and len(name.encode()) <= 150)
-        if item["storage"] == "link":
-            web_address(item.get("url"))
-            require("@" not in item["url"].split("//", 1)[1].split("/", 1)[0])
-        else:
+        if item["storage"] == "link" or item.get("url") is not None:
+            attachment_address(item.get("url"))
+        if item["storage"] != "link":
             require(item["storage"] == "inside" and isinstance(item.get("size"), int))
-            parts = sorted(n for n in files if n.startswith("blobs/%s/" % digest))
+            parts = attachment_parts(files, digest)
             require(parts == ["blobs/%s/%05d" % (digest, i) for i in range(len(parts))] and parts)
             require(sum(len(files[n]) for n in parts) == item["size"])
+            # in several parts it is the warning of attachments_are_their_own
             require(len(parts) > 1 or canonical.sha256(files[parts[0]]) == digest)
         links = item.get("components", [])
         require(isinstance(links, list) and len(links) <= 10000 and all(isinstance(link, dict) for link in links))
-        require(item["storage"] != "inside" or item.get("url") is None or isinstance(item["url"], str))
         for link in links:
             named = [k for k in ("reference", "value", "part_number") if k in link]
             unknown = set(link) - {"reference", "value", "part_number", "manufacturer"}
@@ -777,9 +815,18 @@ def extensions_match(stated, extensions):
         return False
 
 
+def can_be_decrypted(encryption, content):
+    """False when no password opens the branch with the encryption of this version (chapter 4.2)."""
+    try:
+        branch_crypto.parameters(encryption)
+    except ValueError:
+        return False
+    return all(branch_crypto.is_stored_file(data) for name, data in content.items() if name != "branch.json")
+
+
 def diagnose(files, project, keys, require_signed, require_project, parts):
     findings = set()
-    shared, manufacture, judge = (part in parts for part in PARTS)
+    shared, manufacture, judge, decrypts = (part in parts for part in PARTS)
 
     def note(number, branch):
         findings.add(("EH3D-PKG-%03d" % number, branch))
@@ -873,6 +920,11 @@ def diagnose(files, project, keys, require_signed, require_project, parts):
                     check(content)
                 except (KeyError, ValueError, TypeError, AttributeError, IndexError):
                     note(15, branch)
+            if shared and branch == "attachments" and ("EH3D-PKG-015", branch) not in findings:
+                if not attachments_are_their_own(content):
+                    note(32, branch)
+        elif decrypts and not can_be_decrypted(record["encryption"], content):
+            note(31, branch)
         if manufacture and judge and branch == "production" and (record is None or record.get("encryption") is None):
             # a lot has its own signature, which stays valid when the lot is copied into another file
             for lot, held in lot_folders(content).items():
@@ -921,7 +973,8 @@ def diagnose(files, project, keys, require_signed, require_project, parts):
 
 def open_project(blob, keys=None, require_signed=(), require_project=False, parts=PARTS):
     """Return the set of findings (code, branch), or raise Refused."""
-    files = read_zip(blob)
+    followed = []
+    files = read_zip(blob, followed)
     if "integrity.json" not in files:
         raise Refused(10, "no integrity.json")
     if "project.json" not in files:
@@ -947,7 +1000,8 @@ def open_project(blob, keys=None, require_signed=(), require_project=False, part
     for name in files:
         classify(name)
     check_integrity(files)
-    return diagnose(files, project, keys or {}, set(require_signed), require_project, parts)
+    return diagnose(files, project, keys or {}, set(require_signed), require_project, parts) | {
+        ("EH3D-PKG-033", classify(name)[0]) for name in followed}
 
 
 def plain_output():

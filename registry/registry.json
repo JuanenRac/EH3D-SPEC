@@ -210,6 +210,27 @@
    "level": "warning",
    "refuses_file": false,
    "writing_only": false
+  },
+  {
+   "code": "EH3D-PKG-031",
+   "title": "Encryption that this version cannot open",
+   "level": "warning",
+   "refuses_file": false,
+   "writing_only": false
+  },
+  {
+   "code": "EH3D-PKG-032",
+   "title": "Attachment whose identifier is not that of its content or address",
+   "level": "warning",
+   "refuses_file": false,
+   "writing_only": false
+  },
+  {
+   "code": "EH3D-PKG-033",
+   "title": "Bytes after the end of the compressed data of an entry",
+   "level": "warning",
+   "refuses_file": false,
+   "writing_only": false
   }
  ],
  "branches": [

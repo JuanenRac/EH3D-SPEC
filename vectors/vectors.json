@@ -1418,6 +1418,527 @@
    "parts": []
   },
   {
+   "file": "invalid/zip64-extra-local.eh3d",
+   "description": "A ZIP64 extra field only in the local header",
+   "open": "EH3D-PKG-005",
+   "findings": [],
+   "sha256": "7468601a0de54a1f124e1e4eefbd7858aeb39958d4dcfcdbffa0dd353d051196",
+   "parts": []
+  },
+  {
+   "file": "valid/data-after-stream.eh3d",
+   "description": "Bytes after the end of the compressed data of x-a/a.txt",
+   "open": "ok",
+   "findings": [
+    [
+     "EH3D-PKG-033",
+     "x-a"
+    ]
+   ],
+   "sha256": "627f54325849fdd8ea482f1b1ca828208c4ea5308a453edd15f015522ac620ae",
+   "parts": []
+  },
+  {
+   "file": "valid/data-after-stream-of-a-record.eh3d",
+   "description": "Bytes after the end of the compressed data of project.json",
+   "open": "ok",
+   "findings": [
+    [
+     "EH3D-PKG-033",
+     null
+    ]
+   ],
+   "sha256": "f55f3ef44167c384263dd0cad4d95add8fd3394a3f57b597835ada0327bb876e",
+   "parts": []
+  },
+  {
+   "file": "invalid/byte-order-mark-project.eh3d",
+   "description": "A byte order mark before project.json",
+   "open": "EH3D-PKG-015",
+   "findings": [],
+   "sha256": "5ba9224a7825ae3fbbd0469eb1093ea899539d011ecd550b4937c61503dae1d6",
+   "parts": []
+  },
+  {
+   "file": "invalid/byte-order-mark-branch.eh3d",
+   "description": "A byte order mark before branch.json",
+   "open": "ok",
+   "findings": [
+    [
+     "EH3D-PKG-015",
+     "cnc"
+    ]
+   ],
+   "sha256": "d26b272b3b22d695fea15b8ffa5dc80045e093655df95942fcdd316e6d2837f4",
+   "parts": []
+  },
+  {
+   "file": "invalid/byte-order-mark-integrity.eh3d",
+   "description": "A byte order mark before integrity.json",
+   "open": "EH3D-PKG-010",
+   "findings": [],
+   "sha256": "9dfc9592cbfcb87c71a6dcb64375d78651b84d3c43db8cae32d4fb6255565bff",
+   "parts": []
+  },
+  {
+   "file": "valid/signed-integer-exact.eh3d",
+   "description": "A signed record with the integer 2 to the 53rd",
+   "open": "ok",
+   "findings": [],
+   "sha256": "a97095622da238defd4c06b60ca99a4f3bfa0ebafb4d52def8c15493a0e45877",
+   "parts": [
+    "signatures"
+   ],
+   "options": {
+    "pubkey": true,
+    "require_signed": [
+     "cnc"
+    ]
+   }
+  },
+  {
+   "file": "valid/signed-number-with-a-point.eh3d",
+   "description": "The same number written with a point, which is read as the nearest double",
+   "open": "ok",
+   "findings": [],
+   "sha256": "32ac57fbf9ae448a3e101c2b2b51374c2836c32e202bd8d3ff34ecef2d0c290b",
+   "parts": [
+    "signatures"
+   ],
+   "options": {
+    "pubkey": true,
+    "require_signed": [
+     "cnc"
+    ]
+   }
+  },
+  {
+   "file": "invalid/signed-integer-not-exact.eh3d",
+   "description": "A signed record with an integer that no double holds",
+   "open": "ok",
+   "findings": [
+    [
+     "EH3D-PKG-021",
+     "cnc"
+    ]
+   ],
+   "sha256": "9260f175b150652290c2656740bf0ae80fed884b3ed2794a714b87fbb3a164a4",
+   "parts": [
+    "signatures"
+   ],
+   "options": {
+    "pubkey": true
+   }
+  },
+  {
+   "file": "invalid/signed-integer-not-exact-long.eh3d",
+   "description": "The same with an integer above 64 bits",
+   "open": "ok",
+   "findings": [
+    [
+     "EH3D-PKG-021",
+     "cnc"
+    ]
+   ],
+   "sha256": "dbfda8963bad645cf8844fe62eb3412ea7540f9ca32890e129a2259dcb554687",
+   "parts": [
+    "signatures"
+   ],
+   "options": {
+    "pubkey": true
+   }
+  },
+  {
+   "file": "invalid/signature-s-not-reduced.eh3d",
+   "description": "A signature whose S is not below the order of the group",
+   "open": "ok",
+   "findings": [
+    [
+     "EH3D-PKG-021",
+     "cnc"
+    ]
+   ],
+   "sha256": "e38e447718584bf935600248c35c836812a3f7bf04f88755faac8f3b32e99523",
+   "parts": [
+    "signatures"
+   ],
+   "options": {
+    "pubkey": true
+   }
+  },
+  {
+   "file": "invalid/signature-r-small-order.eh3d",
+   "description": "A signature whose R is the neutral point",
+   "open": "ok",
+   "findings": [
+    [
+     "EH3D-PKG-021",
+     "cnc"
+    ]
+   ],
+   "sha256": "f349b925f30e0a4267dc6aa486291cf7de75283b793557f31e32b9c954f87f88",
+   "parts": [
+    "signatures"
+   ],
+   "options": {
+    "pubkey": true
+   }
+  },
+  {
+   "file": "invalid/signature-r-not-canonical.eh3d",
+   "description": "A signature whose R is not canonical",
+   "open": "ok",
+   "findings": [
+    [
+     "EH3D-PKG-021",
+     "cnc"
+    ]
+   ],
+   "sha256": "d1fc00d57220b68dd83f1f6e4d67f79635aef917f97c646c20b06b67242fb014",
+   "parts": [
+    "signatures"
+   ],
+   "options": {
+    "pubkey": true
+   }
+  },
+  {
+   "file": "invalid/signature-needs-cofactor.eh3d",
+   "description": "A signature that only the equation with the cofactor accepts",
+   "open": "ok",
+   "findings": [
+    [
+     "EH3D-PKG-021",
+     "cnc"
+    ]
+   ],
+   "sha256": "25592f92c1f3a7a5c748957b304fc3ed7717b38ccb69658dea982f69cb3fb1bb",
+   "parts": [
+    "signatures"
+   ],
+   "options": {
+    "pubkey": true
+   }
+  },
+  {
+   "file": "valid/attachment-in-parts.eh3d",
+   "description": "An attachment in two parts",
+   "open": "ok",
+   "findings": [],
+   "sha256": "13b0765d129c8b11f99945c19757186e1f8f1509bbbefa2b981856b24a98cb00",
+   "parts": []
+  },
+  {
+   "file": "valid/attachment-in-parts-other-content.eh3d",
+   "description": "Two parts that together are not the content of the identifier",
+   "open": "ok",
+   "findings": [
+    [
+     "EH3D-PKG-032",
+     "attachments"
+    ]
+   ],
+   "sha256": "01bc77fee318230040914cb4e7978d1e24886b75772cea5033284fff7edded03",
+   "parts": [
+    "shared"
+   ]
+  },
+  {
+   "file": "valid/attachment-link-other-identifier.eh3d",
+   "description": "A link whose identifier is not the hash of its address",
+   "open": "ok",
+   "findings": [
+    [
+     "EH3D-PKG-032",
+     "attachments"
+    ]
+   ],
+   "sha256": "da90b3e94b2eee2138356ce39034b3b03c67c1a506b2e2ace33b79274d38989a",
+   "parts": [
+    "shared"
+   ]
+  },
+  {
+   "file": "valid/attachment-url-with-at-later.eh3d",
+   "description": "An @ after the host part of an address",
+   "open": "ok",
+   "findings": [],
+   "sha256": "140309e68a15a759c9c566cb7e1042cf5363de90899f20f4338974e1a77f3c95",
+   "parts": []
+  },
+  {
+   "file": "valid/attachment-url-without-host.eh3d",
+   "description": "An address without a host",
+   "open": "ok",
+   "findings": [],
+   "sha256": "aa9cda83a02409b06dbb01644ac2e2728fccebb2eace89e2e7fbd552b0bc20d9",
+   "parts": []
+  },
+  {
+   "file": "valid/attachment-url-longest.eh3d",
+   "description": "An address of 2048 bytes",
+   "open": "ok",
+   "findings": [],
+   "sha256": "8a4ff5e5bf79cc7a8f190a6133cc351ba69e0398e40d224175c403ed19954e29",
+   "parts": []
+  },
+  {
+   "file": "invalid/attachment-url-too-long.eh3d",
+   "description": "An address of 2049 bytes and 1035 characters",
+   "open": "ok",
+   "findings": [
+    [
+     "EH3D-PKG-015",
+     "attachments"
+    ]
+   ],
+   "sha256": "20b531f6ce2fcef340f937e15da188dc92cec03a0233e3dcc7517bfcfdad0971",
+   "parts": [
+    "shared"
+   ]
+  },
+  {
+   "file": "invalid/attachment-inside-url-with-user.eh3d",
+   "description": "A file inside with a user in its address",
+   "open": "ok",
+   "findings": [
+    [
+     "EH3D-PKG-015",
+     "attachments"
+    ]
+   ],
+   "sha256": "d20b624a1eb3db1d9f35505d2dbb021b58823c27859dbedf20d05910394803cd",
+   "parts": [
+    "shared"
+   ]
+  },
+  {
+   "file": "invalid/production-operator-line-feed.eh3d",
+   "description": "An operator with a line feed at the end",
+   "open": "ok",
+   "findings": [
+    [
+     "EH3D-PKG-015",
+     "production"
+    ]
+   ],
+   "sha256": "0e318f1b728adcfb9ab232213d0f254566446d2b271e03244e2d8e88cad7e668",
+   "parts": [
+    "manufacture"
+   ]
+  },
+  {
+   "file": "valid/encryption-smallest-cost.eh3d",
+   "description": "The smallest cost of the key derivation",
+   "open": "ok",
+   "findings": [],
+   "sha256": "35c587d2dd6c78518061f44e80425e7f8b3c65e953309160867e17790a2306a1",
+   "parts": []
+  },
+  {
+   "file": "valid/encryption-largest-cost.eh3d",
+   "description": "The largest cost of the key derivation",
+   "open": "ok",
+   "findings": [],
+   "sha256": "a365ee3f5e09d268da03f0b0508f45693db54389458eedc998894ee6a110e9c9",
+   "parts": []
+  },
+  {
+   "file": "valid/encryption-unknown-algorithm.eh3d",
+   "description": "Another algorithm",
+   "open": "ok",
+   "findings": [
+    [
+     "EH3D-PKG-031",
+     "cad"
+    ]
+   ],
+   "sha256": "a307cf6aac3cfed8f9ebacd57525dd6f2384e6e41cd549cb6055e92661a38934",
+   "parts": [
+    "encryption"
+   ]
+  },
+  {
+   "file": "valid/encryption-without-parameters.eh3d",
+   "description": "No parameters",
+   "open": "ok",
+   "findings": [
+    [
+     "EH3D-PKG-031",
+     "cad"
+    ]
+   ],
+   "sha256": "b0aaa0eeff75e25cc974b80f57eb4bbdf31c1d3c4c96e7dbc4910ce4fdcecf62",
+   "parts": [
+    "encryption"
+   ]
+  },
+  {
+   "file": "valid/encryption-unknown-derivation.eh3d",
+   "description": "Another key derivation",
+   "open": "ok",
+   "findings": [
+    [
+     "EH3D-PKG-031",
+     "cad"
+    ]
+   ],
+   "sha256": "95d7f1cb81a13b2f1794471a23b1bf8b776a012e1829536522d09d0e58b6869d",
+   "parts": [
+    "encryption"
+   ]
+  },
+  {
+   "file": "valid/encryption-memory-too-small.eh3d",
+   "description": "Less than 8 KiB of memory for each lane",
+   "open": "ok",
+   "findings": [
+    [
+     "EH3D-PKG-031",
+     "cad"
+    ]
+   ],
+   "sha256": "e28630b4fd070a15f99132ad6cc61ab281c7ce4256c1d5a7bd526e6aa6eeedc0",
+   "parts": [
+    "encryption"
+   ]
+  },
+  {
+   "file": "valid/encryption-memory-too-large.eh3d",
+   "description": "More than 1 GiB of memory",
+   "open": "ok",
+   "findings": [
+    [
+     "EH3D-PKG-031",
+     "cad"
+    ]
+   ],
+   "sha256": "ccd836c9bd326ee14e5553908fe9d11964eeb6af21a2df606911d8fbfb1d2832",
+   "parts": [
+    "encryption"
+   ]
+  },
+  {
+   "file": "valid/encryption-work-too-large.eh3d",
+   "description": "More than 4 GiB of memory times passes",
+   "open": "ok",
+   "findings": [
+    [
+     "EH3D-PKG-031",
+     "cad"
+    ]
+   ],
+   "sha256": "4f891b144ce1482a064b6bf468e8a71bbadf45e7909d1eaece02053389ed2a93",
+   "parts": [
+    "encryption"
+   ]
+  },
+  {
+   "file": "valid/encryption-no-passes.eh3d",
+   "description": "No passes",
+   "open": "ok",
+   "findings": [
+    [
+     "EH3D-PKG-031",
+     "cad"
+    ]
+   ],
+   "sha256": "46f92ce8f761c73ddefec9e03c0695d31825c37a7ec346bdd0e69b9f0d783483",
+   "parts": [
+    "encryption"
+   ]
+  },
+  {
+   "file": "valid/encryption-too-many-lanes.eh3d",
+   "description": "17 lanes",
+   "open": "ok",
+   "findings": [
+    [
+     "EH3D-PKG-031",
+     "cad"
+    ]
+   ],
+   "sha256": "fb7fbaf9332e12cd051fb308d71012bee976ce424fe556a770063242404b4183",
+   "parts": [
+    "encryption"
+   ]
+  },
+  {
+   "file": "valid/encryption-cost-as-text.eh3d",
+   "description": "A cost that is a text",
+   "open": "ok",
+   "findings": [
+    [
+     "EH3D-PKG-031",
+     "cad"
+    ]
+   ],
+   "sha256": "8d86de7070e2131efe4296de930256a1574984b389139e0427d8d229173ad93e",
+   "parts": [
+    "encryption"
+   ]
+  },
+  {
+   "file": "valid/encryption-salt-not-digits.eh3d",
+   "description": "A salt that is not hexadecimal",
+   "open": "ok",
+   "findings": [
+    [
+     "EH3D-PKG-031",
+     "cad"
+    ]
+   ],
+   "sha256": "888d39350973d3d5e938d8f2bffb3b1231aee5af81d4e78a015eaa2a6e9a03ed",
+   "parts": [
+    "encryption"
+   ]
+  },
+  {
+   "file": "valid/encryption-salt-upper-case.eh3d",
+   "description": "A salt in upper case",
+   "open": "ok",
+   "findings": [
+    [
+     "EH3D-PKG-031",
+     "cad"
+    ]
+   ],
+   "sha256": "fd08961b6f84d0936f96e8ecf152c933927621bce4e5624cf7505d5849165eb5",
+   "parts": [
+    "encryption"
+   ]
+  },
+  {
+   "file": "valid/encrypted-file-too-short.eh3d",
+   "description": "An encrypted file of 40 bytes",
+   "open": "ok",
+   "findings": [
+    [
+     "EH3D-PKG-031",
+     "cad"
+    ]
+   ],
+   "sha256": "37c8e64f61a0e4ecc1a28c269027186d9ca77c53bfd9cb9c5225920211842b8f",
+   "parts": [
+    "encryption"
+   ]
+  },
+  {
+   "file": "valid/encrypted-file-other-version.eh3d",
+   "description": "An encrypted file that does not start with 01",
+   "open": "ok",
+   "findings": [
+    [
+     "EH3D-PKG-031",
+     "cad"
+    ]
+   ],
+   "sha256": "a8e8909c3344f72bde81f9e28d5f3f491ddcdad15b5e8d9c6eae180c669b9437",
+   "parts": [
+    "encryption"
+   ]
+  },
+  {
    "file": "invalid/data-after-end.eh3d",
    "description": "Bytes after the end record",
    "open": "EH3D-PKG-007",

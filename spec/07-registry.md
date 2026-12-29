@@ -47,7 +47,7 @@ A reader MUST accept an artifact name it does not know.
 
 ## 7.3 Version numbers
 
-See chapter 6. The words of `marked` in `common/release.json` are `code`, `cad` and `origin`. Diagnostic codes 001 to 030 are assigned (chapter 5); the next free code is 031.
+See chapter 6. The words of `marked` in `common/release.json` are `code`, `cad` and `origin`. Diagnostic codes 001 to 033 are assigned (chapter 5); the next free code is 034.
 
 The tables of 5.2, 7.1, 7.2 and 7.4 are also in `registry/registry.json`, for programs (chapter 11.4).
 

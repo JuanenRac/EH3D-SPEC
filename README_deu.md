@@ -18,7 +18,7 @@ Sprachen: [English](README.md) | [Español](README_spa.md) | **Deutsch** | [Fran
 | [`schemas/`](schemas/) | JSON-Schemas |
 | [`registry/`](registry/) | Namen und Codes für Programme (`registry.json`) |
 | [`vectors/`](vectors/) | Gültige und ungültige Dateien mit erwartetem Ergebnis (`vectors.json`); Schreibfälle (`writing.json`) |
-| [`tools/`](tools/) | Vektorgenerator und Prüfprogramm (Python 3, nur Standardbibliothek) |
+| [`tools/`](tools/) | Vektorgenerator, Prüfprogramm und ein kleines Schreibprogramm (Python 3, nur Standardbibliothek) |
 
 ## Verwendung
 
@@ -26,11 +26,20 @@ Sprachen: [English](README.md) | [Español](README_spa.md) | **Deutsch** | [Fran
 py -3 tools/validate.py project.eh3d
 py -3 tools/make_vectors.py
 py -3 tests/test_validate.py
+py -3 tools/make_registry.py
+py -3 tools/compare_reader.py path/to/eh3d-project
+py -3 tools/compare_writer.py path/to/a-writer
 ```
 
-Das Prüfprogramm endet mit `VERIFY=PASS` (Rückgabe 0) oder `VERIFY=FAIL` (Rückgabe 2). Es entschlüsselt keine Zweige und bewertet den Inhalt der Programmdateien nicht.
+Die letzten beiden Befehle lassen alle Vektoren oder alle Schreibfälle durch ein Programm laufen und zeigen die Unterschiede.
 
-`vectors/encryption.json` enthält die bekannten Ergebnisse der Verschlüsselung eines Zweigs (Kapitel 4.2).
+Das Prüfprogramm endet mit `VERIFY=PASS` (Rückgabe 0) oder `VERIFY=FAIL` (Rückgabe 2); `--json` gibt die Antwort an ein Programm. Es entschlüsselt keine Zweige und bewertet den Inhalt der Programmdateien nicht.
+
+`vectors/encryption.json` enthält die bekannten Ergebnisse der Verschlüsselung eines Zweigs (Kapitel 4.2) und `vectors/signatures.json` die Signaturen, die eine Prüfung annehmen oder ablehnen muss (Kapitel 4.1).
+
+## Konformität
+
+Ein Leseprogramm ist konform, wenn es für jeden Eintrag von `vectors/vectors.json`, dessen Teile (`parts`) es unterstützt, die Datei mit dem Code in `open` ablehnt oder sie öffnet (`"ok"`) und die aufgeführten Befunde meldet. `options` nennt den öffentlichen Schlüssel und die verlangten Signaturen. Hat eine Datei nur einen Fehler, steht der Code fest; weitere Befunde darf ein Leseprogramm nur melden, wenn die Spezifikation sie verlangt. Ein Schreibprogramm ist konform, wenn es in jedem Fall von `vectors/writing.json` das erwartete Projekt liefert oder mit dem erwarteten Code ablehnt. Einzelheiten stehen in Kapitel 11.
 
 ## Projektstand
 
@@ -39,6 +48,7 @@ Das Prüfprogramm endet mit `VERIFY=PASS` (Rückgabe 0) oder `VERIFY=FAIL` (Rüc
 | Spezifikation 1.2 | 🟡 |
 | Schemas | 🟡 |
 | Konformitätsvektoren | 🟢 |
+| Schreibfälle | 🟢 |
 | Prüfprogramm | 🟢 |
 | Vektoren für Verschlüsselung | 🟢 |
 

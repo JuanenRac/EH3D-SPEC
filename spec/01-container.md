@@ -22,7 +22,7 @@ A project is one file whose name ends in `.eh3d` (a reader SHOULD compare the ex
 ### Structure
 
 1. The archive MUST end with the end-of-central-directory record; no byte may follow it (`007`).
-2. The archive MUST NOT be split over several disks (`007`) and MUST NOT use ZIP64 records or extra fields (`005`).
+2. The archive MUST NOT be split over several disks (`007`) and MUST NOT use ZIP64 records or extra fields (`005`). The extra field of an entry (tag 1) is looked for in the central directory and in the local header; a reader takes each of the two as a list of blocks of a tag, a length and that many bytes, and fewer than four bytes left at the end are no block.
 3. The central directory MUST be where the end record says, MUST hold exactly the number of records it announces and MUST leave no spare bytes (`007`).
 4. Every local header offset MUST be before the central directory (`007`).
 
@@ -34,6 +34,7 @@ A project is one file whose name ends in `.eh3d` (a reader SHOULD compare the ex
 4. An entry MUST NOT be a symbolic link, a device or another special file (Unix host, file type other than regular or directory) (`003`), and MUST NOT be a directory entry (name ending in `/`, or directory attribute) (`004`).
 5. A name MUST NOT appear twice, comparing names after Unicode NFC and lower-casing (`002`). Lower-casing is the full mapping of the Unicode Standard, the same in every language of the computer.
 6. The name in the local header of an entry MUST be, byte for byte, the name in its central directory record (`007`).
+7. The compressed data of an entry ends with the last byte of its deflate stream, and the compressed size counts nothing else. Bytes after the stream but inside that size are no part of the project: a reader MUST NOT use them, and since 1.2 they are the **warning** `033`, which names what the finding of 1.5 names, and nothing for `project.json` and `integrity.json`. A writer MUST NOT write them, and leaves them out of an entry that it copies: the content of the entry stays the same. The unused bits of the last byte of the stream are not judged.
 
 (Informative.) A reader takes the size, the method and the CRC of an entry from the central directory. Since 1.1 the method, the flags, the CRC and the sizes of the local header are compared too (1.4); a ZIP writer gives both the same values. Extra fields other than ZIP64 and the comment are not interpreted. The end record that rule 1 names is the last one whose comment length reaches exactly the end of the file: bytes inside a comment that look like another end record, or like another central directory, are not one. Chapter 4.5 says what nothing covers.
 
@@ -68,6 +69,11 @@ These rules make a 1.1 reader refuse, or report, files that no conforming writer
 1. The method, the general purpose flags, the CRC and the two sizes of a local header MUST be those of the central directory record (`007`). With the data descriptor (bit 3) the CRC and both sizes of the local header are all zero, or all those of the central record, and the descriptor that follows the data (32 bit values, with or without its signature `PK\x07\x08`) states those of the central record (`007`).
 2. The local records of two entries (header, name, extra field, data and descriptor) MUST NOT overlap, and none may reach into the central directory (`007`).
 3. In every JSON record of this specification a reader MUST treat as invalid: a member name twice in one object, an escape that is half of a surrogate pair, a number that overflows an IEEE 754 double, and nesting deeper than 128 levels (the outermost object or array is level 1). The code is the one the record already has for being invalid (`015`; `010` for `integrity.json`; `021` for the `signature.json` of a lot). The audit log is a history and is not judged.
+
+Version 1.2 writes down two things that follow from the rules of 1.1:
+
+4. A JSON record that starts with a byte order mark (`EF BB BF`) is invalid, with the code of rule 3. A reader MUST NOT remove the mark and go on. (Informative: some text decoders remove it without saying so, for example `TextDecoder` of a browser unless `ignoreBOM` is set.)
+5. The patterns of the schemas are those of ECMA-262 without flags for lines: `$` is only the end of the text. A text with a line feed after what the pattern allows does not fit. (Informative: in Python and in Perl `$` also matches before a last line feed.)
 
 ## 1.5 Names that every system can hold (version 1.2)
 

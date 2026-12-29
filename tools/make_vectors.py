@@ -51,8 +51,8 @@ def zip_bytes(entries, change=None, count=None, tail=b""):
         header = struct.pack("<5H3I", 20, own["flags"], own["method"], 0, 0x0021, own["crc"], own["packed_size"],
                              own["size"])
         offset = len(body)
-        local = item.get("local_name", raw)
-        body += b"PK\x03\x04" + header + struct.pack("<2H", len(local), 0) + local + packed
+        local, spare = item.get("local_name", raw), item.get("local_extra", b"")
+        body += b"PK\x03\x04" + header + struct.pack("<2H", len(local), len(spare)) + local + spare + packed
         body += item.get("descriptor", b"")
         directory += b"PK\x01\x02" + struct.pack("<H", 0x0314) + common
         directory += struct.pack("<5H2I", len(raw), len(item["extra"]), 0, 0, 0, item["external"], offset)
@@ -597,7 +597,202 @@ def password_cases():
         if not opens:
             case["code"] = "EH3D-PKG-023"
         cases.append(case)
+    # the right password over files that nothing opens
+    stored = bytes.fromhex(cases[1]["stored"])
+    for name, changed in (("file-too-short", stored[:40]), ("file-of-another-version", b"\x02" + stored[1:])):
+        cases.append(dict(cases[1], name=name, stored=changed.hex(), opens=False, code="EH3D-PKG-023"))
     return cases
+
+
+def altered_signature(kind, message, public=None):
+    """A signature that verifiers judge differently (chapter 4.1); only a strict one gives the same answer always."""
+    public = public or PUBLIC
+    secret = ed25519.secret_scalar(SEED)
+    # any number does for r: the vectors have to be the same bytes every time
+    r = int.from_bytes(bytes(range(32)), "little") % ed25519.L
+    if kind == "s-not-reduced":
+        good = ed25519.sign(SEED, message)
+        return good[:32] + (int.from_bytes(good[32:], "little") + ed25519.L).to_bytes(32, "little")
+    if kind == "r-small-order":
+        point, r = NEUTRAL, 0
+    elif kind == "r-not-canonical":
+        point, r = NEUTRAL_AGAIN, 0
+    elif kind == "needs-cofactor":
+        point = ed25519.multiple_plus(r, ed25519.point_of_order_8())
+    else:
+        point = ed25519.multiple_plus(r)
+    k = ed25519.challenge(point, public, message)
+    return point + ((r + k * secret) % ed25519.L).to_bytes(32, "little")
+
+
+# the neutral point, and another writing of it with a coordinate that is not below the prime of the field
+NEUTRAL = (1).to_bytes(32, "little")
+NEUTRAL_AGAIN = (ed25519.P + 1).to_bytes(32, "little")
+
+
+def signature_cases():
+    """The cases of vectors/signatures.json: key, message, signature and the answer of chapter 4.1."""
+    message = b"synthetic message\n"
+    torsion = ed25519.point_of_order_8()
+    mixed = ed25519.multiple_plus(ed25519.secret_scalar(SEED), torsion)
+
+    def with_challenge(public, multiple):
+        """A message whose challenge under `public` is a multiple of 8, or is not."""
+        point = altered_signature("plain", message)[:32]
+        return next(text for text in (b"synthetic message %d\n" % number for number in itertools.count())
+                    if (ed25519.challenge(point, public, text) % 8 == 0) == multiple)
+
+    # with the neutral point as key, or one of order 8 and a challenge that is a multiple of 8, R = [S]B is enough
+    r = 5
+    alone = ed25519.multiple_plus(r) + r.to_bytes(32, "little")
+    low = next(text for text in (b"synthetic message %d\n" % number for number in itertools.count())
+               if ed25519.challenge(alone[:32], torsion, text) % 8 == 0)
+    whole, part = with_challenge(mixed, True), with_challenge(mixed, False)
+    good = ed25519.sign(SEED, message)
+    rows = [("good", "A normal signature", PUBLIC, message, good, True),
+            ("other-message", "The message was changed", PUBLIC, message + b"x", good, False)]
+    rows += [(name, description, PUBLIC, message, altered_signature(name, message), False) for name, description in (
+        ("s-not-reduced", "S plus the order of the group"),
+        ("r-small-order", "R is the neutral point"),
+        ("r-not-canonical", "R is the neutral point with a coordinate that is not below the prime"),
+        ("needs-cofactor", "R has a part of order 8: only the equation with the cofactor holds"))]
+    rows += [("key-neutral", "The key is the neutral point", NEUTRAL, message, alone, False),
+             ("key-order-8", "The key is a point of order 8", torsion, low, alone, False),
+             ("key-not-canonical", "The key has a coordinate that is not below the prime", NEUTRAL_AGAIN, message, alone,
+              False),
+             ("key-mixed-order", "The key has a part of order 8 that this message cancels: both equations hold", mixed,
+              whole, altered_signature("plain", whole, mixed), True),
+             ("key-mixed-order-needs-cofactor", "The same key, and only the equation with the cofactor holds", mixed,
+              part, altered_signature("plain", part, mixed), False)]
+    return [{"name": name, "description": description, "public_key": public.hex(), "message": text.hex(),
+             "signature": signature.hex(), "valid": valid} for name, description, public, text, signature, valid in rows]
+
+
+GOOD_COST = {"kdf": "argon2id-v19", "m": 65536, "t": 3, "p": 1, "salt": "0" * 32}
+
+
+def encryption_records():
+    """The cases `record_cases` of encryption.json: (name, description, record, whether a password can open it)."""
+    def record(algorithm="xchacha20-poly1305", **changes):
+        return {"algorithm": algorithm, "key_id": "test", "parameters": dict(GOOD_COST, **changes)}
+
+    bare = record()
+    del bare["parameters"]
+    yield "encryption-smallest-cost", "The smallest cost of the key derivation", record(m=16, t=1, p=2), True
+    yield "encryption-largest-cost", "The largest cost of the key derivation", record(m=1048576, t=4, p=16), True
+    yield "encryption-unknown-algorithm", "Another algorithm", record("later"), False
+    yield "encryption-without-parameters", "No parameters", bare, False
+    yield "encryption-unknown-derivation", "Another key derivation", record(kdf="later"), False
+    yield "encryption-memory-too-small", "Less than 8 KiB of memory for each lane", record(m=15, p=2), False
+    yield "encryption-memory-too-large", "More than 1 GiB of memory", record(m=1048577, t=1), False
+    yield "encryption-work-too-large", "More than 4 GiB of memory times passes", record(m=1048576, t=5), False
+    yield "encryption-no-passes", "No passes", record(t=0), False
+    yield "encryption-too-many-lanes", "17 lanes", record(p=17), False
+    yield "encryption-cost-as-text", "A cost that is a text", record(m="65536"), False
+    yield "encryption-salt-not-digits", "A salt that is not hexadecimal", record(salt="zz"), False
+    yield "encryption-salt-upper-case", "A salt in upper case", record(salt="AB" * 16), False
+
+
+def record_cases():
+    cases = []
+    for name, description, record, opens in encryption_records():
+        case = {"name": name, "description": description, "encryption": record, "accepted": opens}
+        if not opens:
+            case["code"] = "EH3D-PKG-015"
+        cases.append(case)
+    return cases
+
+
+def one_reading_vectors(ok, refused, finding):
+    """What two readers could take in two ways before version 1.2 said it."""
+    good = seal_entries(project())
+    yield refused("zip64-extra-local", "A ZIP64 extra field only in the local header", zip_bytes(good, change={
+        "project.json": {"local_extra": struct.pack("<2H2Q", 1, 16, 1, 1)}}), 5)
+    entries = seal_entries(project(extra={"x-a/a.txt": b"a\n"}))
+    for name, entry, branch in (("data-after-stream", "x-a/a.txt", "x-a"),
+                                ("data-after-stream-of-a-record", "project.json", None)):
+        yield ok(name, "Bytes after the end of the compressed data of %s" % entry, zip_bytes(entries, change={
+            entry: {"packed": deflate_stored(dict(entries)[entry]) + b"hidden" * 5}}), [["EH3D-PKG-033", branch]])
+
+    def marked(entry):
+        files = project({"cnc": {"files": {"a.txt": b"a\n"}}})
+        files[entry] = b"\xef\xbb\xbf" + files[entry]
+        return build(files)
+
+    yield refused("byte-order-mark-project", "A byte order mark before project.json", marked("project.json"), 15)
+    yield finding("byte-order-mark-branch", "A byte order mark before branch.json", marked("cnc/branch.json"),
+                  [(15, "cnc")])
+    entries = seal_entries(project())
+    entries[-1] = ("integrity.json", b"\xef\xbb\xbf" + entries[-1][1])
+    yield refused("byte-order-mark-integrity", "A byte order mark before integrity.json", zip_bytes(entries), 10)
+
+    def rounded(written, read):
+        """A record signed with the number `read`, in whose text the number is then `written`."""
+        files = project({"cnc": {"files": {"a.txt": b"a\n"}, "record": {"later": read}}}, sign=("cnc",))
+        before, after = b'"later":%d' % read, b'"later":' + written
+        files["cnc/branch.json"] = files["cnc/branch.json"].replace(before, after)
+        return build(files)
+
+    wrong = [(21, "cnc")]
+    yield ok("signed-integer-exact", "A signed record with the integer 2 to the 53rd", rounded(b"9007199254740992", 2 ** 53),
+             pubkey=True, require_signed=["cnc"])
+    yield ok("signed-number-with-a-point", "The same number written with a point, which is read as the nearest double",
+             rounded(b"9007199254740993.0", 2 ** 53), pubkey=True, require_signed=["cnc"])
+    yield finding("signed-integer-not-exact", "A signed record with an integer that no double holds",
+                  rounded(b"9007199254740993", 2 ** 53), wrong, pubkey=True)
+    yield finding("signed-integer-not-exact-long", "The same with an integer above 64 bits",
+                  rounded(b"36893488147419103233", 2 ** 65), wrong, pubkey=True)
+
+    for kind, description in (("s-not-reduced", "A signature whose S is not below the order of the group"),
+                              ("r-small-order", "A signature whose R is the neutral point"),
+                              ("r-not-canonical", "A signature whose R is not canonical"),
+                              ("needs-cofactor", "A signature that only the equation with the cofactor accepts")):
+        files = project({"cnc": {"files": {"a.txt": b"a\n"}}}, sign=("cnc",))
+        record = json.loads(files["cnc/branch.json"])
+        message = canonical.signing_message("eh3d-branch-signature-v1", record)
+        record["signature"]["value"] = altered_signature(kind, message).hex()
+        files["cnc/branch.json"] = js(record)
+        yield finding("signature-" + kind, description, build(files), wrong, pubkey=True)
+
+    def in_parts(first, second, digest=None):
+        digest = digest or canonical.sha256(first + second)
+        index = {"schema": 1, "attachments": [{"sha256": digest, "name": "note.txt", "size": len(first + second),
+                                               "kind": "text", "storage": "inside"}]}
+        return build(project({"attachments": {"files": {
+            "index.json": pretty(index), "blobs/%s/00000" % digest: first, "blobs/%s/00001" % digest: second}}}))
+
+    def link(url, digest=None):
+        index = {"schema": 1, "attachments": [{"sha256": digest or canonical.sha256(url.encode("utf-8")),
+                                               "name": "a.pdf", "kind": "pdf", "storage": "link", "url": url}]}
+        return build(project({"attachments": {"files": {"index.json": pretty(index)}}}))
+
+    other, wrong = [["EH3D-PKG-032", "attachments"]], [(15, "attachments")]
+    yield ok("attachment-in-parts", "An attachment in two parts", in_parts(b"synthetic ", b"attachment\n"))
+    yield ok("attachment-in-parts-other-content", "Two parts that together are not the content of the identifier",
+             in_parts(b"synthetic ", b"attachment\n", "1" * 64), other)
+    yield ok("attachment-link-other-identifier", "A link whose identifier is not the hash of its address",
+             link("https://example.com/a.pdf", "1" * 64), other)
+    yield ok("attachment-url-with-at-later", "An @ after the host part of an address",
+             link("https://example.com?x=@"))
+    yield ok("attachment-url-without-host", "An address without a host", link("https:///a.pdf"))
+    longest = "https://example.com/" + "\u00f1" * 1014
+    yield ok("attachment-url-longest", "An address of 2048 bytes", link(longest))
+    yield finding("attachment-url-too-long", "An address of 2049 bytes and 1035 characters", link(longest + "a"), wrong)
+    yield finding("attachment-inside-url-with-user", "A file inside with a user in its address",
+                  attachment_index(url="https://user@example.com/a"), wrong)
+    yield finding("production-operator-line-feed", "An operator with a line feed at the end", build(project(
+        {"production": production_branch(operator="OP-07\n")})), [(15, "production")])
+
+    def hidden(record, content=b"\x01" + bytes(40)):
+        return build(project({"cad": {"files": {"a.bin": content}, "record": {"encryption": record}}}))
+
+    closed = [["EH3D-PKG-031", "cad"]]
+    for name, description, record, opens in encryption_records():
+        yield ok(name, description, hidden(record), [] if opens else closed)
+    record = {"algorithm": "xchacha20-poly1305", "key_id": "test", "parameters": GOOD_COST}
+    yield ok("encrypted-file-too-short", "An encrypted file of 40 bytes", hidden(record, b"\x01" + bytes(39)), closed)
+    yield ok("encrypted-file-other-version", "An encrypted file that does not start with 01",
+             hidden(record, b"\x02" + bytes(40)), closed)
 
 
 def png(size=0):
@@ -948,6 +1143,7 @@ def vectors():
     yield from export_vectors(ok, finding)
     yield from strict_vectors(ok, refused, finding)
     yield from later_vectors(ok, finding)
+    yield from one_reading_vectors(ok, refused, finding)
 
     good = seal_entries(base)
     yield refused("data-after-end", "Bytes after the end record", zip_bytes(good, tail=b"x"), 7)
@@ -1255,8 +1451,11 @@ def main():
         json.dump({"specification": "1.2", "vectors": listing}, handle, indent=1)
         handle.write("\n")
     with open(os.path.join(ROOT, "encryption.json"), "w", encoding="utf-8", newline="\n") as handle:
-        json.dump({"specification": "1.2", "cases": encryption_cases(), "password_cases": password_cases()},
-                  handle, indent=1)
+        json.dump({"specification": "1.2", "cases": encryption_cases(), "password_cases": password_cases(),
+                   "record_cases": record_cases()}, handle, indent=1)
+        handle.write("\n")
+    with open(os.path.join(ROOT, "signatures.json"), "w", encoding="utf-8", newline="\n") as handle:
+        json.dump({"specification": "1.2", "cases": signature_cases()}, handle, indent=1)
         handle.write("\n")
     files, cases = writing_files()
     for path, blob in files.items():

@@ -43,7 +43,7 @@ The last two run every vector, or every case of writing, through an implementati
 
 The validator ends with `VERIFY=PASS` (exit 0) or `VERIFY=FAIL` (exit 2); `--json` gives the answer to a program. It does not decrypt branches and does not judge the content of program files.
 
-`vectors/encryption.json` holds the known answers of the encryption of a branch (chapter 4.2).
+`vectors/encryption.json` holds the known answers of the encryption of a branch (chapter 4.2) and `vectors/signatures.json` the signatures that a verifier must accept or refuse (chapter 4.1).
 
 ## Conformance
 

@@ -27,7 +27,7 @@ A reader MUST enforce the size limits on the announced sizes before decompressin
 
 ## 5.2 Codes
 
-A code never changes its meaning. A code is never reused. All are errors except `019`, `027`, `028`, `029` and `030`, which are warnings: they never make a file fail.
+A code never changes its meaning. A code is never reused. All are errors except `019` and `027` to `033`, which are warnings: they never make a file fail.
 
 | Code | Title | When |
 | --- | --- | --- |
@@ -35,7 +35,7 @@ A code never changes its meaning. A code is never reused. All are errors except 
 | `EH3D-PKG-002` | Duplicate entry name | Also differing only in case or normalisation |
 | `EH3D-PKG-003` | Link, device or special entry | |
 | `EH3D-PKG-004` | Explicit directory entry | |
-| `EH3D-PKG-005` | ZIP64 records not allowed | |
+| `EH3D-PKG-005` | ZIP64 records not allowed | Also a ZIP64 extra field in a local header |
 | `EH3D-PKG-006` | Encrypted entry or compression method not allowed | |
 | `EH3D-PKG-007` | Damaged archive | Also data after the end, several disks, CRC or size mismatch, a local header or data descriptor that differs, entries that overlap |
 | `EH3D-PKG-008` | General-purpose flags not allowed | |
@@ -61,6 +61,9 @@ A code never changes its meaning. A code is never reused. All are errors except 
 | `EH3D-PKG-028` | Records of manufacture that do not agree | Warning, since 1.2 (10.8) |
 | `EH3D-PKG-029` | Extensions are not those the project signature names | Warning, since 1.2 (4.7) |
 | `EH3D-PKG-030` | Preview that cannot be used | Warning, since 1.2 (3.1) |
+| `EH3D-PKG-031` | Encryption that this version cannot open | Warning, since 1.2 (4.2); to decrypt it is refused with `015` |
+| `EH3D-PKG-032` | Attachment whose identifier is not that of its content or address | Warning, since 1.2 (3.4); to hand it over it is refused with `015` |
+| `EH3D-PKG-033` | Bytes after the end of the compressed data of an entry | Warning, since 1.2 (1.2) |
 
 ## 5.3 Refusals and findings
 

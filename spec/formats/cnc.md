@@ -253,7 +253,15 @@ The cycle that measures a part that is already on the table. It is off by defaul
 
 The host is `localhost` or a loopback, private or link-local address (IPv6 unique-local included). Another address, or a name, is accepted only with `klipper.allow_non_local` on, and a name is then looked up while the file is read. Unspecified, multicast and broadcast addresses are never accepted. A refused host is reported and the default stays.
 
-`klipper.response_wait_ms` MUST NOT be shorter than `klipper.busy_limit_s`. Otherwise the file is reported and both return to their defaults.
+`klipper.response_wait_ms` MUST NOT be shorter than `klipper.busy_limit_s`: the two are times in different units, so the first number MUST be at least 1000 times the second. Otherwise the file is reported and both return to their defaults. A key that is not in the file counts with its default.
+
+| `klipper.response_wait_ms` | `klipper.busy_limit_s` | Result |
+| --- | --- | --- |
+| 14460000 | 14400 | taken |
+| 14400000 | 14400 | taken |
+| 14399999 | 14400 | reported |
+| 14400 | 14400 | reported |
+| 61000 | 60 | taken |
 
 Example:
 

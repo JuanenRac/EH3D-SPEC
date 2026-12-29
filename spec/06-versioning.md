@@ -68,6 +68,8 @@ A 1.0 file is a valid 1.1 file, except one that breaks a rule of chapter 1.4. No
 | `extension.json` in an extension | A file of the extension |
 | `format_version` 1.2.0 | Read (6.3) |
 
-A 1.1 file is a valid 1.2 file and nothing has to be migrated. 1.2 refuses nothing that 1.1 opened, and a file that passes in 1.1 passes in 1.2: the new findings `027` to `030` are warnings.
+A 1.1 file is a valid 1.2 file and nothing has to be migrated. What keeps the rules of 1.1 passes in 1.2: the new findings `027` to `033` are warnings.
+
+A file that already broke a written rule of 1.1, and that a reader let pass, may now get the code of that rule. No conforming writer makes one. `tools/validate.py` of 1.1 did not see: a ZIP64 extra field only in a local header (`005`, 1.2), an address of an attachment above 2048 bytes, or one of a file inside that has a user, white space or a control character (`015`, 3.4), and a line feed at the end of a text whose pattern does not allow it (`015`, 1.4). It refused one address that is right, with an `@` after the host part.
 
 A 1.1 writer that changes an extension and signs the project again leaves an old `extensions` list behind: a 1.2 reader reports `029` (4.7).

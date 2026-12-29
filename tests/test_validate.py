@@ -122,6 +122,8 @@ class Vectors(unittest.TestCase):
                         value = json.loads(archive.read(entry))
                         wrong = schema_check.errors(schema(name), value)
                         member = OF_SOMEBODY_ELSE.get((vector["file"], entry))
+                        if wrong and ["EH3D-PKG-031", "cad"] in vector["findings"] and entry == "cad/branch.json":
+                            member = "$.encryption"
                         if member:
                             self.assertEqual([error.split(":")[0] for error in wrong], [member], vector["file"])
                         else:
@@ -137,6 +139,11 @@ class Vectors(unittest.TestCase):
                             self.assertEqual(schema_check.errors(schema("audit-line"), json.loads(line)), [])
                             checked.add("audit-line")
         self.assertGreaterEqual(len(checked), 24)
+
+    def test_the_end_of_a_pattern_is_the_end_of_the_text(self):
+        shape = {"type": "string", "pattern": "^[a-z]+$"}
+        self.assertEqual(schema_check.errors(shape, "abc"), [])
+        self.assertEqual(schema_check.errors(shape, "abc\n"), ["$: pattern"])
 
     def test_every_schema_uses_only_checked_keywords(self):
         for path in glob.glob(os.path.join(ROOT, "schemas", "*.json")):
@@ -277,6 +284,77 @@ class Encryption(unittest.TestCase):
                     case["typed"], bytes.fromhex(case["salt"]), case["m"], case["t"], case["p"], case["branch"],
                     case["file"], bytes.fromhex(case["stored"]))
                 self.assertEqual(plain, bytes.fromhex(case["plain"]) if case["opens"] else None)
+
+
+    def test_records_are_accepted_or_refused_as_the_file_says(self):
+        with open(os.path.join(VECTORS, "encryption.json"), encoding="utf-8") as handle:
+            cases = json.load(handle)["record_cases"]
+        self.assertEqual(cases, make_vectors.record_cases())
+        shape = schema("branch")
+        beyond = set()
+        for case in cases:
+            with self.subTest(case["name"]):
+                fits = not schema_check.errors(shape["$defs"]["encryption"], case["encryption"], shape)
+                if case["accepted"]:
+                    branch_crypto.parameters(case["encryption"])
+                    self.assertTrue(fits)
+                else:
+                    self.assertEqual(case["code"], "EH3D-PKG-015")
+                    self.assertRaises(ValueError, branch_crypto.parameters, case["encryption"])
+                    if fits:
+                        beyond.add(case["name"])
+        # two numbers that are right apart and not together are more than a schema can say
+        self.assertEqual(beyond, {"encryption-memory-too-small", "encryption-work-too-large"})
+
+
+class Signatures(unittest.TestCase):
+    def test_every_case_has_the_answer_of_the_file(self):
+        with open(os.path.join(VECTORS, "signatures.json"), encoding="utf-8") as handle:
+            cases = json.load(handle)["cases"]
+        self.assertEqual(cases, make_vectors.signature_cases())
+        for case in cases:
+            with self.subTest(case["name"]):
+                public, message, signature = (bytes.fromhex(case[key]) for key in ("public_key", "message", "signature"))
+                self.assertEqual(ed25519.verify(public, message, signature), case["valid"])
+
+    def test_a_point_of_order_8(self):
+        point = ed25519.point_of_order_8()
+        for wrong in (point, make_vectors.NEUTRAL):
+            self.assertTrue(ed25519._small_order(ed25519._decompress(wrong)))
+        self.assertFalse(ed25519._small_order(ed25519._decompress(make_vectors.PUBLIC)))
+
+
+class Texts(unittest.TestCase):
+    """What the texts say twice, or in eight languages, agrees."""
+
+    def read(self, *parts):
+        with open(os.path.join(ROOT, *parts), encoding="utf-8") as handle:
+            return handle.read()
+
+    def test_the_readme_files_have_the_same_parts(self):
+        def shape(text):
+            sections = re.split("^## ", text, flags=re.M)[1:]
+            commands = re.search("```\n(.*?)```", text, re.S)[1]
+            status = next(part for part in sections if "\U0001f7e2" in part)
+            named = [set(re.findall("`(vectors/[a-z]+\\.json|--json|parts|options)`", part)) for part in sections]
+            return len(sections), commands, re.findall("[\U0001f7e1\U0001f7e2]", status), named
+
+        english = shape(self.read("README.md"))
+        for path in glob.glob(os.path.join(ROOT, "README_*.md")):
+            with self.subTest(os.path.basename(path)):
+                self.assertEqual(shape(self.read(path)), english)
+
+    def test_the_reference_reader_is_a_fixed_commit(self):
+        self.assertRegex(self.read("tools", "reader_ref.txt"), "\\A[0-9a-f]{40}\n\\Z")
+        workflow = self.read(".github", "workflows", "ci.yml")
+        self.assertIn("${READER_REF:-$(cat tools/reader_ref.txt)}", workflow)
+        self.assertNotIn("default: main", workflow)
+
+    def test_the_waiting_times_of_cnc_are_compared_in_one_unit(self):
+        rows = re.findall(r"^\| (\d+) \| (\d+) \| (taken|reported) \|$", self.read("spec", "formats", "cnc.md"), re.M)
+        self.assertGreaterEqual(len(rows), 4)
+        for wait, busy, result in rows:
+            self.assertEqual(result == "taken", int(wait) >= 1000 * int(busy), (wait, busy))
 
 
 class Hostile(unittest.TestCase):

@@ -8,6 +8,7 @@ known answers of vectors/encryption.json: it is slow, not constant time and only
 vectors, never for a real password.
 """
 import hashlib
+import re
 import struct
 import unicodedata
 
@@ -175,9 +176,36 @@ def associated_data(branch, name):
     return b"\0".join(part.encode("utf-8") for part in parts)
 
 
+def parameters(encryption):
+    """(salt, memory, passes, lanes) of the record of an encrypted branch.
+
+    ValueError when it is not one of this version, before anything is derived (chapter 4.2).
+    """
+    if encryption.get("algorithm") != "xchacha20-poly1305":
+        raise ValueError("unknown algorithm")
+    given = encryption.get("parameters")
+    if not isinstance(given, dict) or given.get("kdf") != "argon2id-v19":
+        raise ValueError("unknown key derivation")
+    memory, passes, lanes = cost = [given.get(key) for key in ("m", "t", "p")]
+    if any(type(value) is not int for value in cost):
+        raise ValueError("a cost that is not an integer")
+    if not (1 <= passes <= 16 and 1 <= lanes <= 16 and 8 * lanes <= memory <= 1024 * 1024
+            and memory * passes <= 4 * 1024 * 1024):
+        raise ValueError("a cost out of range")
+    salt = given.get("salt")
+    if not isinstance(salt, str) or not re.fullmatch("[0-9a-f]{32}", salt):
+        raise ValueError("the salt is not 32 hexadecimal digits")
+    return bytes.fromhex(salt), memory, passes, lanes
+
+
+def is_stored_file(stored):
+    """True when the bytes have the shape of an encrypted file: the version, a nonce and a tag."""
+    return len(stored) >= 41 and stored[0] == 1
+
+
 def open_file(key, branch, name, stored):
     """The clear bytes of one stored file, or None when the key or the file is wrong."""
-    if len(stored) < 41 or stored[0] != 1:
+    if not is_stored_file(stored):
         return None
     nonce, cipher = stored[1:25], stored[25:-16]
     plain = xchacha20_poly1305(key, nonce, cipher, associated_data(branch, name))[:len(cipher)]

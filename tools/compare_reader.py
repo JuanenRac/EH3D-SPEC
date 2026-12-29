@@ -5,7 +5,7 @@
 
 usage: compare_reader.py PATH_TO_eh3d-project [PART[,PART]]
 
-The parts are those of chapter 11.1 (core, shared, manufacture, signatures). With them only the
+The parts are those of chapter 11.1 (core, shared, manufacture, signatures, encryption). With them only the
 vectors that need nothing else are run; without them, all.
 The program must take `verify FILE [options]` as the reference command line does.
 Exit 0 when everything agrees, 2 when not or on a usage error.

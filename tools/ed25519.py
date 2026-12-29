@@ -82,6 +82,33 @@ def _expand(seed):
     return a, h[32:]
 
 
+def secret_scalar(seed):
+    return _expand(seed)[0]
+
+
+def challenge(big_r, pub, message):
+    return int.from_bytes(hashlib.sha512(big_r + pub + message).digest(), "little") % L
+
+
+def multiple_plus(n, encoded=None):
+    """The point n times the base point, plus another one when it is given, encoded."""
+    point = _mul(n, G)
+    return _compress(point if encoded is None else _add(point, _decompress(encoded)))
+
+
+def point_of_order_8():
+    """The first point of order 8 that is found going up; its three doublings give the neutral point."""
+    for y in range(2, 100):
+        point = _decompress(y.to_bytes(32, "little"))
+        if point is None:
+            continue
+        point = _mul(L, point)
+        x, y4, z, _ = _mul(4, point)
+        if x % P or (y4 - z) % P:
+            return _compress(point)
+    raise ValueError("none")
+
+
 def public_key(seed):
     return _compress(_mul(_expand(seed)[0], G))
 
@@ -91,12 +118,12 @@ def sign(seed, message):
     pub = _compress(_mul(a, G))
     r = int.from_bytes(hashlib.sha512(prefix + message).digest(), "little") % L
     big_r = _compress(_mul(r, G))
-    k = int.from_bytes(hashlib.sha512(big_r + pub + message).digest(), "little") % L
+    k = challenge(big_r, pub, message)
     return big_r + ((r + k * a) % L).to_bytes(32, "little")
 
 
 def verify(pub, message, signature):
-    """Strict verification: canonical S, no small order key or R."""
+    """The verification of chapter 4.1: S below L, canonical points of no small order, equation without cofactor."""
     if len(pub) != 32 or len(signature) != 64:
         return False
     a = _decompress(pub)
@@ -104,6 +131,6 @@ def verify(pub, message, signature):
     s = int.from_bytes(signature[32:], "little")
     if a is None or r is None or s >= L or _small_order(a) or _small_order(r):
         return False
-    k = int.from_bytes(hashlib.sha512(signature[:32] + pub + message).digest(), "little") % L
+    k = challenge(signature[:32], pub, message)
     minus_a = (P - a[0], a[1], a[2], P - a[3])
     return _compress(_add(_mul(s, G), _mul(k, minus_a))) == signature[:32]

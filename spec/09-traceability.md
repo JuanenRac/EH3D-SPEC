@@ -8,7 +8,7 @@ Each rule of the specification that a file can break, or that says a file must o
 | --- | --- | --- |
 | Nothing after the end record; a whole archive | `007` | `data-after-end`, `truncated`, `comment-with-a-second-directory` |
 | Not split over disks | `007` | `several-disks` |
-| No ZIP64 | `005` | `zip64-extra`, `zip64-locator` |
+| No ZIP64 | `005` | `zip64-extra`, `zip64-extra-local`, `zip64-locator` |
 | Central directory where the end record says, no spare bytes | `007` | `spare-bytes-in-directory` |
 
 ## 1.2 Entries
@@ -22,6 +22,7 @@ Each rule of the specification that a file can break, or that says a file must o
 | No directory entry | `004` | `directory-entry`, `directory-attribute` |
 | No name twice | `002` | `duplicate-name`, `duplicate-name-not-ascii` |
 | Local header name | `007` | `local-name-mismatch` |
+| Nothing after the compressed data (version 1.2) | `033` | `data-after-stream`, `data-after-stream-of-a-record` |
 | Name rules | `001` | `parent-path`, `backslash`, `reserved-name`, `reserved-superscript`, `trailing-dot`, `trailing-space`, `name-not-nfc`, `name-too-long`, `colon`, `control-character`, `empty-part`, `leading-slash` |
 
 ## 1.3 Canonical JSON
@@ -62,7 +63,9 @@ Each rule of the specification that a file can break, or that says a file must o
 | `common/meta/meta.json` | `015` | `meta-and-documents`, `bad-meta`, `meta-bad-license`, `meta-bad-url`, `meta-tags-not-a-list`, `meta-revision-not-text`, `meta-schema-not-integer` |
 | Document index | `015` | `bad-document-index`, `plain-text-title`, `translation-same-language`, `translation-of-itself`, `translation-without-lang`, `newer-document-kind-and-language`, `document-kind-mismatch`, `document-listed-twice`, `document-index-not-a-list`, `document-kind-empty` |
 | Import report | `015` | `origin-report`, `bad-origin-report`, `report-reason-not-text` |
-| Attachments | `015` | `attachments`, `attachments-without-index`, `attachments-without-schema`, `attachments-newer-schema`, `danger-not-a-text`, `attachment-url-with-user`, `attachment-size-differs`, `component-two-names`, `component-not-an-object`, `attachment-inside-bad-url` |
+| Attachments | `015` | `attachments`, `attachment-in-parts`, `attachments-without-index`, `attachments-without-schema`, `attachments-newer-schema`, `danger-not-a-text`, `attachment-url-with-user`, `attachment-size-differs`, `component-two-names`, `component-not-an-object`, `attachment-inside-bad-url` |
+| Address of an attachment | `015` | `attachment-url-longest`, `attachment-url-too-long`, `attachment-url-with-at-later`, `attachment-url-without-host`, `attachment-inside-url-with-user` |
+| Identifier of an attachment (version 1.2) | `032` | `attachment-in-parts-other-content`, `attachment-link-other-identifier` |
 | Job of `manufacturing` | - | `manufacturing-job` |
 | Program record | - | `program-record` |
 | Outline of a board with cutouts and keep-outs (`outline2d` version 2) | - | `outline-with-cutouts` |
@@ -74,10 +77,14 @@ Each rule of the specification that a file can break, or that says a file must o
 | Signatures that verify, and without the key | - | `signed`, `signed-without-key`, `signed-newer-members` |
 | A signature that does not verify | `021` | `broken-signature`, `signature-value-upper-case`, `project-signature-stale-index` |
 | A required signature | `022` | `signature-required`, `project-signature-required`, `signature-required-key-unknown`, `unknown-algorithm-required` |
+| The four conditions of the verification (also `vectors/signatures.json`) | `021` | `signature-s-not-reduced`, `signature-r-small-order`, `signature-r-not-canonical`, `signature-needs-cofactor` |
+| An integer that no double holds, in a signed record | `021` | `signed-integer-exact`, `signed-number-with-a-point`, `signed-integer-not-exact`, `signed-integer-not-exact-long` |
 | Unknown algorithm is not judged | - | `unknown-signature-algorithm` |
 | What the project signature covers | - | `project-signature-scope` |
 | An encrypted branch opens without its key | - | `encrypted-branch` |
 | The encryption itself (`vectors/encryption.json`) | - | `encrypted-known-password` |
+| Record of the encryption (also `record_cases` of `vectors/encryption.json`) | `031` | `encryption-smallest-cost`, `encryption-largest-cost`, `encryption-unknown-algorithm`, `encryption-without-parameters`, `encryption-unknown-derivation`, `encryption-memory-too-small`, `encryption-memory-too-large`, `encryption-work-too-large`, `encryption-no-passes`, `encryption-too-many-lanes`, `encryption-cost-as-text`, `encryption-salt-not-digits`, `encryption-salt-upper-case` |
+| Shape of an encrypted file | `031` | `encrypted-file-too-short`, `encrypted-file-other-version` |
 | Seal | - | `sealed` |
 
 ## 5 Limits
@@ -119,6 +126,8 @@ Each rule of the specification that a file can break, or that says a file must o
 | No half of a surrogate pair | `015` | `surrogate-pair`, `surrogate-half` |
 | Numbers in the range of a double | `015` | `largest-number`, `number-too-large`, `integer-too-large` |
 | Nesting of at most 128 levels | `015` | `nesting-128`, `nesting-129` |
+| No byte order mark | `015`, `010` | `byte-order-mark-project`, `byte-order-mark-branch`, `byte-order-mark-integrity` |
+| The end of a pattern is the end of the text | `015` | `production-operator-line-feed` |
 
 ## 4.6 What signatures cover (version 1.1)
 
@@ -172,4 +181,5 @@ The cases of `vectors/writing.json` (chapter 11.3).
 | Reading an encrypted branch with a wrong password or without one (`023`) | An operation of a reader; `vectors/encryption.json` gives the right answers |
 | Order of the password forms (4.2) | An operation of a reader; `password_cases` of `vectors/encryption.json` |
 | Confirmation of each fuse on each unit, warning where a note is typed, removal of source paths kept as program text | Behaviour of a program, not of a file |
-| Cost of the key derivation above the maximum (4.2) | Refused when the password is asked for, not when the file opens |
+| A record of encryption refused when decrypting (`015`, 4.2) | An operation of a reader; `record_cases` of `vectors/encryption.json` |
+| An attachment that is not its identifier refused when it is handed over (`015`, 3.4) | An operation of a reader; opening the file gives `032` |

@@ -18,7 +18,7 @@
 | [`schemas/`](schemas/) | JSON スキーマ |
 | [`registry/`](registry/) | プログラム向けの名前とコード (`registry.json`) |
 | [`vectors/`](vectors/) | 正しいファイルと誤ったファイル、期待される結果 (`vectors.json`)、書き込みのケース (`writing.json`) |
-| [`tools/`](tools/) | ベクター生成ツールと検証ツール (Python 3、標準ライブラリのみ) |
+| [`tools/`](tools/) | ベクター生成ツール、検証ツール、小さな書き込みツール (Python 3、標準ライブラリのみ) |
 
 ## 使い方
 
@@ -26,11 +26,20 @@
 py -3 tools/validate.py project.eh3d
 py -3 tools/make_vectors.py
 py -3 tests/test_validate.py
+py -3 tools/make_registry.py
+py -3 tools/compare_reader.py path/to/eh3d-project
+py -3 tools/compare_writer.py path/to/a-writer
 ```
 
-検証ツールは `VERIFY=PASS` (終了コード 0) または `VERIFY=FAIL` (終了コード 2) で終わります。ブランチの復号はせず、各プログラムのファイルの中身は判定しません。
+最後の2つは、すべてのベクターまたはすべての書き込みのケースをプログラムに通し、違いを表示します。
 
-`vectors/encryption.json` にはブランチ暗号化の既知の正解 (第 4.2 章) が入っています。
+検証ツールは `VERIFY=PASS` (終了コード 0) または `VERIFY=FAIL` (終了コード 2) で終わります。`--json` を付けると、プログラム向けの形で結果を出力します。ブランチの復号はせず、各プログラムのファイルの中身は判定しません。
+
+`vectors/encryption.json` にはブランチ暗号化の既知の正解 (第 4.2 章) が、`vectors/signatures.json` には検証で受け入れるべき署名と拒否すべき署名 (第 4.1 章) が入っています。
+
+## 適合性
+
+読み込みプログラムは、`vectors/vectors.json` のうち対応している部分 (`parts`) の各項目について、`open` のコードでファイルを拒否するか、ファイルを開いて (`"ok"`) 一覧にある指摘を報告すれば適合です。`options` は公開鍵と、必要とされる署名を示します。欠陥が1つだけのファイルではコードは決まっています。それ以外の指摘を報告してよいのは、仕様が求める場合だけです。書き込みプログラムは、`vectors/writing.json` のすべてのケースで、期待されるプロジェクトを出力するか、期待されるコードで拒否すれば適合です。詳細は第 11 章にあります。
 
 ## プロジェクトの状況
 
@@ -39,6 +48,7 @@ py -3 tests/test_validate.py
 | 仕様 1.2 | 🟡 |
 | スキーマ | 🟡 |
 | 適合性テストベクター | 🟢 |
+| 書き込みのケース | 🟢 |
 | 検証ツール | 🟢 |
 | 暗号化のベクター | 🟢 |
 

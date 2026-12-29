@@ -10,15 +10,16 @@ A program that says it supports `.eh3d` MUST state the version of this specifica
 | --- | --- |
 | **core reader** | Every vector of `vectors/vectors.json` with an empty `parts` gives the result listed (11.2) |
 | **core writer** | A core reader that also passes every case of `vectors/writing.json` (11.3) |
-| **shared**, **signatures**, **manufacture** | Added to a core reader: also the vectors whose `parts` are among those it has |
-| **encryption** | Added to a core reader: every case of `vectors/encryption.json` |
+| **shared**, **signatures**, **manufacture**, **encryption** | Added to a core reader: also the vectors whose `parts` are among those it has |
+| **signatures**, besides | Every case of `vectors/signatures.json` |
+| **encryption**, besides | Every case of `vectors/encryption.json` |
 | **reader or writer of a branch** | The above, and the chapter of each branch it names |
 
 | Part | Chapters |
 | --- | --- |
 | `shared` | 3, and the names of attachments |
 | `signatures` | 4.1, 4.6, 4.7. Without it a signature is unchecked, and `022` when it is required |
-| `encryption` | 4.2. Without it an encrypted branch is `023` |
+| `encryption` | 4.2. Without it an encrypted branch is `023` when it is read, and `031` is not reported |
 | `manufacture` | 10 and the branches `code`, `firmware`, `assembly`, `test`, `production`, `product` |
 
 A program that signs, or that encrypts, says so apart: no vector shows a writer doing it. A program that only shows a project, and passes less than the vectors of a core reader, MUST NOT call itself a reader of `.eh3d` without saying what it leaves out. Passing the vectors shows agreement on these cases; it is not a proof of security.
@@ -30,6 +31,8 @@ A program that signs, or that encrypts, says so apart: no vector shows a writer 
 An implementation of an earlier minor does not report the codes that were added later: chapter 9 shows the version of each rule.
 
 `tools/compare_reader.py PROGRAM` runs them all, and `tools/compare_reader.py PROGRAM core,shared` those of the parts named.
+
+`vectors/signatures.json` is apart because its cases have keys of their own: each has `public_key`, `message` and `signature` in hexadecimal, and `valid`, the answer of the verification of 4.1. `vectors/encryption.json` has `cases` (known answers), `password_cases` (what a typed password opens) and `record_cases`: an `encryption` member and whether it is `accepted` when decrypting, or the `code`.
 
 ## 11.3 Writing
 

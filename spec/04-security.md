@@ -4,7 +4,7 @@ Integrity is always on (chapter 2). Everything below is optional and off unless 
 
 ## 4.1 Signatures
 
-The algorithm of this version is Ed25519 (RFC 8032) with strict verification (weak public keys are rejected).
+The algorithm of this version is Ed25519 (RFC 8032) with the strict verification written below.
 
 ```json
 {"algorithm":"ed25519","key_id":"ed25519:<32 hex>","value":"<128 hex>"}
@@ -21,7 +21,18 @@ The signed message is a label, a line feed, and the canonical JSON (without trai
 
 "Unknown members included" means at any depth, those of `seal`, `encryption` and `depends` too.
 
-A record with an integer that no double holds exactly has no canonical form: it cannot be signed and a signature on it is invalid.
+A record with an integer that no double holds exactly has no canonical form: it cannot be signed and a signature on it is invalid. An integer is here a number written without a point and without an exponent, of any length; a number written with one of them is read as the nearest double, as RFC 8785 does. A reader that judges signatures MUST see the numbers as they are written: a library that gives only doubles (`JSON.parse`) has already rounded `9007199254740993`, and the signature would look valid.
+
+**Verification.** With the 32 bytes *A* of the public key, the message *M*, and the 64 bytes of the signature taken as *R* (the first 32) and *S* (the last 32, little endian), a signature is valid only when all of these hold:
+
+1. *S* is less than the order of the group, L = 2^252 + 27742317777372353535851937790883648493.
+2. *A* and *R* are canonical encodings of points of the curve: the number in the low 255 bits is less than p = 2^255 - 19, there is a point with that coordinate, and the sign bit is not set when the other coordinate is 0.
+3. Neither *A* nor *R* is a point of small order: eight times the point is not the neutral point. A point that only has a part of small order is not refused for it.
+4. [*S*]*B* = *R* + [*k*]*A*, with *k* the SHA-512 of *R*, *A* and *M* as bytes, little endian, modulo L. This is the equation **without** the cofactor: the one multiplied by 8, which RFC 8032 also allows, accepts more signatures and MUST NOT be used. A verification in batches, which may use it, does not decide.
+
+It is the same to compute [*S*]*B* - [*k*]*A*, encode it and compare its 32 bytes with *R*, after rules 1 to 3. A signature made as RFC 8032 says, with a key made that way, passes all of them; the difference is only in signatures made to be judged in two ways. `vectors/signatures.json` has a case of each kind.
+
+(Informative.) What was seen by running those cases: OpenSSL 3.2.4 and 4.0.3 apply rules 1 and 4 and refuse an *R* that is not canonical, but accept an *A* or an *R* of small order, and an *A* that is not canonical. Node.js 26.6.0, by `crypto.verify` and by WebCrypto, gave the answer of every case. By its source, `verify_strict` of ed25519-dalek 2.2.0 applies rules 1, 3 and 4 and refuses an *R* that is not canonical, and accepts an *A* that is not. A program over a library that does not apply a rule adds the check: rule 2 for *A* needs only a comparison of bytes, and the few points of small order can be a list.
 
 A reader that judges signatures MUST apply:
 
@@ -45,15 +56,17 @@ A signature says who signed, not that the content is right. A requirement for a 
 {"algorithm":"xchacha20-poly1305","key_id":"mykey","parameters":{"kdf":"argon2id-v19","m":65536,"t":3,"p":1,"salt":"<32 hex>"}}
 ```
 
-* The key is Argon2id version 1.3 of the password with the salt (16 random bytes), memory `m` KiB, `t` passes, `p` lanes. A writer uses 64 MiB, 3 passes, 1 lane by default. A reader MUST refuse, before deriving anything, a cost above 1 GiB of memory, 16 passes, 16 lanes or 4 GiB of memory times passes (`015`).
+* The key is Argon2id version 1.3 of the password with the salt (16 random bytes), memory `m` KiB, `t` passes, `p` lanes. A writer uses 64 MiB, 3 passes, 1 lane by default. `m`, `t` and `p` are integers written without a point. The limits are: `p` from 1 to 16, `t` from 1 to 16, `m` from 8 times `p` to 1048576 (1 GiB), and `m` times `t` at most 4194304 (4 GiB). `salt` is 32 lower-case hexadecimal digits.
 * Every file of the branch except `branch.json` is stored as `01`, a random 24 byte nonce, the ciphertext and a 16 byte tag (41 bytes more than the clear file), with XChaCha20-Poly1305.
 * The associated data is `eh3d-branch-encryption-v1`, a zero byte, `xchacha20-poly1305`, a zero byte, the branch identifier, a zero byte, the name of the file inside the branch.
 * A clear file is at most 256 MiB. `key_id` is at most 64 characters of letters, digits and `-_.:`. A new password has at least 12 characters.
 * The hashes of `integrity.json` and of the branch cover the stored (encrypted) bytes.
-* Reading an encrypted branch without the key is refused (`023`); a wrong password and a damaged file give the same answer. An unknown algorithm or derivation is `015`.
+* Reading an encrypted branch without the key is refused (`023`); a wrong password and a damaged file, also one that is shorter than 41 bytes or does not start with `01`, give the same answer.
+* **When decrypting**, and before deriving anything, a reader MUST refuse with `015` a record it cannot use: another `algorithm`, no `parameters`, another `kdf`, or a cost or a salt that is absent, of another type or outside the limits above. It MUST NOT try with values of its own.
+* **When opening the file**, that record is not an error, so that a project of a later version can still be read, copied and shared: a reader with the part `encryption` (11.1) reports the **warning** `031` for the branch, and also when one of its encrypted files is shorter than 41 bytes or does not start with `01`. The other branches are not affected, and a writer keeps the branch like any other that it cannot read. A reader does not judge `key_id` or members it does not know.
 * A writer MUST NOT save a clear branch over an encrypted one (`023`). Decrypting is a separate, deliberate action.
 
-(Informative.) The key is 32 bytes. The reference implementation gives Argon2id the UTF-8 bytes of the password as it was typed, without Unicode normalisation; since 1.1 the rule below applies. Known answers, with the salt, the cost, the nonce, the associated data and the stored bytes of each file, are in `vectors/encryption.json`, and `vectors/valid/encrypted-known-password.eh3d` holds those files.
+(Informative.) The key is 32 bytes. The reference implementation gives Argon2id the UTF-8 bytes of the password as it was typed, without Unicode normalisation; since 1.1 the rule below applies. Known answers, with the salt, the cost, the nonce, the associated data and the stored bytes of each file, are in `vectors/encryption.json`, with records that are accepted or refused when decrypting (`record_cases`), and `vectors/valid/encrypted-known-password.eh3d` holds those files.
 
 **Since 1.1** a writer gives Argon2id the password in Unicode NFC. A reader first tries the password as typed and, when that fails and its NFC form differs, tries the NFC form. A branch encrypted before is not changed; one written with a password that was not in NFC opens when the password is typed the same way. `password_cases` of `vectors/encryption.json` give both orders, and the answers that stay `023`.
 
@@ -100,7 +113,7 @@ This section adds no rule. It says what the rules above give and what they do no
 
 ### Bytes of the archive that nothing covers
 
-`integrity.json` covers the names, sizes and content of the entries. It does not cover the rest of the ZIP: extra fields, the comment, the fields of the local headers other than the name, and bytes before or between the entries. A reader takes sizes, method and CRC from the central directory (since 1.1 a local header that states others is refused, 1.4) and ignores the rest, so two files can differ and hold the same project, and other data can travel inside one. A tool that reads the archive from its local headers instead of the central directory may see something else: use an `.eh3d` reader.
+`integrity.json` covers the names, sizes and content of the entries. It does not cover the rest of the ZIP: extra fields, the comment, the fields of the local headers other than the name, bytes before or between the entries, and bytes after the end of the compressed data of an entry (since 1.2 the warning `033`, 1.2). A reader takes sizes, method and CRC from the central directory (since 1.1 a local header that states others is refused, 1.4) and ignores the rest, so two files can differ and hold the same project, and other data can travel inside one. A tool that reads the archive from its local headers instead of the central directory may see something else: use an `.eh3d` reader.
 
 ### Text that two JSON libraries may read differently
 

@@ -90,7 +90,7 @@ The **content hash of a set of files** is the SHA-256 of the canonical JSON (wit
 * A program that creates a project MUST give it a UUID version 7 (RFC 9562) in lower-case hyphenated form as `id`.
 * A reader MUST treat `id` as an opaque string: projects made earlier have other identifiers, which stay as they are. A writer MUST NOT change the `id` of an existing project.
 * Identifiers of objects inside a branch are defined by the chapter of the branch. The shared object identifier of the suite is a UUID version 7 in lower-case hyphenated form.
-* An attachment is identified by the SHA-256 of its content (chapter 3).
+* An attachment is identified by the SHA-256 of its content, and a link by that of its address (chapter 3.4).
 
 ## 2.7 References between branches
 

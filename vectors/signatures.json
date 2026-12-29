@@ -1,0 +1,93 @@
+{
+ "specification": "1.2",
+ "cases": [
+  {
+   "name": "good",
+   "description": "A normal signature",
+   "public_key": "03a107bff3ce10be1d70dd18e74bc09967e4d6309ba50d5f1ddc8664125531b8",
+   "message": "73796e746865746963206d6573736167650a",
+   "signature": "bb0d991cb344912900d1e8bbac6c17d46d912a72265de8298b62e735ef387b6b257bbc3190a501cf1aa758c1522c251aee05a5c5bfb87d88e963c00dc8ee4f07",
+   "valid": true
+  },
+  {
+   "name": "other-message",
+   "description": "The message was changed",
+   "public_key": "03a107bff3ce10be1d70dd18e74bc09967e4d6309ba50d5f1ddc8664125531b8",
+   "message": "73796e746865746963206d6573736167650a78",
+   "signature": "bb0d991cb344912900d1e8bbac6c17d46d912a72265de8298b62e735ef387b6b257bbc3190a501cf1aa758c1522c251aee05a5c5bfb87d88e963c00dc8ee4f07",
+   "valid": false
+  },
+  {
+   "name": "s-not-reduced",
+   "description": "S plus the order of the group",
+   "public_key": "03a107bff3ce10be1d70dd18e74bc09967e4d6309ba50d5f1ddc8664125531b8",
+   "message": "73796e746865746963206d6573736167650a",
+   "signature": "bb0d991cb344912900d1e8bbac6c17d46d912a72265de8298b62e735ef387b6b124fb28eaa081427f14350643126042fee05a5c5bfb87d88e963c00dc8ee4f17",
+   "valid": false
+  },
+  {
+   "name": "r-small-order",
+   "description": "R is the neutral point",
+   "public_key": "03a107bff3ce10be1d70dd18e74bc09967e4d6309ba50d5f1ddc8664125531b8",
+   "message": "73796e746865746963206d6573736167650a",
+   "signature": "0100000000000000000000000000000000000000000000000000000000000000249c5d4ef32c63e22c91e48adec98ead349c6477543279644ad70dc433afdb04",
+   "valid": false
+  },
+  {
+   "name": "r-not-canonical",
+   "description": "R is the neutral point with a coordinate that is not below the prime",
+   "public_key": "03a107bff3ce10be1d70dd18e74bc09967e4d6309ba50d5f1ddc8664125531b8",
+   "message": "73796e746865746963206d6573736167650a",
+   "signature": "eeffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff7f414becc50d4bd59f2a728de749a7eccf46962b43e8ad40034dfd0a8a41685c0c",
+   "valid": false
+  },
+  {
+   "name": "needs-cofactor",
+   "description": "R has a part of order 8: only the equation with the cofactor holds",
+   "public_key": "03a107bff3ce10be1d70dd18e74bc09967e4d6309ba50d5f1ddc8664125531b8",
+   "message": "73796e746865746963206d6573736167650a",
+   "signature": "610f69404ec9a84344c229feb19a22f420ee07f0dc7f093c642b6fc6e22bd093ab407a99a3d04f394bed98833309ea4d027cff883f895681682377306af4f40d",
+   "valid": false
+  },
+  {
+   "name": "key-neutral",
+   "description": "The key is the neutral point",
+   "public_key": "0100000000000000000000000000000000000000000000000000000000000000",
+   "message": "73796e746865746963206d6573736167650a",
+   "signature": "edc876d6831fd2105d0b4389ca2e283166469289146e2ce06faefe98b22548df0500000000000000000000000000000000000000000000000000000000000000",
+   "valid": false
+  },
+  {
+   "name": "key-order-8",
+   "description": "The key is a point of order 8",
+   "public_key": "c7176a703d4dd84fba3c0b760d10670f2a2053fa2c39ccc64ec7fd7792ac037a",
+   "message": "73796e746865746963206d65737361676520390a",
+   "signature": "edc876d6831fd2105d0b4389ca2e283166469289146e2ce06faefe98b22548df0500000000000000000000000000000000000000000000000000000000000000",
+   "valid": false
+  },
+  {
+   "name": "key-not-canonical",
+   "description": "The key has a coordinate that is not below the prime",
+   "public_key": "eeffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff7f",
+   "message": "73796e746865746963206d6573736167650a",
+   "signature": "edc876d6831fd2105d0b4389ca2e283166469289146e2ce06faefe98b22548df0500000000000000000000000000000000000000000000000000000000000000",
+   "valid": false
+  },
+  {
+   "name": "key-mixed-order",
+   "description": "The key has a part of order 8 that this message cancels: both equations hold",
+   "public_key": "b502ff3d92e31d8190b4aa4ea0414005167fad089c4de9dac8a2fc850fed4f58",
+   "message": "73796e746865746963206d6573736167652031390a",
+   "signature": "ca4a448c3fc4d04945da9fdf920976c05e9bbe3d8cebb1858ea44d587c5e63c3d73ff1723231ff702551ba6151369b33c984bc043b956dedfd89fd34e1238f0f",
+   "valid": true
+  },
+  {
+   "name": "key-mixed-order-needs-cofactor",
+   "description": "The same key, and only the equation with the cofactor holds",
+   "public_key": "b502ff3d92e31d8190b4aa4ea0414005167fad089c4de9dac8a2fc850fed4f58",
+   "message": "73796e746865746963206d65737361676520300a",
+   "signature": "ca4a448c3fc4d04945da9fdf920976c05e9bbe3d8cebb1858ea44d587c5e63c3f76920f5b09231bc8fec841a2173672df2f2ba7536e03d41b0180d7d1f80980b",
+   "valid": false
+  }
+ ]
+}

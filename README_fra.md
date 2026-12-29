@@ -18,7 +18,7 @@ Langues : [English](README.md) | [Español](README_spa.md) | [Deutsch](README_de
 | [`schemas/`](schemas/) | Schémas JSON |
 | [`registry/`](registry/) | Noms et codes pour les programmes (`registry.json`) |
 | [`vectors/`](vectors/) | Fichiers valides et non valides avec le résultat attendu (`vectors.json`); cas d'écriture (`writing.json`) |
-| [`tools/`](tools/) | Générateur de vecteurs et validateur (Python 3, bibliothèque standard seule) |
+| [`tools/`](tools/) | Générateur de vecteurs, validateur et petit programme d'écriture (Python 3, bibliothèque standard seule) |
 
 ## Utilisation
 
@@ -26,11 +26,20 @@ Langues : [English](README.md) | [Español](README_spa.md) | [Deutsch](README_de
 py -3 tools/validate.py project.eh3d
 py -3 tools/make_vectors.py
 py -3 tests/test_validate.py
+py -3 tools/make_registry.py
+py -3 tools/compare_reader.py path/to/eh3d-project
+py -3 tools/compare_writer.py path/to/a-writer
 ```
 
-Le validateur se termine par `VERIFY=PASS` (code 0) ou `VERIFY=FAIL` (code 2). Il ne déchiffre pas les branches et ne juge pas le contenu des fichiers des programmes.
+Les deux dernières font passer tous les vecteurs, ou tous les cas d'écriture, par un programme et affichent les différences.
 
-`vectors/encryption.json` contient les réponses connues du chiffrement d'une branche (chapitre 4.2).
+Le validateur se termine par `VERIFY=PASS` (code 0) ou `VERIFY=FAIL` (code 2) ; `--json` donne la réponse à un programme. Il ne déchiffre pas les branches et ne juge pas le contenu des fichiers des programmes.
+
+`vectors/encryption.json` contient les réponses connues du chiffrement d'une branche (chapitre 4.2) et `vectors/signatures.json` les signatures qu'une vérification doit accepter ou refuser (chapitre 4.1).
+
+## Conformité
+
+Un lecteur est conforme quand, pour chaque entrée de `vectors/vectors.json` dont il prend en charge les parties (`parts`), il refuse le fichier avec le code de `open`, ou l'ouvre (`"ok"`) et signale les constats de la liste. `options` indique la clé publique et les signatures exigées. Quand un fichier n'a qu'un défaut, le code est fixe ; un lecteur ne peut signaler d'autres constats que si la spécification les demande. Un programme d'écriture est conforme quand il donne le projet attendu, ou refuse avec le code attendu, dans tous les cas de `vectors/writing.json`. Les détails sont au chapitre 11.
 
 ## État du projet
 
@@ -39,6 +48,7 @@ Le validateur se termine par `VERIFY=PASS` (code 0) ou `VERIFY=FAIL` (code 2). I
 | Spécification 1.2 | 🟡 |
 | Schémas | 🟡 |
 | Vecteurs de conformité | 🟢 |
+| Cas d'écriture | 🟢 |
 | Validateur | 🟢 |
 | Vecteurs de chiffrement | 🟢 |
 

@@ -18,7 +18,7 @@ Lingue: [English](README.md) | [Español](README_spa.md) | [Deutsch](README_deu.
 | [`schemas/`](schemas/) | Schemi JSON |
 | [`registry/`](registry/) | Nomi e codici per i programmi (`registry.json`) |
 | [`vectors/`](vectors/) | File validi e non validi con il risultato atteso (`vectors.json`); casi di scrittura (`writing.json`) |
-| [`tools/`](tools/) | Generatore dei vettori e validatore (Python 3, solo libreria standard) |
+| [`tools/`](tools/) | Generatore dei vettori, validatore e un piccolo scrittore (Python 3, solo libreria standard) |
 
 ## Uso
 
@@ -26,11 +26,20 @@ Lingue: [English](README.md) | [Español](README_spa.md) | [Deutsch](README_deu.
 py -3 tools/validate.py project.eh3d
 py -3 tools/make_vectors.py
 py -3 tests/test_validate.py
+py -3 tools/make_registry.py
+py -3 tools/compare_reader.py path/to/eh3d-project
+py -3 tools/compare_writer.py path/to/a-writer
 ```
 
-Il validatore termina con `VERIFY=PASS` (uscita 0) o `VERIFY=FAIL` (uscita 2). Non decifra i rami e non giudica il contenuto dei file dei programmi.
+Gli ultimi due passano tutti i vettori, o tutti i casi di scrittura, a un programma e mostrano le differenze.
 
-`vectors/encryption.json` contiene le risposte note della cifratura di un ramo (capitolo 4.2).
+Il validatore termina con `VERIFY=PASS` (uscita 0) o `VERIFY=FAIL` (uscita 2); `--json` dà la risposta a un programma. Non decifra i rami e non giudica il contenuto dei file dei programmi.
+
+`vectors/encryption.json` contiene le risposte note della cifratura di un ramo (capitolo 4.2) e `vectors/signatures.json` le firme che una verifica deve accettare o rifiutare (capitolo 4.1).
+
+## Conformità
+
+Un lettore è conforme quando, per ogni voce di `vectors/vectors.json` di cui supporta le parti (`parts`), rifiuta il file con il codice di `open`, oppure lo apre (`"ok"`) e segnala i rilievi elencati. `options` indica la chiave pubblica e le firme richieste. Quando un file ha un solo difetto il codice è fisso; un lettore può segnalare altri rilievi solo se la specifica li chiede. Uno scrittore è conforme quando dà il progetto atteso, o rifiuta con il codice atteso, in tutti i casi di `vectors/writing.json`. I dettagli sono nel capitolo 11.
 
 ## Stato del progetto
 
@@ -39,6 +48,7 @@ Il validatore termina con `VERIFY=PASS` (uscita 0) o `VERIFY=FAIL` (uscita 2). N
 | Specifica 1.2 | 🟡 |
 | Schemi | 🟡 |
 | Vettori di conformità | 🟢 |
+| Casi di scrittura | 🟢 |
 | Validatore | 🟢 |
 | Vettori di cifratura | 🟢 |
 
