@@ -7,7 +7,7 @@ Added in version 1.1. This chapter is about what **programs** do when a project 
 "Export for manufacture" makes a **new** file from a project according to a profile. The original is not changed.
 
 1. The exporter MUST verify the source (chapters 2 and 4) before reading it.
-2. It copies the entries of the chosen branches byte for byte, except what 10.4 cleans and the `origin/` folders that are left out (10.5). It keeps `id` and `name` of the project. A branch whose files change gets its new `content_hash` and loses its signature unless the owner signs again; a reference to it from another branch becomes out of date (`019`); the exporter MUST tell the person.
+2. It copies the entries of the chosen branches byte for byte, except what 10.4 cleans, the `origin/` folders that are left out (10.5) and the `preview` that rule 5 leaves out. It keeps `id` and `name` of the project. A branch whose files change gets its new `content_hash` and loses its signature unless the owner signs again; a reference to it from another branch becomes out of date (`019`); the exporter MUST tell the person.
 3. It removes the references to branches that are not in the new file (chapter 2.8, rule 7). That rewrites a `branch.json`, which drops its signature unless the owner signs again; the exporter MUST tell the person.
 4. It writes `common/release.json` (10.2).
 5. It leaves out the `preview` of `common/meta/meta.json`, picture and member, when a branch of the original is left out, unless the person says yes after seeing it: a picture can show what was left out (since 1.2).
@@ -16,7 +16,7 @@ Added in version 1.1. This chapter is about what **programs** do when a project 
 8. It MUST sign the project (10.3).
 9. It writes a new index of branches and a new `integrity.json`.
 
-A seal is kept. A program MUST NOT export over an existing file.
+A seal is kept, and the new file is signed with it (4.3). A **branch** that is sealed and would have to change to leave (rules 2, 3 and 5, and `common`, which always gets `release.json`) stops the export with `020`: the person unseals a copy first. An encrypted branch that would have to change, or whose content rule 10.4 has to check (`firmware`, `common`, `production`), stops it with `023`. A program MUST NOT export over an existing file.
 
 ## 10.2 common/release.json
 
@@ -99,12 +99,15 @@ Each record of manufacture can be right and the whole still wrong: a unit passed
 | What is compared | Only when | On |
 | --- | --- | --- |
 | `steps[].firmware` of `test.json` names a target and an image of `firmware.json` | `firmware` is there | `test` |
-| Each result of a unit names a step of the plan | the plan and version of the unit are those of `test.json` | `production` |
-| A step that passed with a number is within `min` and `max` | the same | `production` |
-| A unit of `result` `pass` passed every required step | the same | `production` |
+| Each result of a unit names a step of the plan | the unit has the plan of the file (below) | `production` |
+| A step with `min` or `max` that passed has as `value` a number within them; without a number, or with one written as text, nobody can check it | the same | `production` |
+| A unit of `result` `pass` passed every required step; without `test` it passed none | the same | `production` |
 | The `sha256` of each `programmed` image is that of `firmware.json` | `built_from.firmware` is the current hash of `firmware` | `production` |
+| A unit of `result` `pass` has every `programmed` image `verified` | always | `production` |
 | `path` of a manual in `product.json` is a file of the project | there is no `common/release.json` | `product` |
 
+* **The plan of the file:** `plan` and `version` of `test` in the unit are those of `test.json`. A unit without `test` has it unless `built_from.test` of its lot is another hash than the current one of the branch `test`.
+* **The last one counts:** of several results of one step, or several `programmed` items of one target and image, only the last is compared. A unit that was repaired keeps its line, with the new results after the old ones, and `result` is the final one (`branches/production.md`).
 * A branch that is absent, encrypted or without its record is not compared.
 * The comparison is made only when no record has the finding `015`.
 * A program that imports a return (10.6) MUST make these comparisons with the project it imports into, and show the result before it writes.

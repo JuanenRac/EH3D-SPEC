@@ -17,7 +17,9 @@
 
 The branches `code`, `firmware`, `assembly`, `test`, `production` and `product` have the general limit of 256 MiB per entry, because a reader of version 1.0 applies it to them.
 
-The picture `preview` of `common/meta/meta.json` has at most 2 MiB; more is `015` and not a refusal (chapter 3.1).
+The picture `preview` of `common/meta/meta.json` has at most 2 MiB; more is the warning `030` and not a refusal (chapter 3.1).
+
+`units.jsonl`, `issues.jsonl` and `signature.json` of a lot, `extension.json` and `inventory.cdx.json` have the general limit. A reader that reads them into memory SHOULD set a lower limit of its own, not below 16 MiB, and say what it did not read.
 
 A size is that of the entry uncompressed, as it is stored (an encrypted file with its 41 bytes). Every limit applies when the file is opened, also to entries the reader does not read.
 
@@ -25,7 +27,7 @@ A reader MUST enforce the size limits on the announced sizes before decompressin
 
 ## 5.2 Codes
 
-A code never changes its meaning. A code is never reused. All are errors except `019`, `027` and `028`, which are warnings: they never make a file fail.
+A code never changes its meaning. A code is never reused. All are errors except `019`, `027`, `028`, `029` and `030`, which are warnings: they never make a file fail.
 
 | Code | Title | When |
 | --- | --- | --- |
@@ -55,8 +57,10 @@ A code never changes its meaning. A code is never reused. All are errors except 
 | `EH3D-PKG-024` | Branch format version newer than supported | |
 | `EH3D-PKG-025` | File changed on disk since it was read | Writing only |
 | `EH3D-PKG-026` | Signature there already and its replacement not agreed | Writing only |
-| `EH3D-PKG-027` | Name that some systems cannot hold or that misleads | Warning, since 1.2 (1.5) |
+| `EH3D-PKG-027` | Name that some systems cannot hold or that misleads | Warning, since 1.2 (1.5, 3.4) |
 | `EH3D-PKG-028` | Records of manufacture that do not agree | Warning, since 1.2 (10.8) |
+| `EH3D-PKG-029` | Extensions are not those the project signature names | Warning, since 1.2 (4.7) |
+| `EH3D-PKG-030` | Preview that cannot be used | Warning, since 1.2 (3.1) |
 
 ## 5.3 Refusals and findings
 

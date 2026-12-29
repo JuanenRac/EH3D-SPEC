@@ -2,6 +2,8 @@
 
 ## 8.1 Open in version 1.0
 
+Points 6 to 11 were answered by version 1.1 (chapters 1.4, 4.2 and 4.6); they are kept for the readers of files made before.
+
 1. **Canonical JSON.** Only `project.json`, `branch.json`, `integrity.json` and the audit log are written canonically by every writer. Program records and most reports inside branches are indented.
 2. **Registry of names.** The reference library lists the branch names it knows without `isocam` and `camdebug`. The list is not used to refuse anything.
 3. **Plans as text.** The text plans of DRILLPRO and ROUTEPRO are reports in the language of the program and are not meant to be parsed.
@@ -21,15 +23,14 @@ These rules are part of version 1.0. The versions below were released before all
 | Released versions | What differs |
 | --- | --- |
 | EH3D-COMMON up to 0.5.2 and the programs built on it | A document kind or a language they do not know is the finding `015` (3); local names are not compared (1.2); unknown members inside `seal`, `signature`, `encryption` and the records of chapter 3 are lost when a record is written again (2.8); an empty `id` or `name` is not refused (2.2); an attachment index without `schema` is `015` (3.4); the limits of the audit log and of the optional records are not applied when a file is opened (5.1); a ZIP comment that holds a second central directory changes which entries are read after the checks, and bytes between the central directory and the end record are accepted (1.2); an empty document kind is accepted (3) |
+| EH3D-COMMON up to 0.5.5 | Keeps `extensions` when it leaves an extension out and signs (4.7); reports `015` for the name of an attachment that is not safe (3.4) |
 | SUITE-LAUNCHER up to 0.1.4 | Writes the older shape of the `manufacturing` job (`branches/manufacturing.md`); refuses a newer minor (6.3) |
 | PHOENIX-PCB up to 0.3.3 | A project made from the command line gets an identifier derived from its content, not a UUID version 7 (2.6) |
-| PHOENIX-CAD up to 0.2.5 | Accepts only format 1.0 of `cad` and `docs/cad` (6.3); a project made from the command line does not get a UUID version 7 (2.6) |
+| PHOENIX-CAD up to 0.2.6 | Accepts only format 1.0 of `cad` and `docs/cad` (6.3); a project made from the command line does not get a UUID version 7 (2.6) |
 | PHOENIX-PNP up to 0.2.7, PHOENIX-LASER up to 0.2.7, PHOENIX-3DP up to 0.2.0 | Refuse an unknown key in a text file read from a project (`branches/common-rules.md`) |
 | EH3D-STUDIO up to 0.3.5 | Does not verify integrity and accepts stored entries (1.2, 2.4); accepts record members of a wrong type (2, 3) |
 
 ## 8.3 Version 1.1
-
-Points 6 to 11 of 8.1 are answered by chapters 1.4, 4.2 and 4.6, with the exceptions below.
 
 1. **Paths inside an ELF image** that are kept as program text (for example in assertion messages) are not found by looking at the sections; the exporter has to build or clean the image without them (10.4).
 2. **Very large data** (disk images, videos above 256 MiB) has no place in a project before a version 2.0 with ZIP64.

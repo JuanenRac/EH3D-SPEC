@@ -8,20 +8,28 @@ A program that says it supports `.eh3d` MUST state the version of this specifica
 
 | Claim | What it takes |
 | --- | --- |
-| **core reader** | Every vector of `vectors/vectors.json` gives the result listed (11.2) |
+| **core reader** | Every vector of `vectors/vectors.json` with an empty `parts` gives the result listed (11.2) |
 | **core writer** | A core reader that also passes every case of `vectors/writing.json` (11.3) |
+| **shared**, **signatures**, **manufacture** | Added to a core reader: also the vectors whose `parts` are among those it has |
+| **encryption** | Added to a core reader: every case of `vectors/encryption.json` |
 | **reader or writer of a branch** | The above, and the chapter of each branch it names |
-| **signatures**, **encryption** | Optional parts of chapter 4. Without them the program says so: a signature is unchecked, an encrypted branch is `023`. For encryption, every case of `vectors/encryption.json` |
 
-A program that only shows a project, and passes less than the vectors of a core reader, MUST NOT call itself a reader of `.eh3d` without saying what it leaves out. Passing the vectors shows agreement on these cases; it is not a proof of security.
+| Part | Chapters |
+| --- | --- |
+| `shared` | 3, and the names of attachments |
+| `signatures` | 4.1, 4.6, 4.7. Without it a signature is unchecked, and `022` when it is required |
+| `encryption` | 4.2. Without it an encrypted branch is `023` |
+| `manufacture` | 10 and the branches `code`, `firmware`, `assembly`, `test`, `production`, `product` |
+
+A program that signs, or that encrypts, says so apart: no vector shows a writer doing it. A program that only shows a project, and passes less than the vectors of a core reader, MUST NOT call itself a reader of `.eh3d` without saying what it leaves out. Passing the vectors shows agreement on these cases; it is not a proof of security.
 
 ## 11.2 Reading
 
-`vectors/vectors.json` lists for each file: `file`, `description`, `sha256`, `open` (`ok`, or the code of the refusal), `findings` (`[code, branch]`, the branch `null` for the project) and `options` (`pubkey`: the key `vectors/test-key.pub` is given; `require_signed`; `require_project`).
+`vectors/vectors.json` lists for each file: `file`, `description`, `sha256`, `open` (`ok`, or the code of the refusal), `findings` (`[code, branch]`, the branch `null` for the project) `parts` (what a reader needs besides the core to give that result) and `options` (`pubkey`: the key `vectors/test-key.pub` is given; `require_signed`; `require_project`).
 
 An implementation of an earlier minor does not report the codes that were added later: chapter 9 shows the version of each rule.
 
-`tools/compare_reader.py PROGRAM` runs them all.
+`tools/compare_reader.py PROGRAM` runs them all, and `tools/compare_reader.py PROGRAM core,shared` those of the parts named.
 
 ## 11.3 Writing
 

@@ -11,7 +11,7 @@
 | Line | `[section]` or `key = value`. Spaces around the line, the key and the value are removed. The first `=` separates key and value. |
 | Comments | Only whole lines whose first non-blank character is `#` or `;`. There is no comment after a value or a section: it becomes part of it. |
 | Blank lines | Ignored. |
-| Errors | An unknown section, an unknown key, a setting outside every section, a line that is neither form, or a value of the wrong type or out of range refuses the whole file. Nothing is clipped unless stated. In a file read from a project an unknown key of a known section is ignored instead (`../branches/common-rules.md`). |
+| Errors | An unknown section, an unknown key, a setting outside every section, a line that is neither form, or a value of the wrong type or out of range refuses the whole file. Nothing is clipped unless stated. In a file read from a project an unknown key of a known section is ignored instead, and since 1.2 an unknown section too (`../branches/common-rules.md`). |
 
 A switch is `on`, `true`, `yes` or `1`, or `off`, `false`, `no` or `0`, in any case. `num` is a finite decimal number; `int` is a whole number of 0 or more without a decimal point. Words of a list of choices are accepted in any case.
 
@@ -31,10 +31,11 @@ The files are stored byte for byte as they were given. A writer of the suite par
 
 * Keys are case sensitive. Section words are not; section names (after the word) are compared in lower case.
 * A key given more than once takes its last value. A section given more than once is merged.
+* A line `key.<entry> = <shortcut>` (or `none`) gives a key of the keyboard to an entry of the menus; at most 200. It belongs to the person: a reader ignores it in a project. Programs released before it (up to 0.2.8) refuse one that stands before the first section.
 * Two kinds of line are allowed anywhere, even outside sections:
   * a key that starts with `dock.` (arrangement of the window): ignored, any value;
   * a key that starts with `attachments.` or `viewer.`: a limit of the attachments panel, int from 1 to 4096 (MiB). The keys are `attachments.max_mb`, `viewer.max_attachment_mb`, `viewer.max_pdf_mb`, `viewer.max_image_mb`, `viewer.max_text_mb`, `viewer.max_office_mb` and `viewer.max_preview_mb`. Any other key with these prefixes is an error.
-* Sections without a name: `limits`, `read`, `order`, `offset`, `hatch`, `machine`, `frame`, `focus`, `trace`, `tone`, `raster`, `verify`, `paths`, `calibrate`, `text`, `qr`, `barcode`, `marks`, `server`, `send`, `journal`, `grbl`, `interlocks`, `job`, `live`, `defaults`.
+* Sections without a name: `limits`, `read`, `order`, `offset`, `hatch`, `machine`, `frame`, `focus`, `trace`, `tone`, `raster`, `verify`, `paths`, `calibrate`, `text`, `qr`, `barcode`, `marks`, `server`, `send`, `journal`, `grbl`, `interlocks`, `job`, `live`, `defaults`; and, only in the file of the person, `macros`, `presets` and `camera` (2.10).
 * Named sections: `[layer NAME]`, `[sublayer LAYER/LABEL]`, `[profile NAME]`, `[zone NAME]`.
 
 Every section and key is optional. In the tables, a range includes both ends.
@@ -85,6 +86,9 @@ Every section and key is optional. In the tables, a range includes both ends.
 | `machine` | `laser_watts` | num, W | 0 to 1000; 0 is unknown | 0 |
 | `machine` | `laser_mode` | word | `m4` (dynamic power), `m3` (constant) | `m4` |
 | `machine` | `origin_x`, `origin_y` | num, mm | -100000 to 100000 | 0 |
+| `machine` | `laser_class` | word | `1`, `1C`, `1M`, `2`, `2M`, `3R`, `3B`, `4`, `none` (not said) | `none` |
+| `machine` | `air_command` | word | `none`, `m7`, `m8`: the word that turns on the air assist | `none` |
+| `machine` | `preview_theme` | word | `normal`, `goggles_450nm` | `normal` |
 | `machine` | `focus_z_mm` | num, mm | -1000 to 1000 | 0 |
 | `machine` | `bed_x_mm`, `bed_y_mm` | num, mm | both 1 to 100000, or both 0 or less (unknown) | unknown |
 | `machine` | `max_passes` | int | 1 to 1000 | 50 |
@@ -95,7 +99,9 @@ Every section and key is optional. In the tables, a range includes both ends.
 | `interlocks` | `estop` | word | `released`, `pressed` | `released` |
 | `interlocks` | `enclosure` | word | `closed`, `open`, `unknown` | `unknown` |
 | `interlocks` | `air_assist` | word | `on`, `off`, `unknown` | `unknown` |
-| `interlocks` | `require_enclosure`, `require_air_assist` | switch | | `off` |
+| `interlocks` | `cooling` | word | `on`, `off`, `unknown` | `unknown` |
+| `interlocks` | `first_run` | word | `done`, `pending` | `pending` |
+| `interlocks` | `require_enclosure`, `require_air_assist`, `require_cooling`, `require_first_run` | switch | | `off` |
 | `verify` | `overscan_mm` | num, mm | 0 to 100 | 0 |
 | `verify` | `arc_tolerance_mm` | num, mm | 0.0005 to 1 | 0.01 |
 | `verify` | `s_max_mismatch_warns` | switch | | `off` |
@@ -120,6 +126,7 @@ Every section and key is optional. In the tables, a range includes both ends.
 | `s_max` | int | 1 to 100000 |
 | `laser_watts` | num, W | 0 to 1000 |
 | `laser_mode` | word | `m4`, `m3` |
+| `laser_class` | word | as in `[machine]` |
 
 The profile chosen by `profile` is applied over `[machine]`, wherever the two appear in the file.
 
@@ -127,8 +134,8 @@ The profile chosen by `profile` is applied over `[machine]`, wherever the two ap
 
 | Key | Type, unit | Allowed | Default |
 | --- | --- | --- | --- |
-| `x_mm`, `y_mm` | num, mm | -10000 to 10000 | 0 |
-| `width_mm`, `height_mm` | num, mm | above 0, to 10000 | required |
+| `x_mm`, `y_mm` | num, mm | -100000 to 100000 | 0 |
+| `width_mm`, `height_mm` | num, mm | above 0, to 100000 | required |
 | `margin_mm` | num, mm | 0 to 100 | 0 |
 | `kind` | word | `no_burn`, `no_go` (hyphen or space may replace `_`) | `no_go` |
 
@@ -250,6 +257,7 @@ The three kinds of section take the same keys.
 | `hatch_angle` | num, degrees | -360 to 360 | 0 |
 | `hatch_spacing` | num, mm | 0.01 to 5 | 0.1 |
 | `hatch_cross` | switch | | `off` |
+| `air` | switch | the air assist blows in this layer; it needs `air_command` | `off` |
 | `order` | num | clipped to -1000000 to 1000000, fraction dropped; lowest first, engraving before cutting | 0 |
 
 With `mode = skip`, the values are read but their ranges and the machine limits are not checked.
@@ -260,13 +268,13 @@ A program that opens a project MUST NOT let its settings loosen the limits, inte
 
 | From the project file | Treatment |
 | --- | --- |
-| `[server]`, `[send]`, `[journal]`, `[grbl]`, `[interlocks]`, `[paths]`, profiles, attachments limits | replaced by the person's |
+| `[server]`, `[send]`, `[journal]`, `[grbl]`, `[interlocks]`, `[paths]`, `[macros]`, `[presets]`, `[camera]`, `air_command`, `key.` lines, profiles, attachments limits | replaced by the person's |
 | `[zone]` | the person's zones are added to those of the file |
-| `max_power_percent`, `max_speed_mm_min`, `max_pilot_percent`, `verify` `overscan_mm` and `arc_tolerance_mm` | the lower of the two |
+| `max_power_percent`, `max_speed_mm_min`, `max_pilot_percent`, `s_max`, `max_passes`, `[limits]`, the maximums of `[live]`, the limits of `qr`, `barcode`, `text`, `trace` and `order`, `verify` `overscan_mm` and `arc_tolerance_mm` | the lower of the two |
 | `s_max_mismatch_warns` | the person's |
 | bed size | the person's when known |
 
-A limit of the person that is not in this table SHOULD also be treated as the stricter of the two.
+A limit of the person that is not in this table MUST also be treated as the stricter of the two.
 
 ### 2.9 Example
 
@@ -292,6 +300,19 @@ y_mm = 0
 width_mm = 20
 height_mm = 10
 ```
+
+### 2.10 Sections of the person
+
+These sections are of the computer of the person. A writer MUST NOT put them in a project: programs up to 0.2.8 refuse the whole file for a section they do not know. A reader ignores them there.
+
+| Section | Key | Type, unit | Allowed | Default |
+| --- | --- | --- | --- | --- |
+| `macros` | `file` | text | a file of macros, or `none` | none |
+| `presets` | `book` | text | a file of presets, `default` or `none` | `default` |
+| `camera` | `columns`, `rows` | int | dots of the calibration board | 5, 4 |
+| `camera` | `pitch_mm` | num, mm | 1 to 1000 | 50 |
+| `camera` | `first_x_mm`, `first_y_mm` | num, mm | -100000 to 100000 | 20 |
+| `camera` | `max_error_px` | num, pixels | 0.05 to 20 | 1 |
 
 ## 3. settings/materials.cfg
 

@@ -34,7 +34,7 @@ The text files inside the branches are specified in [`formats/`](formats/).
 
 | Artifact | Version | Meaning |
 | --- | --- | --- |
-| `outline2d` | 1 | Outline of a board or a 2D drawing |
+| `outline2d` | 1, 2 | Outline of a board or a 2D drawing; 2 has cutouts or keep-outs (`branches/pcb.md`) |
 | `mesh3d` | 1 | A 3D model |
 | `toolpath` | 1 | A machine program |
 | `placements` | 1 | Table of part positions |
@@ -47,7 +47,7 @@ A reader MUST accept an artifact name it does not know.
 
 ## 7.3 Version numbers
 
-See chapter 6. The words of `marked` in `common/release.json` are `code`, `cad` and `origin`. Diagnostic codes 001 to 028 are assigned (chapter 5); the next free code is 029.
+See chapter 6. The words of `marked` in `common/release.json` are `code`, `cad` and `origin`. Diagnostic codes 001 to 030 are assigned (chapter 5); the next free code is 031.
 
 The tables of 5.2, 7.1, 7.2 and 7.4 are also in `registry/registry.json`, for programs (chapter 11.4).
 

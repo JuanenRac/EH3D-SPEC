@@ -37,13 +37,13 @@ Each rule of the specification that a file can break, or that says a file must o
 | Allowed roots | `009` | `outside-roots`, `file-under-docs`, `bad-segment` |
 | `project.json` there | `009` | `no-project-json` |
 | A project that keeps every rule | - | `minimal`, `two-branches` |
-| `project.json` readable and shaped | `015` | `project-not-json`, `bad-format-version`, `version-with-other-digits`, `empty-id`, `long-id`, `empty-name`, `schema-not-integer`, `created-not-text` |
+| `project.json` readable and shaped | `015` | `project-not-json`, `bad-format-version`, `version-with-other-digits`, `empty-id`, `long-id`, `empty-name`, `schema-not-integer`, `schema-with-a-point`, `created-not-text` |
 | Versions of the file and of the record | `013` | `newer-major`, `older-major`, `newer-schema`, `newer-container` |
 | Newer minor and patch are read | - | `newer-minor`, `newer-patch` |
 | `integrity.json` there, complete and true | `010` | `no-integrity`, `wrong-digest`, `unlisted-entry`, `integrity-algorithm`, `integrity-missing-entry`, `integrity-lists-itself`, `integrity-size-differs`, `integrity-size-not-integer` |
 | CRC and size of an entry | `007` | `crc-mismatch`, `size-mismatch` |
 | Index of branches against the file | `015` | `not-in-index` |
-| `branch.json` there and valid | `015` | `branch-record-missing`, `branch-record-not-json`, `branch-folder`, `branch-app-empty`, `branch-format-not-a-version`, `branch-format-other-digits`, `branch-hash-malformed`, `branch-schema-zero`, `branch-schema-not-integer`, `reference-negative-version` |
+| `branch.json` there and valid | `015` | `branch-record-missing`, `branch-record-not-json`, `branch-folder`, `branch-app-empty`, `branch-format-not-a-version`, `branch-format-other-digits`, `branch-hash-malformed`, `branch-schema-zero`, `branch-schema-not-integer`, `reference-negative-version`, `reference-list-null` |
 | Branch format and record versions | `024` | `branch-schema` |
 | Newer branch minor is read | - | `newer-branch-minor` |
 | Content hash of a branch | `016` | `branch-hash` |
@@ -63,6 +63,7 @@ Each rule of the specification that a file can break, or that says a file must o
 | Attachments | `015` | `attachments`, `attachments-without-index`, `attachments-without-schema`, `attachments-newer-schema`, `danger-not-a-text`, `attachment-url-with-user`, `attachment-size-differs`, `component-two-names`, `component-not-an-object`, `attachment-inside-bad-url` |
 | Job of `manufacturing` | - | `manufacturing-job` |
 | Program record | - | `program-record` |
+| Outline of a board with cutouts and keep-outs (`outline2d` version 2) | - | `outline-with-cutouts` |
 
 ## 4 Security
 
@@ -128,14 +129,16 @@ Each rule of the specification that a file can break, or that says a file must o
 
 | Rule | Code | Vectors |
 | --- | --- | --- |
-| Names that some systems cannot hold or that mislead | `027` | `name-for-windows`, `name-turned-round`, `name-invisible`, `file-and-folder` |
+| Names that some systems cannot hold or that mislead | `027` | `name-for-windows`, `name-turned-round`, `name-invisible`, `name-filler`, `file-and-folder` |
 | Names in any script are fine | - | `name-in-any-script` |
-| Preview of the project | `015` | `preview`, `preview-missing`, `preview-other-kind`, `preview-active`, `preview-too-large` |
+| Name of an attachment that not every program takes | `027` | `attachment-name-unsafe` |
+| Preview of the project | `030` | `preview`, `preview-missing`, `preview-other-kind`, `preview-active`, `preview-too-large`, `preview-not-a-name` |
 | An extension says what it is, and is not judged | - | `extension-described`, `extension-record-not-judged` |
-| Extensions under the project signature | `021` | `extensions-signed`, `extensions-unsigned`, `extensions-changed`, `extensions-added` |
+| Extensions under the project signature | `029` | `extensions-signed`, `extensions-unsigned`, `extensions-changed`, `extensions-added`, `extensions-removed`, `extensions-of-somebody-else` |
 | Test firmware that is in `firmware` | `028` | `test-firmware-unknown` |
-| Results that agree with the plan | `028` | `lot-agrees`, `lot-pass-without-step`, `lot-pass-outside-limits`, `lot-unknown-step`, `lot-failed-unit`, `lot-of-another-plan` |
-| Programmed images that are those of `firmware` | `028` | `lot-other-image`, `lot-of-other-images` |
+| Results that agree with the plan | `028` | `lot-agrees`, `lot-pass-without-step`, `lot-pass-outside-limits`, `lot-unknown-step`, `lot-failed-unit`, `lot-of-another-plan`, `lot-pass-without-test`, `lot-of-another-plan-without-test`, `lot-pass-without-number`, `lot-pass-number-as-text` |
+| The last result of each step counts | `028` | `lot-last-result-fails`, `lot-last-result-passes` |
+| Programmed images that are those of `firmware` | `028` | `lot-other-image`, `lot-of-other-images`, `lot-pass-not-verified` |
 | Manuals that are in the file | `028` | `manual-missing`, `manual-left-out-of-a-package` |
 
 ## 2.8 Writing (version 1.2)
@@ -144,13 +147,14 @@ The cases of `vectors/writing.json` (chapter 11.3).
 
 | Rule | Cases |
 | --- | --- |
-| Own branch only (`017`) | `write`, `refuse-other-program` |
+| Own and shared branches only (`017`) | `write`, `write-shared-branch`, `refuse-other-program`, `refuse-create-other-program`, `refuse-create-other-docs` |
 | Everything else is kept | `write-keeps-unknown`, `write-delete-file`, `write-leaves-derived-data` |
 | Seals, majors, encrypted branches (`020`, `024`, `023`) | `refuse-sealed-project`, `refuse-sealed-branch`, `refuse-newer-major`, `refuse-clear-over-encrypted` |
 | A newer minor keeps its number | `write-keeps-newer-minor`, `write-keeps-format-version` |
 | Nothing is written over what is damaged or cannot be read (`010`, `015`) | `refuse-damaged-project`, `refuse-unreadable-record` |
 | Signatures that no longer hold go | `write-drops-signatures`, `write-updates-record-hash` |
-| References to a branch that left | `remove-branch` |
+| References to a branch that left (`020`) | `remove-branch`, `remove-branch-named-by-encrypted`, `refuse-remove-named-by-sealed` |
+| A branch that is not there is not removed (`015`) | `refuse-remove-absent` |
 | A new branch | `write-new-branch` |
 | Names (`001`) | `refuse-bad-name`, `refuse-name-not-portable` |
 

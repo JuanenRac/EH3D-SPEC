@@ -31,7 +31,7 @@ A reader that judges signatures MUST apply:
 * A signature whose `algorithm` the reader does not have cannot be judged: its status is unknown key, also when the reader has a key of that `key_id`, and never invalid for that reason. The `value` of an `ed25519` signature that is not 128 lower-case hexadecimal digits is invalid.
 * A wrong signature does not stop the opening; the program decides.
 
-A writer MUST NOT replace a signature of another key, or one that does not verify, without an explicit agreement (`026`). A writer MUST NOT sign a sealed project or a branch whose hash does not match.
+A writer MUST NOT replace a signature of another key, or one that does not verify, without an explicit agreement (`026`). A writer MUST NOT sign a branch whose hash does not match. A sealed record is signed only in the two ways of 4.3.
 
 **Keys** are kept outside every project. No key is ever stored in a file, and a program MUST NOT attach a secret key to a project (`015`). The key files of the suite are text: a header line (`eh3d-ed25519-public-v1` or `eh3d-ed25519-secret-v1`) and one line of 64 hexadecimal digits; a secret key under a password uses the header `eh3d-ed25519-locked-v1`. The key file formats are informative in this version.
 
@@ -61,7 +61,9 @@ Names, sizes, the number of files and the record of the branch are not hidden. T
 
 ## 4.3 Seal
 
-A seal `{by, at, reason?}` on the project or on a branch means read-only: a writer refuses it (`020`). It is a rule between programs; signing the record as well makes it provable.
+A seal `{by, at, reason?}` on the project or on a branch means read-only: a writer refuses it (`020`). It is a rule between programs.
+
+The seal is inside what a signature covers. To make it provable, a program puts the seal and signs the record **in one write**: a seal put on a signed record removes the signature that was there (2.8, rule 5), and a record that is already sealed MUST NOT be signed later (`020`), with one exception: the export for manufacture, which writes a new file, keeps the seal of the project and signs that copy (10.1).
 
 ## 4.4 What a reader must do with a hostile file
 
@@ -122,7 +124,8 @@ A receiver that needs these protections checks that the members are there.
 `project.json` MAY have `extensions`: a list with `{id, content_hash}` for each `x-<name>` folder of the file, `id` the name of the folder and `content_hash` the hash of all its files (chapter 2.5, `extension.json` included).
 
 * A writer of 1.2 that signs a project sets it first, as an empty list when there is no extension.
-* A project signature is invalid (`021`) when the member is there and is not such a list, or does not name every extension of the file, with its current hash and nothing else. A folder added after signing is then noticed.
+* When the project has a signature that is not invalid, and the member is there and is not such a list, or does not name every extension of the file with its current hash and nothing else, the finding is the **warning** `029`. A folder changed or added after signing is then noticed.
+* `029` does not make the signature invalid. A writer of 1.1 keeps a member it does not know: when it leaves an extension out and signs again, as the export of 10.1 does, its signature is right and the list is old. The extensions of a file with `029`, or whose project signature does not have the member, are **not signed**, and a program that needs them signed MUST NOT use them.
 * Without a signature the list is not judged. A writer that changes, adds or removes an extension updates the list or removes the member, and drops the project signature.
 
 `audit/` stays outside: it grows after signing. A 1.1 reader keeps the member as unknown and does not judge it.

@@ -132,7 +132,7 @@ CSV (1.2). The header is the first row. There are no comments. Column names are 
 | `value` | yes | text | - |
 | `package` | yes | text | - |
 | `x`, `y` | yes | length of the pick place, mm unless the cell has a unit; within 10 000 mm | - |
-| `count` | yes | whole number 0 to 1 000 000; for a tray not above `cols` times `rows` | - |
+| `count` | yes | whole number 0 to 1 000 000; for a tray not above the cells that are used (`cols` times `rows`, less those of `skip`) | - |
 | `priority` | no | `low`, `normal`, `high` | `normal` |
 | `kind` | no | `tape`, `tube`, `bulk`, `tray`, `strip` | `tape` |
 | `cols`, `rows` | tray | whole number 1 to 1000 | - |
@@ -143,10 +143,13 @@ CSV (1.2). The header is the first row. There are no comments. Column names are 
 | `warn_below` | no | number 0 to 1 000 000, fraction dropped; 0 is no warning | 0 |
 | `slot` | no | text | none |
 | `fill` | no | `rows`, `columns`, `snake` | `tray_fill` |
+| `skip` | no | tray only: cells that hold no part, as `column:row` counted from 1, separated by spaces or `;`, each once and inside the tray | none |
 
 Words are matched without regard to case. An empty cell takes the default. `cols`, `rows`, `pitch_x`, `pitch_y` are not checked unless `kind` is `tray`, nor `pitch` unless it is `strip`; `rotation` and `fill` are checked for every kind. Decimal comma is accepted in `x`, `y`, `rotation`, `pitch`, `pitch_x` and `pitch_y`. A bad value refuses the whole table (`PHOENIX-PNP-013`).
 
-A writer SHOULD write all 18 columns.
+A writer SHOULD write the first 18 columns, and MUST write `skip` only when a tray has cells to skip: programs released before that column (up to 0.2.8) refuse a table that has it, instead of picking from an empty cell.
+
+A new column is a change that a reader of today refuses. A later version adds one only when a table that needs it must not be read without it, and with the same rule: it is written only when it is used.
 
 ```csv
 id,value,package,x,y,count,kind,cols,rows,pitch_x,pitch_y,pitch,rotation
@@ -166,7 +169,7 @@ S1,100nF,C_0402,90,200,30,strip,,,,,4,0
 
 ### 5.2 Secrets
 
-A stored `machine.cfg` MUST NOT set `server_token` or `server_station_key`, which are credentials: a writer refuses a configuration that gives one a value. A line with an empty value is accepted.
+A stored `machine.cfg` MUST NOT set `server_token`, `server_station_key`, `node_head_token` or `node_feeder_token`, which are credentials: a writer refuses a configuration that gives one a value, in a setting or left in a comment. A line with an empty value is accepted. The same holds for any later key that holds a token, a password or a key of access (`../branches/common-rules.md`).
 
 `camera_source` MUST NOT carry a user or password in a stream address.
 
@@ -249,6 +252,7 @@ Units are given by the key suffix: `_mm`, `_s`, `_ms`, `_deg`, `_kpa`, `_percent
 | `board_thickness_mm` | num | 0.1 to 20 | 1.6 |
 | `z_clearance_mm` | num | 0 to 50 | 1 |
 | `z_check_uses_positions` | bool | | no |
+| `driver_moving_feeders` | bool | the job may take parts from strips and trays | no |
 | `z_place_per_part` | bool | | no |
 | `feeder_top_z_mm` | num | 0 to 100 | 0 |
 | `z_contact_tolerance_mm` | num | 0 to 5 | 0.5 |
@@ -543,6 +547,9 @@ Names of heads and actuators are 1 to 32 ASCII letters, digits, `_` or `-`, each
 | `node_silence_limit` | int | 1 to 100 | 3 |
 | `node_timeout_s` | num | 0.1 to 120 | 0.5 |
 | `node_order_timeout_s` | num | 0.5 to 120 | 2 |
+| `node_orders` | bool | an order that moves something may be sent to a node | no |
+| `node_head_address`, `node_feeder_address` | text(255) | `host:port`; empty is no node | empty |
+| `node_head_token`, `node_feeder_token` | text(1024) | secret; see 5.2 | empty |
 | `tower_idle_gap_s` | num | 0 to 3600 | 2 |
 | `tower_slow_factor` | num | 1 to 100 | 3 |
 
@@ -611,3 +618,7 @@ tip_compat = *0402* : 503, 504
 ## 6. Reading a stored project
 
 Opening the branch parses `machine.cfg` first, when present, and reads the three tables with it (`header_*`, `bottom_rotation`, `tray_fill`, limits); otherwise the reader's own configuration is used. Saving checks the tables with the configuration of the program that saves, not with the one being saved, so a writer SHOULD check that the stored tables read with the stored configuration.
+
+A table stored **without** `machine.cfg` is read with the configuration of the reader, and two programs can then understand other columns or angles. A writer that uses names of columns or a `bottom_rotation` other than the defaults MUST store `machine.cfg` too.
+
+Some keys belong to the computer of the person and not to the project: `camera_source`, `plan_height_map`, `queue_*`, `hooks*`, `node_*`, `mode` and `server_*`. A writer SHOULD leave them out, and a reader SHOULD take them from the configuration of the person and not from the project. A project MUST NOT turn on `hooks` or `node_orders` by being opened.

@@ -45,7 +45,7 @@ The record schema (`schema`) numbers each JSON record. The program version (`app
 
 ## 6.5 Third parties
 
-Data of your own goes in a branch `x-<name>`; it is kept by every writer and never interpreted. It needs no registration. A name without `x-` is reserved for this registry.
+Data of your own goes in a branch `x-<name>`; it is kept by every writer and never interpreted. It needs no registration. A name without `x-` is reserved for this registry, and since 1.2 so is the name of a member of a record (2.2).
 
 ## 6.6 From 1.0 to 1.1
 
@@ -68,4 +68,6 @@ A 1.0 file is a valid 1.1 file, except one that breaks a rule of chapter 1.4. No
 | `extension.json` in an extension | A file of the extension |
 | `format_version` 1.2.0 | Read (6.3) |
 
-A 1.1 file is a valid 1.2 file and nothing has to be migrated. 1.2 refuses nothing that 1.1 opened. The new findings `027` and `028` are warnings. The one new error is `015` for a `preview` that is not a picture of the project, a member that no version before gave a meaning.
+A 1.1 file is a valid 1.2 file and nothing has to be migrated. 1.2 refuses nothing that 1.1 opened, and a file that passes in 1.1 passes in 1.2: the new findings `027` to `030` are warnings.
+
+A 1.1 writer that changes an extension and signs the project again leaves an old `extensions` list behind: a 1.2 reader reports `029` (4.7).

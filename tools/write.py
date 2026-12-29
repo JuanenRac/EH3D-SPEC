@@ -26,14 +26,26 @@ def major(version):
     return version.split(".")[0]
 
 
+# branches of one program, which has the same name (chapter 7.1)
+OWNED = {"pcb", "cad", "3dp", "laser", "cnc", "pnp", "drillpro", "routepro", "isocam", "stencilcam", "gerberviewer",
+         "autolevel", "camdebug"}
+
+
 def writable(project, record, operation):
     """Refuse what chapter 2.8 does not let a program write."""
+    branch, app = operation["branch"], operation["app"]
     if project.get("seal") is not None:
         raise Refused(20, "the project is sealed")
+    if not re.fullmatch(validate.VERSION, operation["format"]):
+        raise Refused(15, "the format is not major.minor")
+    if branch not in validate.SHARED:
+        owner = branch.split("/")[-1]
+        if record is None and owner in OWNED and owner != app:
+            raise Refused(17, "the branch is that of %s" % owner)
+        if record is not None and record["app"] != app:
+            raise Refused(17, "the branch belongs to %s" % record["app"])
     if record is None:
         return
-    if record["app"] != operation["app"]:
-        raise Refused(17, "the branch belongs to %s" % record["app"])
     if record.get("schema", 1) > 1 or major(record["format"]) != major(operation["format"]):
         raise Refused(24, "a format this program does not handle")
     if record.get("seal") is not None:
@@ -63,6 +75,10 @@ def apply(blob, operation):
         except (KeyError, ValueError, TypeError, AttributeError):
             raise Refused(15, "a branch whose record cannot be read is not written")
     writable(project, record, operation)
+    if "branch.json" in list(operation.get("files") or {}) + list(operation.get("delete") or []):
+        raise Refused(15, "branch.json is written by the rules, not given")
+    if operation["do"] == "remove" and not there:
+        raise Refused(15, "the branch is not there")
     remaining = [item for item in project["branches"] if item["id"] != branch]
     if operation["do"] == "remove":
         files = {name: data for name, data in files.items() if validate.classify(name)[0] != branch}
@@ -71,16 +87,16 @@ def apply(blob, operation):
             if item["id"] in changed and item.get("record_hash") is not None:
                 item["record_hash"] = canonical.sha256(files[item["id"] + "/branch.json"])
     else:
-        for name in operation.get("delete", []):
+        for name in (operation.get("delete") or []):
             files.pop("%s/%s" % (branch, name), None)
-        for name, text in operation["files"].items():
+        for name, text in (operation.get("files") or {}).items():
             files["%s/%s" % (branch, name)] = bytes.fromhex(text)
         prefix = branch + "/"
         content = {name[len(prefix):]: data for name, data in files.items()
                    if validate.classify(name)[0] == branch and name != own}
         record = dict(record or {"schema": 1, "branch": branch, "app": operation["app"], "format": operation["format"]})
         record.pop("signature", None)
-        record.update(app_version=operation["app_version"], format=newer(record["format"], operation["format"]),
+        record.update(app=operation["app"], app_version=operation["app_version"], format=newer(record["format"], operation["format"]),
                       content_hash=canonical.content_hash(content))
         files[own] = canonical.data(record)
         # what the index held about the branch, unknown members included, stays
@@ -117,6 +133,10 @@ def drop_references(files, gone):
         kept = [item for item in record.get("depends", []) if item["branch"] != gone]
         if len(kept) == len(record.get("depends", [])):
             continue
+        if record.get("schema", 1) > 1:
+            raise Refused(24, "%s refers to the branch and its record is of a newer version" % holder)
+        if record.get("seal") is not None:
+            raise Refused(20, "%s refers to the branch and is sealed" % holder)
         record.pop("signature", None)
         record["depends"] = kept
         if not kept:
@@ -136,12 +156,15 @@ def differences(result, expected):
     one, two = validate.read_zip(result), validate.read_zip(expected)
     found = ["%s: %s" % (name, "missing" if name not in one else "not expected") for name in set(one) ^ set(two)]
     found += ["%s: other content" % name for name in set(one) & set(two) - {"integrity.json"} if one[name] != two[name]]
+    if canonical.data(validate.parse_json(one["integrity.json"])) != one["integrity.json"]:
+        found.append("integrity.json is not canonical")
     if findings != wanted:
         found.append("findings %s instead of %s" % (sorted(findings, key=str), sorted(wanted, key=str)))
     return sorted(found)
 
 
 def main(argv):
+    validate.plain_output()
     if len(argv) != 4 or argv[0] != "write-case":
         print(__doc__, file=sys.stderr)
         return 2
@@ -154,7 +177,7 @@ def main(argv):
     except Refused as error:
         print("%s %s" % (error.code, error))
         return 2
-    except (OSError, ValueError, KeyError) as error:
+    except (OSError, ValueError, KeyError, TypeError, AttributeError) as error:
         print("usage error: %s" % error, file=sys.stderr)
         return 2
     folder = os.path.dirname(os.path.abspath(argv[3]))

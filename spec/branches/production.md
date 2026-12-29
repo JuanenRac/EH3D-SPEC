@@ -48,7 +48,9 @@ Schema of a line: `schemas/production-unit.schema.json`. A line ends with a line
 | `at` | optional time |
 | `device_id` | optional public identifier read from the chip |
 | `programmed` | optional list of `{target, image, sha256, verified}`: the SHA-256 that was written |
-| `test` | optional `{plan, version, steps: [{id, pass, value?}]}` |
+| `test` | optional `{plan, version, steps: [{id, pass, value?}]}`; `value` of a step with limits is a number, not a text |
+
+A unit has one line. When it is repaired and tested again, the new results go after the old ones in `steps`, and the new images after the old ones in `programmed`: the last of each counts (chapter 10.8). `result` is the final one, and what was repaired goes in `issues.jsonl`.
 
 ## issues.jsonl
 

@@ -66,12 +66,18 @@ Schema: `schemas/outline2d.schema.json`. One line of JSON with sorted keys, leng
 
 | Member | Meaning |
 | --- | --- |
-| `artifact` = `"outline2d"`, `version` = 1, `units` = `"nm"` | required |
+| `artifact` = `"outline2d"`, `version` = 1 or 2, `units` = `"nm"` | required |
 | `outline` | required, `[x, y]` pairs, at least three |
+| `cutouts` | version 2: holes of the board with a shape of their own, a list of outlines like `outline`; at most 10000 |
+| `keepouts` | version 2: areas where something is forbidden, `{kind, side, outline, height?}`; at most 10000 |
 | `thickness` | required |
 | `tallest` | optional, tallest part of the top face |
 | `holes` | `{id?, name, x, y, diameter}` (unplated holes) |
 | `parts` | `{name, x, y, width, depth, height, side}`; `x, y` the lower left corner; `side` `top` (default) or `bottom` |
 | `connectors` | `{name, edge, at, width, height, above}`; `edge` `front`, `back` (smallest and largest `y`), `left`, `right` |
 
-A reader MUST refuse another `version` and SHOULD ignore unknown members. At most 10000 parts and 1000 connectors; names at most 64 characters.
+`kind` of a keep-out is `route` (copper), `via` or `place` (parts); `side` is `top`, `bottom`, `both`, `inner` or `all` (default). `height`, only of use with `place`, is the tallest part allowed; without it no part is.
+
+**Version 2** (specification 1.2) is version 1 with `cutouts` or `keepouts`. A writer MUST write 2 when it has either, and 1 when it has none: a reader of version 1 then refuses the artifact and cannot make a board, or a box for it, without its cutouts. The artifact version is not the format of the branch, which stays 1.0; `artifact_version` of a reference (2.7) is that of the file.
+
+A reader MUST refuse a `version` it does not know and SHOULD ignore unknown members. At most 10000 parts and 1000 connectors; names at most 64 characters.

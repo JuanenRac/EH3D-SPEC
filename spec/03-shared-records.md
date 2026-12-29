@@ -6,9 +6,11 @@ A **text** in several languages is an object whose keys are languages and whose 
 
 ## 3.1 common/meta/meta.json
 
-Schema: `schemas/meta.schema.json`. Title and description (texts), authors `{name, contact?}` (the name not empty), licence (SPDX identifier or expression: letters, digits, space, `.-+()`, 1 to 128), tags, revision, customer, standards, materials, links `{title, url}` where the title is a text by language and the address is an `http://` or `https://` address without spaces or control characters.
+Schema: `schemas/meta.schema.json`. Title and description (texts), authors `{name, contact?}` (the name not empty), licence (SPDX identifier or expression: letters, digits, space, `.-+()`, 1 to 128), tags, revision, customer, standards, materials, links `{title, url}` where the title is a text by language and the address is an `http://` or `https://` address without white space (that of Unicode, U+00A0 included) or control characters. A writer keeps an address within 2048 characters.
 
-**Preview** (version 1.2). `preview` is optional: the name inside `common` of one picture of the project, for a list of files. It is under `preview/`, is `png`, `jpg`, `jpeg` or `webp` with content of that kind, and has at most 2 MiB (`015`). SVG is not allowed: it can hold scripts and links. A writer SHOULD make it at most 1024 pixels wide and high. A reader MUST decode it as hostile data, with a limit of its own on the pixels, and MUST NOT need it for anything else. Nobody promises that the picture shows the current design.
+**Preview** (version 1.2). `preview` is optional: the name inside `common` of one picture of the project, for a list of files. It is under `preview/`, is `png`, `jpg`, `jpeg` or `webp` with content of that kind, and has at most 2 MiB. A `preview` that breaks this is taken as absent, with the **warning** `030`: a file made before 1.2 may have a member of that name with another meaning. SVG is not allowed: it can hold scripts and links. A writer SHOULD make it at most 1024 pixels wide and high. A reader MUST decode it as hostile data, with a limit of its own on the pixels, and MUST NOT need it for anything else. Nobody promises that the picture shows the current design.
+
+The picture is in clear in `common` and can show what another branch hides. A program that encrypts a branch (4.2) while there is a `preview` MUST tell the person and offer to remove it. The same holds for a package (10.1).
 
 `common` MAY hold other files (a passport, notes). Their formats are not fixed by this version.
 
@@ -33,13 +35,13 @@ attachments/blobs/<sha256>/00000, 00001, ...
 Schema: `schemas/attachment-index.schema.json`. The index MUST exist whenever the branch exists (`015`). Its member `schema` is optional: absent means 1, and any other value is `015`.
 
 * The identifier is the SHA-256 of the content; it is listed once.
-* `name` is a safe file name (no folder, at most 150 bytes of UTF-8). `title`, when present, is a text by language.
+* `name` is the name the person sees and takes the file out with. It is not empty, `.` or `..`, has no `/` and no `\`, and is at most 150 bytes of UTF-8 (`015`). A writer MUST also give a **safe** one: without control characters, without the characters of rule 1 of chapter 1.5, the joiners U+200C and U+200D, `:`, `,` and `;`; not starting with `-`, `.` or white space, not ending in `.` or white space; and whose stem is not a device name (1.2, and `COM0` and `LPT0`). A name that is not safe is the **warning** `027` since 1.2, and rules 4 and 5 of 1.5 apply to it. Programs built on EH3D-COMMON up to 0.5.5 report it as `015`. `title`, when present, is a text by language.
 * `storage` is `inside` or `link`. A link has an `url`. An `url` starts with `https://` or `http://`, has no user or password, no space and no control character, and is at most 2048 bytes.
 * An attachment inside is stored in parts of 32 MiB by default (a part is never above 256 MiB), numbered with five digits from 0. The sizes of the parts MUST add up to `size`; with one part its hash MUST equal the identifier.
 * `kind`: `pdf`, `markdown`, `text`, `image`, `report`, `office`, `project`, `cad`, `video`, `audio`, `archive`, `other`. A reader MUST treat an unknown kind as `other`.
 * `danger`, optional, says why the file is dangerous: `executable`, `script`, `macros`, `archive` or `active-content`. A reader MUST treat a file with a word it does not know as dangerous.
 * `added`, optional, is when the file was attached, as the writer wrote it (RFC 3339 recommended). It is information only.
-* `components` links it to parts of a design. Each link names exactly one of `reference` (compared without case), `value` (exact) or `part_number` (without case); `manufacturer` goes only with `part_number`. Each text is at most 256 bytes. A link with none of these but with unknown members is kept.
+* `components` links it to parts of a design. Each link names exactly one of `reference` (compared without case), `value` (exact) or `part_number` (without case); `manufacturer` goes only with `part_number`. Each text is at most 256 bytes, is not empty and is not only white space, and has no control character; a reader reports an empty or longer one as `015` and SHOULD accept the others. A link with none of these but with unknown members is kept.
 * At most 10000 attachments, and 10000 links each. One attachment is at most 1 GiB by default (a program MAY change that limit).
 
 A program MUST NOT run, open or download anything by itself. A file that is dangerous or of an unknown kind (decided from the record and again from the name and content) is extracted or opened only after a person agrees.

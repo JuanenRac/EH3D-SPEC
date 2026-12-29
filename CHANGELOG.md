@@ -9,15 +9,22 @@ Version 1.2 of the format: names that every system can hold, extensions under th
 ### Added
 
 - Warning `027` for a name that some systems cannot create or that misleads the person who reads it, and rules to take such a file out (chapter 1.5).
-- Optional member `extensions` of `project.json`: the project signature covers the `x-` folders, and one added after signing is noticed (chapter 4.7).
-- Warning `028` when the test plan, the images, the lots and the manuals do not agree with each other, for example a unit passed without a required test (chapter 10.8).
-- Optional `preview` picture in `common/meta/meta.json`, left out of a package for a factory unless the person says yes (chapters 3.1 and 10.1).
+- Optional member `extensions` of `project.json`: the project signature covers the `x-` folders, and one changed or added after signing gives the warning `029` (chapter 4.7).
+- Warning `028` when the test plan, the images, the lots and the manuals do not agree with each other, for example a unit passed without a required test. The last result of each step counts, so a unit that was repaired keeps one line (chapter 10.8).
+- Optional `preview` picture in `common/meta/meta.json`, with the warning `030` when it cannot be used, left out of a package for a factory unless the person says yes (chapters 3.1 and 10.1).
 - Optional `extension.json`, with which an `x-` folder says what it is (chapter 3.6).
-- Chapter 11, conformance: what a program may claim, and cases for writers (`vectors/writing.json`, `tools/compare_writer.py`) with a small writer that passes them (`tools/write.py`).
+- Chapter 11, conformance: what a program may claim, by parts that each vector names, and cases for writers (`vectors/writing.json`, `tools/compare_writer.py`) with a small writer that passes them (`tools/write.py`).
 - `registry/registry.json`, the names and codes for programs, made from the chapters; `--json` in the validator.
 
 ### Changed
 
+- The name of an attachment has a written rule for writers; one that breaks it is the warning `027` (chapter 3.4).
+- Shared branches and the branches of one program are told apart when a branch is created, and it is said when a reference of a sealed or an encrypted branch can be removed (chapter 2.8).
+- A seal and a signature are put in one write, and an exported package keeps the seal and is signed (chapters 4.3 and 10.1).
+- `outline2d` version 2, with cutouts and keep-outs, and version 8 of the `mechanical` domain of `cad`.
+- New keys of `machine.cfg`, `laser.cfg` and `motion.txt`, the `skip` column of the feeders, and two more credentials that never travel. A reader ignores an unknown section of a text file of a project.
+- A forbidden zone of `laser.cfg` reaches 100000 mm, as in the program.
+- Names of members without `x-` are reserved for the specification.
 - Written down: how names are lower-cased, that the unknown members of the index stay when a branch is written, and that a writer leaves `format_version` as it is.
 
 ## [1.1.0] - Branches of manufacture, the package for a factory and stricter reading

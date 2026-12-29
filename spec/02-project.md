@@ -22,7 +22,7 @@ Schema: `schemas/project.schema.json`.
 
 | Field | Type | Rule |
 | --- | --- | --- |
-| `schema` | integer | Version of the record. 1. Absent means 1. A greater value is refused (`013`). |
+| `schema` | integer | Version of the record. 1, written without a point or an exponent (`1.0` is `015`). Absent means 1. A greater value is refused (`013`). |
 | `format_version` | string `major.minor.patch` | Version of the file format. A writer of this specification writes `1.2.0` in a new project and MUST NOT lower the number of an existing one; it SHOULD leave it as it is, because a reader never needs it to know what the file holds. Missing or unreadable is `015`; a major other than 1 is refused (`013`). Any minor and patch of major 1 MUST be read. |
 | `container_version` | string `major.minor` | Version of the container rules. `1.0`. A major other than 1, or unreadable, is refused (`013`). |
 | `id` | string | Identifier of the project, 1 to 128 characters (Unicode code points); an empty or longer one is `015`. A new project gets a UUID version 7 (2.6). |
@@ -35,7 +35,11 @@ Schema: `schemas/project.schema.json`.
 
 Since 1.1 an item of `branches` MAY have `record_hash` (chapter 4.6), and `branch.json` MAY have `project_id`. Since 1.2 `project.json` MAY have `extensions` (chapter 4.7).
 
-Optional members that are unset MUST be left out; a reader MUST accept `null` for them. A reader MUST accept members it does not know and a writer MUST keep them, also those inside `seal`, `signature`, `encryption`, `depends` and the index of branches.
+Optional members that are unset MUST be left out; a reader MUST accept `null` for them. A list is different: an empty one is left out, and `null` in its place is `015` (`depends`, `uses`, the lists of chapter 3).
+
+A member of a record whose name does not start with `x-` is reserved for this specification. A program that adds one of its own SHOULD call it `x-<name>`, so that a later version cannot give it another meaning.
+
+ A reader MUST accept members it does not know and a writer MUST keep them, also those inside `seal`, `signature`, `encryption`, `depends` and the index of branches.
 
 The index MUST state every non-extension branch of the file and no other (`015`), with the same `app`, `format` and `app_version` as its `branch.json` (`015`) and the hash of its files (`016`).
 
@@ -99,17 +103,19 @@ Each member of `depends`:
 | `artifact_version` | Integer version of that artifact. |
 | `uses` | Optional list of the files of this branch that came from the source. |
 
-When `hash` differs from the current branch hash of the source, the derived branch is **out of date**: finding `019`, the only warning. A reader MUST NOT refuse the file for it and MUST NOT change anything on its own.
+When `hash` differs from the current branch hash of the source, the derived branch is **out of date**: finding `019`, a warning. A reader MUST NOT refuse the file for it and MUST NOT change anything on its own.
 
 ## 2.8 Permissions and writing
 
-1. A program writes its own branch and `docs/<its name>`. `common`, `docs/project` and `attachments` are shared. A write to a branch of another program MUST be refused (`017`).
+1. A program writes its own branch, `docs/<its name>` and the branches that chapter 7.1 gives it. `common`, `docs/project` and `attachments` are shared: any program writes them, whoever wrote them before, and `app` becomes its name. A write to a branch of another program MUST be refused (`017`), and so MUST the creation of a branch, or of its `docs/`, that chapter 7.1 gives to another program.
 2. A writer MUST NOT change the bytes of any entry it does not own. It copies them through.
 3. A writer MUST NOT write a sealed project or branch (`020`), nor a branch whose `format` has another major than the one it handles (`024`), nor over a file that changed since it was read (`025`). A writer of an older minor that rewrites a branch of a newer minor MUST keep the newer number.
 4. A writer MUST replace the file in one step (temporary file, then rename) (`014` when that fails), and SHOULD verify the new file before replacing.
 5. A writer that changes a branch MUST drop the project signature, and MUST drop the branch signature unless it signs again. It SHOULD tell the person.
 6. A writer MUST keep unknown members of records, at any depth, and unknown files of a branch it rewrites. That includes the unknown members of the item of a branch in the index when the branch is written.
-7. A writer MUST remove a reference to a branch that is no longer in the file, and SHOULD remove a reference when all the files it names are gone. The record of the branch that held the reference changes, so its signature goes with rule 5.
+7. A writer MUST remove a reference to a branch that is no longer in the file, and SHOULD remove a reference when all the files it names are gone. The record of the branch that held the reference changes, so its signature goes with rule 5. This is the one change a program makes to the record of a branch it does not own; the files of that branch stay. An encrypted branch is no exception, because its record is in clear. When the branch that holds the reference is sealed, or its record has a newer `schema`, the removal MUST be refused (`020`, `024`): the person unseals it or removes it first.
+8. The removal of a branch that is not in the file MUST be refused (`015`) and MUST NOT change the project.
+9. `branch.json` is written by these rules only: a program that is handed one as a file of a branch MUST refuse it (`015`).
 
 The cases of `vectors/writing.json` show these rules (chapter 11.3).
 

@@ -5,9 +5,11 @@
 
 usage: validate.py FILE [--require-signed BRANCH[,BRANCH]]
                    [--require-project-signature] [--pubkey KEY.pub]... [--json]
+                   [--parts PART[,PART]]
 
 Exit 0 when the file opens without errors, 2 when not or on a usage error.
-With --json the answer is one JSON object (chapter 11.4).
+With --json the answer is one JSON object (chapter 11.4). The parts are those of chapter 11.1:
+shared, manufacture and signatures; `core` alone applies none of them. All are applied by default.
 It does not decrypt branches and does not check the content of program files.
 """
 import functools
@@ -34,7 +36,9 @@ MAX_DIRECTORY = 64 * MIB
 MAX_DEPTH = 128
 MAX_PREVIEW = 2 * MIB
 SPECIFICATION = "1.2"
-WARNINGS = {19, 27, 28}
+WARNINGS = {19, 27, 28, 29, 30}
+PARTS = ("shared", "manufacture", "signatures")
+SHARED = ("common", "docs/project", "attachments")
 FABRICATION = ("code", "firmware", "assembly", "test", "product")
 BIG_ROOTS = ("cad/", "3dp/", "cnc/", "pnp/", "laser/", "manufacturing/")
 SEGMENT = r"[a-z0-9](?:[a-z0-9-]{0,30}[a-z0-9])?"
@@ -50,7 +54,10 @@ RESERVED |= {base + digit for base in ("com", "lpt") for digit in "123456789\u00
 HEX64 = re.compile(r"[0-9a-f]{64}")
 VERSION = r"[0-9]{1,9}\.[0-9]{1,9}"
 # characters that Windows does not take in a name, and those that hide or turn round what a person reads
-AWKWARD = re.compile("[<>\"|?*\u061c\u200b\u200e\u200f\u2028-\u202e\u2060-\u2069\ufeff]")
+UNSEEN = "\u00ad\u061c\u115f\u1160\u180e\u200b\u200e\u200f\u2028-\u202e\u2060-\u2069\u3164\ufeff\uffa0\U000e0000-\U000e007f"
+AWKWARD = re.compile("[<>\"|?*%s]" % UNSEEN)
+# the same for the name of an attachment, which has no folder and is what the person sees and takes out
+UNSAFE = re.compile("[<>:\"|?*,;\u200c\u200d%s]" % UNSEEN)
 PICTURES = {"png": lambda b: b.startswith(b"\x89PNG\r\n\x1a\n"),
             "jpg": lambda b: b.startswith(b"\xff\xd8\xff"),
             "webp": lambda b: b[:4] == b"RIFF" and b[8:12] == b"WEBP"}
@@ -85,6 +92,13 @@ def awkward_names(names):
         parts = folded(name).split("/")
         folders.update("/".join(parts[:count]) for count in range(1, len(parts)))
     return [name for name in names if AWKWARD.search(name) or folded(name) in folders]
+
+
+def safe_file_name(name):
+    """The name a writer gives to an attachment (chapter 3.4)."""
+    return not (UNSAFE.search(name) or any(unicodedata.category(c) == "Cc" for c in name)
+                or name.startswith(("-", ".")) or name != name.strip() or name.endswith(".")
+                or name.split(".")[0].rstrip().lower() in RESERVED | {"com0", "lpt0"})
 
 
 def entry_limit(name):
@@ -379,14 +393,16 @@ def localized(value):
             require(not any(unicodedata.category(c) == "Cc" and c != "\n" for c in item))
 
 
-def web_address(value):
-    require(isinstance(value, str) and value.startswith(("http://", "https://")) and len(value) <= 2048)
+def web_address(value, limit=2048):
+    require(isinstance(value, str) and value.startswith(("http://", "https://")))
+    require(limit is None or len(value) <= limit)
     require(not any(c.isspace() or unicodedata.category(c) == "Cc" for c in value))
 
 
 def check_meta(files):
     record = parse_json(files["meta/meta.json"])
-    fits("meta", record)
+    # a preview that cannot be used is taken as absent and has its own warning
+    fits("meta", {key: value for key, value in record.items() if key != "preview"})
     for key in ("title", "description"):
         if key in record:
             localized(record[key])
@@ -397,12 +413,27 @@ def check_meta(files):
     for link in record.get("links", []):
         strings(link, "url")
         localized(link["title"])
-        web_address(link["url"])
-    preview = record.get("preview")
-    if preview is not None:
+        web_address(link["url"], None)
+
+
+def preview_is_usable(files):
+    """False when `common/meta/meta.json` names a preview that is not a picture of the file (chapter 3.1)."""
+    try:
+        preview = parse_json(files["meta/meta.json"]).get("preview")
+        if preview is None:
+            return True
         picture = files[preview]
-        require(preview.startswith("preview/") and len(picture) <= MAX_PREVIEW)
-        require(PICTURES[preview.rsplit(".", 1)[-1].lower()](picture))
+        return (preview.startswith("preview/") and len(picture) <= MAX_PREVIEW
+                and PICTURES[preview.rsplit(".", 1)[-1].lower()](picture))
+    except (KeyError, TypeError, AttributeError, ValueError):
+        return False
+
+
+def attachment_names_are_safe(files):
+    try:
+        return all(safe_file_name(item["name"]) for item in parse_json(files["index.json"])["attachments"])
+    except (KeyError, TypeError, AttributeError, ValueError):
+        return True  # an index that cannot be read is 015
 
 
 def check_doc_index(files):
@@ -679,32 +710,44 @@ def disagreements(branches, records):
     production = records.get("production")
     if production is None or production.get("encryption") is not None:
         return found
+    now = {branch: canonical.content_hash({name: data for name, data in branches[branch].items() if name != "branch.json"})
+           for branch in ("firmware", "test") if branch in branches}
     for files in lot_folders(branches["production"]).values():
-        built = parse_json(files["lot.json"]).get("built_from", {}).get("firmware")
-        same_images = images is not None and built == canonical.content_hash(
-            {name: data for name, data in branches["firmware"].items() if name != "branch.json"})
+        built = parse_json(files["lot.json"]).get("built_from", {})
+        same_images = images is not None and built.get("firmware") == now["firmware"]
         for unit in lines(files.get("units.jsonl", b"")):
-            if same_images and any(images.get((item["target"], item["image"])) != item["sha256"]
-                                   for item in unit.get("programmed", [])):
+            # the last thing done counts: a unit that was repaired is programmed and tested again
+            written = {(item["target"], item["image"]): item for item in unit.get("programmed", [])}
+            if same_images and any(images.get(key) != item["sha256"] for key, item in written.items()):
+                found.add("production")
+            if unit["result"] == "pass" and not all(item["verified"] for item in written.values()):
                 found.add("production")
             test = unit.get("test")
-            if plan is None or test is None or (test["plan"], test["version"]) != (
-                    plan["plan"]["id"], plan["plan"]["version"]):
+            if plan is None:
                 continue
-            passed = set()
-            for done in test["steps"]:
-                step, value = steps.get(done["id"]), done.get("value")
-                if step is None:
-                    found.add("production")
-                elif done["pass"]:
-                    passed.add(done["id"])
-                    if type(value) in (int, float) and not (
-                            step.get("min", value) <= value <= step.get("max", value)):
-                        found.add("production")
-            needed = {name for name, step in steps.items() if step.get("required", True)}
-            if unit["result"] == "pass" and not needed <= passed:
+            if test is None:
+                same_plan = built.get("test", now["test"]) == now["test"]
+            else:
+                same_plan = (test["plan"], test["version"]) == (plan["plan"]["id"], plan["plan"]["version"])
+            if same_plan and not unit_agrees(unit, steps):
                 found.add("production")
     return found
+
+
+def unit_agrees(unit, steps):
+    """True when the results of a unit are possible under the steps of its plan."""
+    last = {done["id"]: done for done in unit.get("test", {"steps": []})["steps"]}
+    for name, done in last.items():
+        if name not in steps:
+            return False
+        limits = [steps[name][key] for key in ("min", "max") if key in steps[name]]
+        if done["pass"] and limits:
+            value = done.get("value")
+            if type(value) not in (int, float) or not (
+                    steps[name].get("min", value) <= value <= steps[name].get("max", value)):
+                return False
+    needed = {name for name, step in steps.items() if step.get("required", True)}
+    return unit["result"] != "pass" or all(name in last and last[name]["pass"] for name in needed)
 
 
 def signature_status(record, label, keys):
@@ -724,8 +767,19 @@ def signature_status(record, label, keys):
     return "valid" if good else "invalid"
 
 
-def diagnose(files, project, keys, require_signed, require_project):
+def extensions_match(stated, extensions):
+    """True when the member `extensions` names every extension of the file as it is, and nothing else."""
+    try:
+        return type(stated) is list and len(stated) == len(extensions) and {
+            item["id"]: item["content_hash"] for item in stated} == {
+                name: canonical.content_hash(content) for name, content in extensions.items()}
+    except (KeyError, TypeError):
+        return False
+
+
+def diagnose(files, project, keys, require_signed, require_project, parts):
     findings = set()
+    shared, manufacture, judge = (part in parts for part in PARTS)
 
     def note(number, branch):
         findings.add(("EH3D-PKG-%03d" % number, branch))
@@ -791,23 +845,27 @@ def diagnose(files, project, keys, require_signed, require_project):
                     note(19, branch)
         if record is None or record.get("encryption") is None:
             checks = []
-            if branch == "common" and "meta/meta.json" in content:
+            if shared and branch == "common" and "meta/meta.json" in content:
                 checks.append(check_meta)
-            if branch.startswith("docs/") and "index.json" in content:
+                if not preview_is_usable(content):
+                    note(30, branch)
+            if shared and branch.startswith("docs/") and "index.json" in content:
                 checks.append(check_doc_index)
-            if branch == "attachments":
+            if shared and branch == "attachments":
                 checks.append(check_attachments)
-            if "origin/report.json" in content:
+                if not attachment_names_are_safe(content):
+                    note(27, branch)
+            if shared and "origin/report.json" in content:
                 checks.append(check_report)
-            if branch in FABRICATION and branch + ".json" in content:
+            if manufacture and branch in FABRICATION and branch + ".json" in content:
                 checks.append(globals()["check_" + branch])
-            if branch == "firmware" and "firmware.json" in content and "release.json" in branches.get("common", {}):
+            if manufacture and branch == "firmware" and "firmware.json" in content and "release.json" in branches.get("common", {}):
                 checks.append(check_clean_images)
-            if branch in ("code", "firmware") and "inventory.cdx.json" in content:
+            if manufacture and branch in ("code", "firmware") and "inventory.cdx.json" in content:
                 checks.append(check_inventory)
-            if branch == "common" and "release.json" in content:
+            if manufacture and branch == "common" and "release.json" in content:
                 checks.append(lambda files: check_release(files, project["id"], branches))
-            if branch == "production":
+            if manufacture and branch == "production":
                 for lot, held in lot_folders(content).items():
                     checks.append(lambda _, lot=lot, held=held: check_lot(lot, held, project["id"]))
             for check in checks:
@@ -815,7 +873,7 @@ def diagnose(files, project, keys, require_signed, require_project):
                     check(content)
                 except (KeyError, ValueError, TypeError, AttributeError, IndexError):
                     note(15, branch)
-        if branch == "production" and (record is None or record.get("encryption") is None):
+        if manufacture and judge and branch == "production" and (record is None or record.get("encryption") is None):
             # a lot has its own signature, which stays valid when the lot is copied into another file
             for lot, held in lot_folders(content).items():
                 if "signature.json" in held and lot_signature_status(lot, held, project["id"], keys) == "invalid":
@@ -824,7 +882,7 @@ def diagnose(files, project, keys, require_signed, require_project):
             # nothing of a record that cannot be read is judged: 015 says it
             continue
         status = "unsigned"
-        if record.get("signature") is not None:
+        if judge and record.get("signature") is not None:
             if record["branch"] != branch or record["content_hash"] != hashes[branch]:
                 status = "invalid"
             elif record.get("project_id") not in (None, project["id"]):
@@ -836,27 +894,24 @@ def diagnose(files, project, keys, require_signed, require_project):
         elif status != "valid" and branch in require_signed:
             note(22, branch)
 
-    if not any(code == "EH3D-PKG-015" for code, _ in findings):
+    if manufacture and not any(code == "EH3D-PKG-015" for code, _ in findings):
         # only records that are sound on their own are compared with each other
         for branch in disagreements(branches, records):
             note(28, branch)
 
-    status = signature_status(project, "eh3d-project-signature-v1", keys)
+    signed = judge and project.get("signature") is not None
+    status = signature_status(project, "eh3d-project-signature-v1", keys) if signed else "unsigned"
     records_match = all(
         item.get("record_hash") is None
         or ("branch.json" in branches.get(item["id"], {})
             and item["record_hash"] == canonical.sha256(branches[item["id"]]["branch.json"]))
         for item in project["branches"])
-    stated = project.get("extensions")
-    if stated is not None:
-        try:
-            listed = {item["id"]: item["content_hash"] for item in stated}
-        except (KeyError, TypeError):
-            listed = None
-        records_match = records_match and listed is not None and len(listed) == len(stated) and listed == {
-            name: canonical.content_hash(content) for name, content in extensions.items()}
-    if project.get("signature") is not None and not (index_matches and records_match):
+    if signed and not (index_matches and records_match):
         status = "invalid"
+    stated = project.get("extensions")
+    if signed and status != "invalid" and stated is not None and not extensions_match(stated, extensions):
+        # a writer of 1.1 keeps the member without knowing it, so this is not a wrong signature
+        note(29, None)
     if status == "invalid":
         note(21, None)
     elif status != "valid" and require_project:
@@ -864,7 +919,7 @@ def diagnose(files, project, keys, require_signed, require_project):
     return findings
 
 
-def open_project(blob, keys=None, require_signed=(), require_project=False):
+def open_project(blob, keys=None, require_signed=(), require_project=False, parts=PARTS):
     """Return the set of findings (code, branch), or raise Refused."""
     files = read_zip(blob)
     if "integrity.json" not in files:
@@ -892,7 +947,14 @@ def open_project(blob, keys=None, require_signed=(), require_project=False):
     for name in files:
         classify(name)
     check_integrity(files)
-    return diagnose(files, project, keys or {}, set(require_signed), require_project)
+    return diagnose(files, project, keys or {}, set(require_signed), require_project, parts)
+
+
+def plain_output():
+    """A name in any script can be printed, also on a console that does not have its letters."""
+    for stream in (sys.stdout, sys.stderr):
+        if hasattr(stream, "reconfigure"):
+            stream.reconfigure(errors="backslashreplace")
 
 
 def is_warning(code):
@@ -909,7 +971,8 @@ def load_public_key(path):
 
 
 def main(argv):
-    path, keys, signed, project_signature, as_json = None, {}, set(), False, False
+    path, keys, signed, project_signature, as_json, parts = None, {}, set(), False, False, PARTS
+    plain_output()
     args = list(argv)
     try:
         while args:
@@ -920,6 +983,10 @@ def main(argv):
                 project_signature = True
             elif arg == "--json":
                 as_json = True
+            elif arg == "--parts":
+                parts = tuple(part for part in args.pop(0).split(",") if part != "core")
+                if not set(parts) <= set(PARTS):
+                    raise ValueError("the parts are core, " + ", ".join(PARTS))
             elif arg == "--pubkey":
                 key_id, key = load_public_key(args.pop(0))
                 keys[key_id] = key
@@ -933,7 +1000,7 @@ def main(argv):
         print("usage error: %s" % error, file=sys.stderr)
         return 2
     try:
-        findings = open_project(blob, keys, signed, project_signature)
+        findings = open_project(blob, keys, signed, project_signature, parts)
     except Refused as error:
         if as_json:
             print(json.dumps({"specification": SPECIFICATION, "open": error.code, "detail": str(error),

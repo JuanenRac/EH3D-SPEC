@@ -47,7 +47,7 @@ The validator ends with `VERIFY=PASS` (exit 0) or `VERIFY=FAIL` (exit 2); `--jso
 
 ## Conformance
 
-A reader passes when, for every entry of `vectors/vectors.json`, it refuses the file with the code in `open`, or opens it (`"ok"`) and reports the findings listed. `options` states the public key and the signatures that are required. Where a file has one defect the code is fixed; a reader MAY report more findings only if the specification asks for them. A writer passes when it gives the expected project, or refuses with the expected code, in every case of `vectors/writing.json`. Chapter 11 has the details.
+A reader passes when, for every entry of `vectors/vectors.json` whose `parts` it supports, it refuses the file with the code in `open`, or opens it (`"ok"`) and reports the findings listed. `options` states the public key and the signatures that are required. Where a file has one defect the code is fixed; a reader MAY report more findings only if the specification asks for them. A writer passes when it gives the expected project, or refuses with the expected code, in every case of `vectors/writing.json`. Chapter 11 has the details.
 
 ## Project status
 

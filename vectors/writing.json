@@ -215,6 +215,48 @@
    }
   },
   {
+   "name": "write-shared-branch",
+   "description": "A shared branch is written by any program, which puts its name",
+   "before": "writing/write-shared-branch.before.eh3d",
+   "operation": {
+    "do": "write",
+    "branch": "common",
+    "app": "cnc",
+    "app_version": "0.2.0",
+    "format": "1.0",
+    "files": {
+     "note.txt": "620a"
+    },
+    "modified": "2000-01-02T00:00:00Z"
+   },
+   "after": "writing/write-shared-branch.after.eh3d",
+   "sha256": {
+    "before": "55032cf6bfcdb479d3b0388db47f1bd9ef159109b41c367de7f79dc8739cadb7",
+    "after": "000da738a6c7946ec96dec5c88519f387d2f54c2e4e47e6341c3f46b5283a552"
+   }
+  },
+  {
+   "name": "remove-branch-named-by-encrypted",
+   "description": "The reference of an encrypted branch goes too: its record is in clear",
+   "before": "writing/remove-branch-named-by-encrypted.before.eh3d",
+   "operation": {
+    "do": "remove",
+    "branch": "cnc",
+    "app": "cnc",
+    "app_version": "0.2.0",
+    "format": "1.0",
+    "files": {
+     "a.txt": "620a"
+    },
+    "modified": "2000-01-02T00:00:00Z"
+   },
+   "after": "writing/remove-branch-named-by-encrypted.after.eh3d",
+   "sha256": {
+    "before": "cb954b367f375777bfe682a208285743a9dfd00cc078c36714b57a7b4a613342",
+    "after": "1b1e2df87e04aaa09ef75fa915751e54eb9fb60465a46b125cc7be17d0019c55"
+   }
+  },
+  {
    "name": "refuse-other-program",
    "description": "The branch belongs to another program",
    "before": "writing/refuse-other-program.before.eh3d",
@@ -232,6 +274,86 @@
    "refused": "EH3D-PKG-017",
    "sha256": {
     "before": "a6d044f5b24275318c2e8e9bd5a4f039d55e85d987a7166046c13fa5fb44bfc5"
+   }
+  },
+  {
+   "name": "refuse-create-other-program",
+   "description": "A new branch that is that of another program",
+   "before": "writing/refuse-create-other-program.before.eh3d",
+   "operation": {
+    "do": "write",
+    "branch": "pcb",
+    "app": "cnc",
+    "app_version": "0.2.0",
+    "format": "1.0",
+    "files": {
+     "a.txt": "620a"
+    },
+    "modified": "2000-01-02T00:00:00Z"
+   },
+   "refused": "EH3D-PKG-017",
+   "sha256": {
+    "before": "ba5a4784e46a3a87a2af82d6feab532ee62302ccd3dbb0e66fd27c21fc313ef2"
+   }
+  },
+  {
+   "name": "refuse-create-other-docs",
+   "description": "The documents of another program",
+   "before": "writing/refuse-create-other-docs.before.eh3d",
+   "operation": {
+    "do": "write",
+    "branch": "docs/pcb",
+    "app": "cnc",
+    "app_version": "0.2.0",
+    "format": "1.0",
+    "files": {
+     "a.txt": "620a"
+    },
+    "modified": "2000-01-02T00:00:00Z"
+   },
+   "refused": "EH3D-PKG-017",
+   "sha256": {
+    "before": "ba5a4784e46a3a87a2af82d6feab532ee62302ccd3dbb0e66fd27c21fc313ef2"
+   }
+  },
+  {
+   "name": "refuse-remove-absent",
+   "description": "The branch to remove is not there",
+   "before": "writing/refuse-remove-absent.before.eh3d",
+   "operation": {
+    "do": "remove",
+    "branch": "cnc",
+    "app": "cnc",
+    "app_version": "0.2.0",
+    "format": "1.0",
+    "files": {
+     "a.txt": "620a"
+    },
+    "modified": "2000-01-02T00:00:00Z"
+   },
+   "refused": "EH3D-PKG-015",
+   "sha256": {
+    "before": "a6d044f5b24275318c2e8e9bd5a4f039d55e85d987a7166046c13fa5fb44bfc5"
+   }
+  },
+  {
+   "name": "refuse-remove-named-by-sealed",
+   "description": "A sealed branch refers to the branch to remove",
+   "before": "writing/refuse-remove-named-by-sealed.before.eh3d",
+   "operation": {
+    "do": "remove",
+    "branch": "cnc",
+    "app": "cnc",
+    "app_version": "0.2.0",
+    "format": "1.0",
+    "files": {
+     "a.txt": "620a"
+    },
+    "modified": "2000-01-02T00:00:00Z"
+   },
+   "refused": "EH3D-PKG-020",
+   "sha256": {
+    "before": "a986db01956318d0f07ccd4c5aad06a84dac632fb9120574c8412926b1b3c0ff"
    }
   },
   {

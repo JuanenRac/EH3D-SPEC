@@ -33,10 +33,13 @@ def registry():
         "specification": "1.2",
         "codes": [{"code": words(row[0])[0], "title": row[1],
                    "level": "warning" if row[2].startswith("Warning") else "error",
+                   "refuses_file": words(row[0])[0] <= "EH3D-PKG-013",
                    "writing_only": row[2].startswith("Writing only")} for row in codes],
-        "branches": [{"id": name, "format": row[1], "chapter": words(row[3])[0]}
+        "branches": [{"id": name, "format": row[1] if row[1][0].isdigit() else None,
+                      "status": "in use" if row[1][0].isdigit() else row[1], "chapter": words(row[3])[0]}
                      for row in branches for name in words(row[0])],
-        "artifacts": [{"name": words(row[0])[0], "version": int(row[1]), "meaning": row[2]} for row in artifacts],
+        "artifacts": [{"name": words(row[0])[0], "versions": [int(part) for part in row[1].split(",")],
+                       "meaning": row[2]} for row in artifacts],
         "labels": [word for word in words(labels) if word.startswith("eh3d-")],
         "algorithms": [word for word in words(labels) if not word.startswith("eh3d-")],
     }

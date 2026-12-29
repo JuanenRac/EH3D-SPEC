@@ -9,6 +9,7 @@ import os
 import random
 import re
 import sys
+import tempfile
 import unittest
 import zipfile
 
@@ -31,6 +32,13 @@ with open(os.path.join(VECTORS, "vectors.json"), encoding="utf-8") as handle:
 SCHEMA_OF = [
     (r"project.json", "project"), (r"integrity.json", "integrity"), (r"branch.json", "branch"),
 ]
+
+# Members written by somebody else before they had a meaning: a reader warns, and the schema, which is what a
+# writer writes, refuses that member and no other.
+OF_SOMEBODY_ELSE = {
+    ("valid/preview-not-a-name.eh3d", "common/meta/meta.json"): "$.preview",
+    ("valid/extensions-of-somebody-else.eh3d", "project.json"): "$.extensions",
+}
 
 
 def schema(name):
@@ -64,7 +72,7 @@ def schema_for(entry):
 
 
 class Vectors(unittest.TestCase):
-    def run_vector(self, vector):
+    def run_vector(self, vector, parts=validate.PARTS):
         with open(os.path.join(VECTORS, vector["file"]), "rb") as handle:
             blob = handle.read()
         options = vector.get("options", {})
@@ -74,7 +82,7 @@ class Vectors(unittest.TestCase):
             keys[key_id] = key
         try:
             found = validate.open_project(blob, keys, options.get("require_signed", ()),
-                                          options.get("require_project", False))
+                                          options.get("require_project", False), parts)
         except validate.Refused as error:
             return error.code, []
         return "ok", sorted(([c, b] for c, b in found), key=str)
@@ -85,6 +93,15 @@ class Vectors(unittest.TestCase):
                 opened, found = self.run_vector(vector)
                 self.assertEqual(opened, vector["open"])
                 self.assertEqual(found, sorted(vector["findings"], key=str))
+
+    def test_the_parts_named_are_enough(self):
+        """A reader that has only the parts a vector names gives the same result (chapter 11.1)."""
+        for vector in LIST:
+            with self.subTest(vector["file"]):
+                self.assertLessEqual(set(vector["parts"]), set(validate.PARTS))
+                self.assertEqual(self.run_vector(vector, tuple(vector["parts"])),
+                                 (vector["open"], sorted(vector["findings"], key=str)))
+        self.assertGreater(sum(not vector["parts"] for vector in LIST), 100)
 
     def test_vectors_are_reproducible(self):
         built = {"%s/%s.eh3d" % (v[0], v[1]): v[3] for v in make_vectors.vectors()}
@@ -103,7 +120,12 @@ class Vectors(unittest.TestCase):
                     name = schema_for(entry)
                     if name:
                         value = json.loads(archive.read(entry))
-                        self.assertEqual(schema_check.errors(schema(name), value), [], vector["file"] + " " + entry)
+                        wrong = schema_check.errors(schema(name), value)
+                        member = OF_SOMEBODY_ELSE.get((vector["file"], entry))
+                        if member:
+                            self.assertEqual([error.split(":")[0] for error in wrong], [member], vector["file"])
+                        else:
+                            self.assertEqual(wrong, [], vector["file"] + " " + entry)
                         checked.add(name)
                     for stem, shape in (("/units.jsonl", "production-unit"), ("/issues.jsonl", "production-issue")):
                         if entry.startswith("production/lots/") and entry.endswith(stem):
@@ -190,6 +212,28 @@ class Output(unittest.TestCase):
         self.assertEqual((status, answer["open"], answer["pass"]), (2, "ok", False))
         status, answer = self.answer("invalid/truncated")
         self.assertEqual((status, answer["open"], answer["pass"]), (2, "EH3D-PKG-007", False))
+
+
+class SafeNames(unittest.TestCase):
+    def test_the_name_a_writer_gives_to_an_attachment(self):
+        for name in ("note.txt", "R\u00e9sum\u00e9 v2 (final).pdf", "\u90e8\u54c1.pdf", "archive.tar.gz", "console.txt"):
+            self.assertTrue(validate.safe_file_name(name), name)
+        for name in ("CON", "con.txt", "COM0", "a:b.txt", "a, b.txt", "a;b", "what?.txt", "line\nfeed", "dot.", " a", "a ",
+                     "-rf", ".hidden", "photo\u202egnp.exe", "a\u3164", "a\u200d"):
+            self.assertFalse(validate.safe_file_name(name), name)
+
+    def test_a_name_the_console_cannot_print_is_no_failure(self):
+        blob = make_vectors.build(make_vectors.project({"x-a": {"files": {"\u90e8\u54c1/CON": b"x"}}}))
+        with tempfile.TemporaryDirectory() as folder:
+            path = os.path.join(folder, "a.eh3d")
+            with open(path, "wb") as handle:
+                handle.write(blob)
+            raw = io.BytesIO()
+            out = io.TextIOWrapper(raw, encoding="cp1252")
+            with contextlib.redirect_stdout(out):
+                self.assertEqual(validate.main([path]), 2)
+            out.flush()
+            self.assertIn(b"EH3D-PKG-001", raw.getvalue())
 
 
 class Traceability(unittest.TestCase):

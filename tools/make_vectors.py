@@ -6,6 +6,7 @@
 The output is the same bytes on every computer: the entries use uncompressed
 deflate blocks, fixed times and a fixed, public test key.
 """
+import itertools
 import json
 import os
 import shutil
@@ -17,6 +18,7 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import branch_crypto
 import canonical
 import ed25519
+import validate
 
 ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "vectors")
 # A test key that is public on purpose. It protects nothing.
@@ -612,6 +614,7 @@ def later_vectors(ok, finding):
             ("name-for-windows", "A name with a character Windows does not take", ("x-a/what?.txt",)),
             ("name-turned-round", "A name with a character that turns the text round", ("x-a/photo\u202egnp.exe",)),
             ("name-invisible", "A name with a character nobody sees", ("x-a/no\u200bte.txt",)),
+            ("name-filler", "A name with a letter that has no shape", ("x-a/a\u3164.txt",)),
             ("file-and-folder", "A name that is a file and a folder", ("x-a/part", "x-a/Part/one.txt"))):
         yield ok(name, description, named(*entries), [["EH3D-PKG-027", "x-a"]])
     yield ok("name-in-any-script", "Names in several scripts, with joiners and accents",
@@ -623,14 +626,28 @@ def later_vectors(ok, finding):
                  stored or name: png() if data is None else data}
         return build(project({"common": {"files": files}}))
 
+    shaped = dict(outline(), version=2,
+                  cutouts=[[[1000000, 1000000], [3000000, 1000000], [3000000, 3000000]]],
+                  keepouts=[{"kind": "place", "side": "top", "height": 5000000,
+                             "outline": [[9000000, 0], [12000000, 0], [12000000, 4000000]]}])
+    yield ok("outline-with-cutouts", "outline2d version 2, with a cutout and a keep-out", build(project(
+        {"pcb": {"files": {"board.json": js(board()), "outline2d.json": js(shaped)}}})))
+
+    unusable = [["EH3D-PKG-030", "common"]]
     yield ok("preview", "A picture of the project", preview())
-    yield finding("preview-missing", "A preview that is not in the file", preview(stored="preview/other.png"),
-                  [(15, "common")])
-    yield finding("preview-other-kind", "A preview whose content is not of its extension",
-                  preview("preview/board.png", b"<svg/>\n"), [(15, "common")])
-    yield finding("preview-active", "A preview of a kind that is not a plain picture",
-                  preview("preview/board.svg", b"<svg/>\n"), [(15, "common")])
-    yield finding("preview-too-large", "A preview above 2 MiB", preview(data=png(2 * 1024 * 1024)), [(15, "common")])
+    yield ok("preview-missing", "A preview that is not in the file", preview(stored="preview/other.png"),
+                  unusable)
+    yield ok("preview-other-kind", "A preview whose content is not of its extension",
+                  preview("preview/board.png", b"<svg/>\n"), unusable)
+    yield ok("preview-active", "A preview of a kind that is not a plain picture",
+                  preview("preview/board.svg", b"<svg/>\n"), unusable)
+    yield ok("preview-too-large", "A preview above 2 MiB", preview(data=png(2 * 1024 * 1024)), unusable)
+    yield ok("preview-not-a-name", "A preview member of somebody else, from before it had a meaning",
+             build(project({"common": {"files": {"meta/meta.json": pretty({"preview": {"width": 3}})}}})), unusable)
+    yield ok("attachment-name-unsafe", "The name of an attachment that not every program takes",
+             attachment_index(name="a, b.txt"), [["EH3D-PKG-027", "attachments"]])
+    yield finding("reference-list-null", "null in the place of a list", build(project(
+        {"cnc": {"files": {"a.txt": b"a\n"}, "record": {"depends": None}}})), [(15, "cnc")])
 
     note = {"extension.json": pretty({"schema": 1, "name": {"en": "Synthetic extension"}, "vendor": "Example",
                                       "homepage": "https://example.com/"}), "data.bin": b"\x01"}
@@ -648,10 +665,18 @@ def later_vectors(ok, finding):
     yield ok("extensions-signed", "A project signature that covers the extensions", covered(), pubkey=True,
              require_project=True)
     yield ok("extensions-unsigned", "extensions is not judged without a signature", covered(False, stated=[]))
-    yield finding("extensions-changed", "An extension changed under the signature",
-                  covered(change={"x-other/data.bin": b"\x02"}), [(21, None)], pubkey=True)
-    yield finding("extensions-added", "An extension added under the signature",
-                  covered(change={"x-later/a.bin": b"\x02"}), [(21, None)], pubkey=True)
+    stale = [["EH3D-PKG-029", None]]
+    yield ok("extensions-changed", "An extension changed under the signature",
+             covered(change={"x-other/data.bin": b"\x02"}), stale, pubkey=True)
+    yield ok("extensions-added", "An extension added under the signature",
+             covered(change={"x-later/a.bin": b"\x02"}), stale, pubkey=True)
+    yield ok("extensions-removed", "A writer of 1.1 left the extension out, kept the member and signed again",
+             build(project({"cnc": {"files": {"a.txt": b"a\n"}}}, record={
+                 "extensions": [{"id": "x-other", "content_hash": "1" * 64}]}, sign_project=True)), stale,
+             pubkey=True, require_project=True)
+    yield ok("extensions-of-somebody-else", "A member of that name that is no list, from before it had a meaning",
+             build(project({"cnc": {"files": {"a.txt": b"a\n"}}}, record={"extensions": {}}, sign_project=True)),
+             stale, pubkey=True)
 
     def tested(target="mcu"):
         branch = test_branch()
@@ -660,13 +685,16 @@ def later_vectors(ok, finding):
                                 "firmware": {"target": target, "image": "app"}})
         return {"files": {"test.json": pretty(record)}}
 
-    def lot(steps, result="pass", version=1, programmed=None, built=None):
-        unit = {"serial": "SN1", "result": result, "test": {"plan": "node-test", "version": version, "steps": steps}}
+    def lot(steps, result="pass", version=1, programmed=None, built=None, verified=(True,), plan=None):
+        unit = {"serial": "SN1", "result": result}
+        if steps is not None:
+            unit["test"] = {"plan": "node-test", "version": version, "steps": steps}
         if programmed:
-            unit["programmed"] = [{"target": "mcu", "image": "app", "sha256": programmed, "verified": True}]
+            unit["programmed"] = [{"target": "mcu", "image": "app", "sha256": programmed, "verified": good}
+                                  for good in verified]
         record = {"schema": 1, "lot": "lot-1", "project_id": HEAD_ID, "quantity": 1}
-        if built:
-            record["built_from"] = {"firmware": built}
+        if built or plan:
+            record["built_from"] = {key: value for key, value in (("firmware", built), ("test", plan)) if value}
         return {"files": {"lots/lot-1/lot.json": pretty(record), "lots/lot-1/units.jsonl": js(unit)}}
 
     def together(**branches):
@@ -694,6 +722,22 @@ def later_vectors(ok, finding):
         test=test_branch(), production=lot([rail, {"id": "other", "pass": True}])), apart)
     yield ok("lot-other-image", "A unit programmed with an image the branch does not have", together(
         firmware=firmware_branch(), production=lot([rail], programmed="1" * 64, built=built)), apart)
+
+    yield ok("lot-pass-without-test", "A unit passed without any result of the plan", together(
+        test=test_branch(), production=lot(None)), apart)
+    yield ok("lot-of-another-plan-without-test", "A unit without results, of a lot that says it had another plan",
+             together(test=test_branch(), production=lot(None, plan="1" * 64)))
+    yield ok("lot-last-result-fails", "A step that passed and failed later", together(
+        test=test_branch(), production=lot([rail, dict(rail, **{"pass": False, "value": 5})])), apart)
+    yield ok("lot-last-result-passes", "A unit that was repaired: the last result of each step counts", together(
+        firmware=firmware_branch(), test=test_branch(), production=lot(
+            [dict(rail, **{"pass": False, "value": 5}), rail], programmed=image, built=built, verified=(False, True))))
+    yield ok("lot-pass-without-number", "A step with limits passed without a number", together(
+        test=test_branch(), production=lot([{"id": "rail", "pass": True}])), apart)
+    yield ok("lot-pass-number-as-text", "A step with limits passed with a number written as text", together(
+        test=test_branch(), production=lot([dict(rail, value="3.3")])), apart)
+    yield ok("lot-pass-not-verified", "A unit passed with an image that was not verified", together(
+        firmware=firmware_branch(), production=lot(None, programmed=image, built=built, verified=(False,))), apart)
 
     def manual(**others):
         branch = product_branch()
@@ -763,15 +807,31 @@ def writing_cases():
     yield ("remove-branch", "The references to the branch go with it, and the signature of their record",
            make({"cnc": source, "laser": derived}, sign=("laser",)), put(do="remove", files={}),
            make({"laser": {"files": derived["files"]}}, after))
+    noted = {"files": {"note.txt": b"a\n"}, "record": {"app": "pcb"}}
+    yield ("write-shared-branch", "A shared branch is written by any program, which puts its name",
+           make({"common": noted}), put("common", files={"note.txt": b"b\n"}),
+           make({"common": {"files": {"note.txt": b"b\n"}, "record": {"app": "cnc", "app_version": "0.2.0"}}}, after))
     seal = {"seal": {"by": "test", "at": "2000-01-01"}}
     encryption = {"encryption": {"algorithm": "xchacha20-poly1305", "key_id": "test", "parameters": {
         "kdf": "argon2id-v19", "m": 65536, "t": 3, "p": 1, "salt": "0" * 32}}}
+    hidden = {"files": {"l.txt": b"\x01" + bytes(56)}, "record": encryption}
+    yield ("remove-branch-named-by-encrypted", "The reference of an encrypted branch goes too: its record is in clear",
+           make({"cnc": source, "laser": dict(hidden, depends=derived["depends"])}, sign=("laser",)),
+           put(do="remove", files={}), make({"laser": hidden}, after))
     broken = project({"cnc": cnc()})
     broken["cnc/branch.json"] = b"{\n"
     damaged = zip_bytes(seal_entries(project({"cnc": cnc()}), wrong=("cnc/a.txt",)))
     for name, description, before, operation, number in (
             ("refuse-other-program", "The branch belongs to another program", make({"laser": derived_free()}),
              put("laser"), 17),
+            ("refuse-create-other-program", "A new branch that is that of another program", make({"cnc": cnc()}),
+             put("pcb"), 17),
+            ("refuse-create-other-docs", "The documents of another program", make({"cnc": cnc()}),
+             put("docs/pcb"), 17),
+            ("refuse-remove-absent", "The branch to remove is not there", make({"laser": derived_free()}),
+             put(do="remove", files={}), 15),
+            ("refuse-remove-named-by-sealed", "A sealed branch refers to the branch to remove", make(
+                {"cnc": source, "laser": dict(derived, record=seal)}), put(do="remove", files={}), 20),
             ("refuse-sealed-project", "The project is sealed", make({"cnc": cnc()}, seal), put(), 20),
             ("refuse-sealed-branch", "The branch is sealed", make({"cnc": cnc(**seal)}), put(), 20),
             ("refuse-newer-major", "The branch has another major", make({"cnc": cnc(format="2.0")}), put(), 24),
@@ -992,6 +1052,10 @@ def vectors():
     yield refused("version-with-other-digits", "format_version written with digits outside ASCII",
                   build(project(record={"format_version": "\uff11.0.0"})), 15)
     yield refused("schema-not-integer", "schema of project.json is true", build(project(record={"schema": True})), 15)
+    fraction = project()
+    fraction["project.json"] = fraction["project.json"].replace(b'"schema":1', b'"schema":1.0')
+    yield refused("schema-with-a-point", "schema of project.json is 1.0, which is not written as an integer",
+                  build(fraction), 15)
     yield refused("created-not-text", "created is a number", build(project(record={"created": 5})), 15)
 
     def record_of(name, description, changes, codes=(15,)):
@@ -1141,6 +1205,22 @@ def vectors():
                   [(22, None)], require_project=True)
 
 
+def parts_needed(blob, opened, findings, options):
+    """The fewest parts of chapter 11.1 that give the listed result."""
+    keys = {KEY_ID: PUBLIC} if options.get("pubkey") else {}
+    for count in range(len(validate.PARTS) + 1):
+        for parts in itertools.combinations(validate.PARTS, count):
+            try:
+                found = validate.open_project(blob, keys, options.get("require_signed", ()),
+                                              options.get("require_project", False), parts)
+                result = "ok", {tuple(item) for item in found}
+            except validate.Refused as error:
+                result = error.code, set()
+            if result == (opened, {tuple(item) for item in findings}):
+                return list(parts)
+    raise ValueError("no parts give the result listed")
+
+
 def main():
     for group in ("valid", "invalid", "writing"):
         shutil.rmtree(os.path.join(ROOT, group), ignore_errors=True)
@@ -1154,6 +1234,7 @@ def main():
             handle.write(blob)
         entry = {"file": path, "description": description, "open": opened, "findings": findings,
                  "sha256": canonical.sha256(blob)}
+        entry["parts"] = parts_needed(blob, opened, findings, options)
         if options:
             entry["options"] = options
         listing.append(entry)

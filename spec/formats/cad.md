@@ -9,7 +9,7 @@ Defaults quoted as "setting" come from the program's configuration files and can
 | Item | Rule |
 | --- | --- |
 | Line end | A single LF. Words are separated by one space. |
-| Length (`nm`) | Signed whole number of nanometres, from -2^40 to 2^40. |
+| Length (`nm`) | Signed whole number of nanometres, strictly within 2^40. |
 | Angle (`ndeg`) | Signed whole number of nano-degrees, within 10^15. |
 | Number (billionths) | Whole number of billionths, strictly within 10^15. |
 | Canonical integer | No `+`, no leading zero, no `-0`. |
@@ -49,7 +49,7 @@ domain ...
 | `variable-links` | optional | Variables that follow a dimension | 11 |
 | `drawing` | optional | Drawing sheet | 12 |
 
-Which critical domains are understood depends on the program. (Informative: the window of PHOENIX-CAD needs `mechanical` or `mechanical-parameters` and does not edit `history`, so it opens a project that has `history` read-only; its commands for the history read and write it.)
+Which critical domains are understood depends on the program. (Informative: the window of PHOENIX-CAD up to 0.2.6 does not edit `history`, so it opens a project that has it read-only.)
 
 Example:
 
@@ -132,7 +132,7 @@ The sections appear once, in this order. The domain ends with LF. `flag` is `1` 
 
 **Names** are one word: every byte other than an ASCII letter, digit, `.`, `_`, `-` is written `%XX` (capital hexadecimal). The empty name is `~`. A safe byte MUST NOT be escaped.
 
-**Version** (1 to 7) MUST be exactly the lowest that holds the content, otherwise the domain is invalid:
+**Version** (1 to 8) MUST be exactly the lowest that holds the content, otherwise the domain is invalid:
 
 | Version | Needed for |
 | --- | --- |
@@ -143,6 +143,7 @@ The sections appear once, in this order. The domain ends with LF. `flag` is `1` 
 | 5 | `add-mate` (`stack`, `gap`, `align`), `remove-mate` |
 | 6 | the other mates, `add-turned`, `remove-turned`, `add-swept`, `remove-swept` |
 | 7 | a variable that holds a number or an angle |
+| 8 | `extrude` or `pocket` of some of the outlines of a sketch (`only=`) |
 
 A reader MUST NOT read or overwrite a version above the one it knows.
 
@@ -157,8 +158,8 @@ A reader MUST NOT read or overwrite a version above the one it knows.
 | `add-post`, `replace-post` | `<id>` post |
 | `remove-post` | `<id>` |
 | `set-lid` | `none`, or `<fixing> <screw name> <hole diameter> <shape> <clearance> <lip>` |
-| `extrude` | `<id> <sketch> <height>` |
-| `pocket` | `<id> <sketch> <depth\|through>` |
+| `extrude` | `<id> <sketch> <height>`, and since version 8 an optional `only=` word |
+| `pocket` | `<id> <sketch> <depth\|through>`, and since version 8 an optional `only=` word |
 | `remove-feature` | `<id>` |
 | `add-pattern` | `<id> hole` hole `<layout>`, or `<id> post` post `<layout>` |
 | `remove-pattern` | `<id>` |
@@ -172,6 +173,8 @@ A reader MUST NOT read or overwrite a version above the one it knows.
 | `remove-turned` | `<id>` |
 | `add-swept` | `<id> <name> <profile sketch> <path sketch> <x> <y> <z> <material>` |
 | `remove-swept` | `<id>` |
+
+`only=e1,e4` names the outlines of the sketch that count, by the names of their elements (section 6), in rising order and each once. Without the word every outline counts. A word with no name, out of order or with a name twice makes the domain invalid.
 
 | Item | Form |
 | --- | --- |
@@ -517,4 +520,8 @@ Limits (settings): 262144 bytes, 16 views, 500 dimensions, 500 balloons, 500 par
 
 `docs/cad` holds documents about the enclosure and their `index.json` (chapter 3, section 3.2). The index lists each document with its path, kind and title, sorted by path. PHOENIX-CAD writes `report.txt` and `bill.txt` there and keeps documents it did not write.
 
-PHOENIX-CAD reads and writes the branches `cad` and `docs/cad` only when the branch record declares format `1.0`.
+The format check is that of every branch (`../branches/common-rules.md`): every 1.x is read. PHOENIX-CAD up to 0.2.6 takes only `1.0` (chapter 8.2), so neither branch may be raised to 1.1 while those versions are in use.
+
+## 14. Limits every reader accepts
+
+Most limits of this document are settings of a program. So that two programs open the same files, a reader MUST accept a project within the default values written here, and a writer SHOULD tell the person when a project goes above one of them. A reader that refuses a project for a limit MUST name the limit.

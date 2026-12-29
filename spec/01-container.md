@@ -8,10 +8,11 @@ This is part of the `.eh3d` 1.2 specification. The normative language is English
 
 A **reader** opens a file. A **writer** creates or changes one. A **program** is a reader or a writer of the suite or of anybody else. A **refusal** means the file (or the operation) is not accepted, with a diagnostic code `EH3D-PKG-NNN` (chapter 5). A **finding** is a diagnostic reported for a file that was opened.
 
-Two levels of conformance exist:
+What an implementation supports is said in levels, and chapter 11.1 says how each one is shown:
 
-* a **core reader** applies chapters 1, 2, 4 and 5;
-* a **core writer** is a core reader that also creates or changes files: it applies the writing rules of chapters 1, 2 and 4 (1.2, 1.3, 2.6, 2.8, 4.1 to 4.3) and keeps within the limits of chapter 5. It creates projects, writes `project.json` and `integrity.json`, seals, signs, encrypts and decrypts, and copies byte for byte every entry it does not change;
+* a **core reader** applies chapters 1, 2 and 5, and of chapter 4 what a reader without keys needs: a signature is unchecked, an encrypted branch is not read, and 4.4;
+* a **core writer** is a core reader that also creates or changes files: it applies the writing rules (1.2, 1.3, 1.5, 2.6, 2.8 and the seals of 4.3), keeps within the limits of chapter 5, writes `project.json` and `integrity.json`, and copies byte for byte every entry it does not change;
+* the parts **shared** (chapter 3), **signatures** (4.1, 4.6, 4.7), **encryption** (4.2) and **manufacture** (chapter 10 and the branches of 6.6) are added to either;
 * a **branch reader or writer** also applies the chapter of each branch it reads or writes (chapter 7 lists them). Changing the content of a branch of a program needs a writer of that branch.
 
 ## 1.2 The file
@@ -72,10 +73,12 @@ These rules make a 1.1 reader refuse, or report, files that no conforming writer
 
 The name rules of 1.2 leave names that some computers cannot create, or that show a person something else than what they are. A file that has them opens; the finding is the **warning** `027`.
 
-1. A name is **awkward** when it holds one of `<`, `>`, `"`, `|`, `?`, `*`; a character that turns the direction of the text (U+061C, U+200E, U+200F, U+202A to U+202E, U+2066 to U+2069); or one that is not seen or that breaks a line (U+200B, U+2028, U+2029, U+2060 to U+2065, U+FEFF). The joiners U+200C and U+200D are not awkward: some languages need them.
+1. A name is **awkward** when it holds one of `<`, `>`, `"`, `|`, `?`, `*`; a character that turns the direction of the text (U+061C, U+200E, U+200F, U+202A to U+202E, U+2066 to U+2069); or one that is not seen or that breaks a line (U+200B, U+2028, U+2029, U+2060 to U+2065, U+FEFF, the soft hyphen U+00AD, the fillers U+115F, U+1160, U+3164 and U+FFA0, U+180E, and the tags U+E0000 to U+E007F). The joiners U+200C and U+200D are not awkward: some languages need them.
 2. A name is also awkward when it is the folder of another entry, compared as in rule 5 of 1.2: `x-a/part` with `x-a/Part/one.txt`. No disk holds a file and a folder of one name.
 3. A writer MUST NOT add an awkward name, and SHOULD refuse it with `001`. It keeps those that are already there, like everything it does not own.
 4. A program that takes entries out to a disk MUST change an awkward name or leave the entry out, and MUST tell the person. It MUST NOT let two entries end in one file.
 5. A program that shows an awkward name MUST make the characters of rule 1 visible, for example as `\u202e`.
+
+6. The name of an attachment is not the name of an entry and has its own rule (3.4), with the same warning.
 
 The finding names the branch or the `x-` folder of the entry, and nothing for `audit/`.
