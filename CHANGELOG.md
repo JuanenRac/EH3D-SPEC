@@ -27,6 +27,7 @@ Version 1.2 of the format: names that every system can hold, extensions under th
 - Shared branches and the branches of one program are told apart when a branch is created, and it is said when a reference of a sealed or an encrypted branch can be removed (chapter 2.8).
 - A seal and a signature are put in one write, and an exported package keeps the seal and is signed (chapters 4.3 and 10.1).
 - `outline2d` version 2, with cutouts and keep-outs, and version 8 of the `mechanical` domain of `cad`.
+- `settings/air.json` of the `laser` branch and the `figures` member of `cnc.json`.
 - New keys of `machine.cfg`, `laser.cfg` and `motion.txt`, the `skip` column of the feeders, and two more credentials that never travel. A reader ignores an unknown section of a text file of a project.
 - A forbidden zone of `laser.cfg` reaches 100000 mm, as in the program.
 - Names of members without `x-` are reserved for the specification.
