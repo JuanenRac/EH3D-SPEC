@@ -4,6 +4,8 @@ All notable changes to this project are documented here.
 
 ## [Unreleased]
 
+## [1.2.0] - Version 1.2 of the format
+
 Version 1.2 of the format: names that every system can hold, extensions under the signature, records that agree with each other and cases for writers. A 1.1 file is a valid 1.2 file and nothing has to be migrated.
 
 ### Added
