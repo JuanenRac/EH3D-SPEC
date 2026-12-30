@@ -117,6 +117,9 @@ A reader handles faults as follows.
 | `import_feed`, `import_plunge` | number, mm/min | 1 to 100000 | 300, 100 |
 | `import_safe_z` | number, mm | 0.1 to 1000 | 5 |
 | `import_curve_tolerance` | number, mm | 0.0005 to 5 | 0.05 |
+| `import_fill` | switch | | off |
+| `import_fill_tool` | number, mm | 0.02 to 100 | 1 |
+| `import_fill_step` | number, mm | 0.01 to 100; one wider than the tool counts as the tool | 0.5 |
 | `post_scripts` | switch | | off |
 | `post_script_fuel` | whole, steps | 1000 to 10000000000 | 20000000 |
 | `post_script_memory_kb` | whole, KiB | 256 to 1048576 | 65536 |
@@ -212,6 +215,22 @@ A reader handles faults as follows.
 | `cycle_dialect` | name, any case | `linuxcnc`, `none`, `fanuc-mill`, `fanuc-lathe` | `linuxcnc` |
 | `cycle_shift` | name, any case | `none`, `+x`, `-x`, `+y`, `-y` | `none` |
 
+### Probing of a part
+
+The cycle that measures a part that is already on the table. It is off by default, and the program runs it against its simulated part only.
+
+| Key | Type, unit | Range | Default |
+| --- | --- | --- | --- |
+| `part_probe` | switch | | off |
+| `part_probe_shape` | name | `boss`, `bore`, `round_boss`, `round_bore` | `boss` |
+| `part_probe_width`, `part_probe_height` | number, mm; the diameter of a round part is the width | 0.1 to 100000 | 40, 30 |
+| `part_probe_tip` | number, mm | 0.1 to 100 | 2 |
+| `part_probe_clearance` | number, mm | 0.5 to 100 | 5 |
+| `part_probe_depth` | number, mm | 0.1 to 1000 | 4 |
+| `part_probe_feed` | number, mm/min | 1 to 1000 | 50 |
+| `part_probe_sim_x`, `part_probe_sim_y` | number, mm | -1000 to 1000 | 1.2, -0.8 |
+| `part_probe_sim_oversize` | number, mm | -1000 to 1000 | 0 |
+
 ### Klipper link
 
 | Key | Type, unit | Range | Default |
@@ -234,7 +253,15 @@ A reader handles faults as follows.
 
 The host is `localhost` or a loopback, private or link-local address (IPv6 unique-local included). Another address, or a name, is accepted only with `klipper.allow_non_local` on, and a name is then looked up while the file is read. Unspecified, multicast and broadcast addresses are never accepted. A refused host is reported and the default stays.
 
-`klipper.response_wait_ms` MUST NOT be shorter than `klipper.busy_limit_s`. Otherwise the file is reported and both return to their defaults.
+`klipper.response_wait_ms` MUST NOT be shorter than `klipper.busy_limit_s`: the two are times in different units, so the first number MUST be at least 1000 times the second. Otherwise the file is reported and both return to their defaults. A key that is not in the file counts with its default.
+
+| `klipper.response_wait_ms` | `klipper.busy_limit_s` | Result |
+| --- | --- | --- |
+| 14460000 | 14400 | taken |
+| 14400000 | 14400 | taken |
+| 14399999 | 14400 | reported |
+| 14400 | 14400 | reported |
+| 61000 | 60 | taken |
 
 Example:
 

@@ -7,9 +7,9 @@ on:
   workflow_dispatch:
     inputs:
       reader_ref:
-        description: Branch or commit of EH3D-COMMON whose reader is compared with the vectors
+        description: Branch or commit of EH3D-COMMON whose reader is compared with the vectors (empty, the one in tools/reader_ref.txt)
         required: false
-        default: main
+        default: ''
 
 permissions:
   contents: read
@@ -27,10 +27,10 @@ jobs:
         run: python3 -I -B tests/test_validate.py
       - name: Fetch the reference reader
         env:
-          READER_REF: ${{ inputs.reader_ref || 'main' }}
+          READER_REF: ${{ inputs.reader_ref }}
         run: |
           git clone -q https://github.com/JuanenRac/EH3D-COMMON reader
-          git -C reader checkout -q "$READER_REF" --
+          git -C reader checkout -q "${READER_REF:-$(cat tools/reader_ref.txt)}" --
       - name: Build the reference reader
         working-directory: reader
         run: |

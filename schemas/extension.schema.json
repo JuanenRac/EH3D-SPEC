@@ -1,0 +1,17 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "x-<name>/extension.json",
+  "type": "object",
+  "required": ["schema", "name"],
+  "properties": {
+    "schema": {"type": "integer", "const": 1},
+    "name": {"$ref": "#/$defs/text"},
+    "description": {"$ref": "#/$defs/text"},
+    "vendor": {"type": "string", "minLength": 1, "maxLength": 128},
+    "version": {"type": "string", "minLength": 1, "maxLength": 64},
+    "homepage": {"type": "string", "maxLength": 2048, "pattern": "^https?://[^ \\t\\r\\n]+$"}
+  },
+  "$defs": {
+    "text": {"type": "object", "required": ["en"], "additionalProperties": {"type": "string"}}
+  }
+}

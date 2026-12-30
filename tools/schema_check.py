@@ -5,6 +5,7 @@
 
 An unknown keyword is an error, so a schema cannot rely on a check that is not made.
 """
+import functools
 import re
 
 KEYWORDS = {"$schema", "$defs", "$ref", "title", "type", "const", "enum", "anyOf", "required", "properties",
@@ -19,6 +20,12 @@ TYPES = {
     "array": lambda v: isinstance(v, list),
     "object": lambda v: isinstance(v, dict),
 }
+
+
+@functools.lru_cache(maxsize=None)
+def pattern(text):
+    """A pattern as JSON Schema reads it: `$` is only the end, and in Python also what comes before a last line feed."""
+    return re.compile(re.sub(r"(?<!\\)\$", r"\\Z", text))
 
 
 def errors(schema, value, root=None, path="$"):
@@ -44,7 +51,7 @@ def errors(schema, value, root=None, path="$"):
     if isinstance(value, str):
         if len(value) < schema.get("minLength", 0) or len(value) > schema.get("maxLength", len(value)):
             found.append("%s: length" % path)
-        if "pattern" in schema and not re.search(schema["pattern"], value):
+        if "pattern" in schema and not pattern(schema["pattern"]).search(value):
             found.append("%s: pattern" % path)
     if TYPES["number"](value):
         if value < schema.get("minimum", value) or value > schema.get("maximum", value):

@@ -1,0 +1,520 @@
+{
+ "specification": "1.2",
+ "cases": [
+  {
+   "name": "write",
+   "description": "A file of the branch changes",
+   "before": "writing/write.before.eh3d",
+   "operation": {
+    "do": "write",
+    "branch": "cnc",
+    "app": "cnc",
+    "app_version": "0.2.0",
+    "format": "1.0",
+    "files": {
+     "a.txt": "620a"
+    },
+    "modified": "2000-01-02T00:00:00Z"
+   },
+   "after": "writing/write.after.eh3d",
+   "sha256": {
+    "before": "ba5a4784e46a3a87a2af82d6feab532ee62302ccd3dbb0e66fd27c21fc313ef2",
+    "after": "d42bebe1187b354f35a38c4fabd8b9d2df08bf8ba30acde0eca19e598529edef"
+   }
+  },
+  {
+   "name": "write-new-branch",
+   "description": "The branch was not there",
+   "before": "writing/write-new-branch.before.eh3d",
+   "operation": {
+    "do": "write",
+    "branch": "cnc",
+    "app": "cnc",
+    "app_version": "0.2.0",
+    "format": "1.0",
+    "files": {
+     "a.txt": "620a"
+    },
+    "modified": "2000-01-02T00:00:00Z"
+   },
+   "after": "writing/write-new-branch.after.eh3d",
+   "sha256": {
+    "before": "5fe82102b03c6a0e2a51459cf62fa95594828e6c1a5c796e903f9a101b14ac43",
+    "after": "85201ad48b2cbf41d5b47eb45f113e020eca9bddd975b56c9844a9d49df7ed79"
+   }
+  },
+  {
+   "name": "write-delete-file",
+   "description": "A file of the branch goes, unknown files stay",
+   "before": "writing/write-delete-file.before.eh3d",
+   "operation": {
+    "do": "write",
+    "branch": "cnc",
+    "app": "cnc",
+    "app_version": "0.2.0",
+    "format": "1.0",
+    "files": {
+     "c.txt": "630a"
+    },
+    "modified": "2000-01-02T00:00:00Z",
+    "delete": [
+     "a.txt"
+    ]
+   },
+   "after": "writing/write-delete-file.after.eh3d",
+   "sha256": {
+    "before": "d88b9b091c5c07f67de5bb17b001c756edc98b3dfb58dc064da994da94300c4d",
+    "after": "29e00aa2dabb262d37ac938ce8b0dee5812617756ab0656e5199f289fc6e1ac1"
+   }
+  },
+  {
+   "name": "write-keeps-unknown",
+   "description": "Unknown members, branches, extensions and the audit log stay",
+   "before": "writing/write-keeps-unknown.before.eh3d",
+   "operation": {
+    "do": "write",
+    "branch": "cnc",
+    "app": "cnc",
+    "app_version": "0.2.0",
+    "format": "1.0",
+    "files": {
+     "a.txt": "620a"
+    },
+    "modified": "2000-01-02T00:00:00Z"
+   },
+   "after": "writing/write-keeps-unknown.after.eh3d",
+   "sha256": {
+    "before": "aa5d93578b74196923e2df52e82ac5e8db464e51a73055a69655a7e23ad468d8",
+    "after": "355bb69ef9d1b3dc6f522c064c38bd41cc05b8e9f12df24375be1f27693482a0"
+   }
+  },
+  {
+   "name": "write-keeps-newer-minor",
+   "description": "A branch of a newer minor keeps its number",
+   "before": "writing/write-keeps-newer-minor.before.eh3d",
+   "operation": {
+    "do": "write",
+    "branch": "cnc",
+    "app": "cnc",
+    "app_version": "0.2.0",
+    "format": "1.0",
+    "files": {
+     "a.txt": "620a"
+    },
+    "modified": "2000-01-02T00:00:00Z"
+   },
+   "after": "writing/write-keeps-newer-minor.after.eh3d",
+   "sha256": {
+    "before": "1517749fb5856d0bf54421d1946322f0451eeca54ac25c6076e920ddeef08279",
+    "after": "cc98f72112953afd2d82fe73a1291eaf37f69db7dc0d3739ecb3c80df1055ee8"
+   }
+  },
+  {
+   "name": "write-keeps-format-version",
+   "description": "A project of a newer minor keeps its number",
+   "before": "writing/write-keeps-format-version.before.eh3d",
+   "operation": {
+    "do": "write",
+    "branch": "cnc",
+    "app": "cnc",
+    "app_version": "0.2.0",
+    "format": "1.0",
+    "files": {
+     "a.txt": "620a"
+    },
+    "modified": "2000-01-02T00:00:00Z"
+   },
+   "after": "writing/write-keeps-format-version.after.eh3d",
+   "sha256": {
+    "before": "ece60580c695fe7c95a325cce1d075a41c53eda800f4f429b8fe92db1fcd4c80",
+    "after": "0be75141158de33c27544991d246867d0018d589bb71fec2054a9b440159594f"
+   }
+  },
+  {
+   "name": "write-drops-signatures",
+   "description": "The signatures of the project and the branch go, that of another branch stays",
+   "before": "writing/write-drops-signatures.before.eh3d",
+   "operation": {
+    "do": "write",
+    "branch": "cnc",
+    "app": "cnc",
+    "app_version": "0.2.0",
+    "format": "1.0",
+    "files": {
+     "a.txt": "620a"
+    },
+    "modified": "2000-01-02T00:00:00Z"
+   },
+   "after": "writing/write-drops-signatures.after.eh3d",
+   "sha256": {
+    "before": "d23fb4afc396b0de2ceb5c6a8bc700e4c5e56e3b5a1fdc0d42bdc47b43b24d35",
+    "after": "a6f6b1a5403ca30d30e4294017b6a7f370aec79e9195853c2743f03bfb9f2f2b"
+   }
+  },
+  {
+   "name": "write-updates-record-hash",
+   "description": "record_hash follows the new record",
+   "before": "writing/write-updates-record-hash.before.eh3d",
+   "operation": {
+    "do": "write",
+    "branch": "cnc",
+    "app": "cnc",
+    "app_version": "0.2.0",
+    "format": "1.0",
+    "files": {
+     "a.txt": "620a"
+    },
+    "modified": "2000-01-02T00:00:00Z"
+   },
+   "after": "writing/write-updates-record-hash.after.eh3d",
+   "sha256": {
+    "before": "8a7431c00ff63e220bb9a4b54291def3165dded88bcd88e4093f97e998e1bee9",
+    "after": "2de6e97f98834066316f15db491c72cbf1b5cb21f3fad0237ffc474c322c7925"
+   }
+  },
+  {
+   "name": "write-leaves-derived-data",
+   "description": "Data made from the branch is not touched and is out of date (019)",
+   "before": "writing/write-leaves-derived-data.before.eh3d",
+   "operation": {
+    "do": "write",
+    "branch": "cnc",
+    "app": "cnc",
+    "app_version": "0.2.0",
+    "format": "1.0",
+    "files": {
+     "a.txt": "620a"
+    },
+    "modified": "2000-01-02T00:00:00Z"
+   },
+   "after": "writing/write-leaves-derived-data.after.eh3d",
+   "sha256": {
+    "before": "b8ae3ff0695e1ccb582533c432c4795faee39633691c06d8d65285a895812361",
+    "after": "257bcb0bbf60db5725cc76dc49fd585612c1b6c1f98455b5316610429d4d4168"
+   }
+  },
+  {
+   "name": "remove-branch",
+   "description": "The references to the branch go with it, and the signature of their record",
+   "before": "writing/remove-branch.before.eh3d",
+   "operation": {
+    "do": "remove",
+    "branch": "cnc",
+    "app": "cnc",
+    "app_version": "0.2.0",
+    "format": "1.0",
+    "files": {
+     "a.txt": "620a"
+    },
+    "modified": "2000-01-02T00:00:00Z"
+   },
+   "after": "writing/remove-branch.after.eh3d",
+   "sha256": {
+    "before": "e5ca1e15e18aa061c5a2b2634f490e90c0b4244f5c9fa06700014df9d88d73d7",
+    "after": "876e70f78e744b0dd53b40d090d463fb3cecbab13395885381ea2af75e58ff98"
+   }
+  },
+  {
+   "name": "write-shared-branch",
+   "description": "A shared branch is written by any program, which puts its name",
+   "before": "writing/write-shared-branch.before.eh3d",
+   "operation": {
+    "do": "write",
+    "branch": "common",
+    "app": "cnc",
+    "app_version": "0.2.0",
+    "format": "1.0",
+    "files": {
+     "note.txt": "620a"
+    },
+    "modified": "2000-01-02T00:00:00Z"
+   },
+   "after": "writing/write-shared-branch.after.eh3d",
+   "sha256": {
+    "before": "55032cf6bfcdb479d3b0388db47f1bd9ef159109b41c367de7f79dc8739cadb7",
+    "after": "000da738a6c7946ec96dec5c88519f387d2f54c2e4e47e6341c3f46b5283a552"
+   }
+  },
+  {
+   "name": "remove-branch-named-by-encrypted",
+   "description": "The reference of an encrypted branch goes too: its record is in clear",
+   "before": "writing/remove-branch-named-by-encrypted.before.eh3d",
+   "operation": {
+    "do": "remove",
+    "branch": "cnc",
+    "app": "cnc",
+    "app_version": "0.2.0",
+    "format": "1.0",
+    "files": {
+     "a.txt": "620a"
+    },
+    "modified": "2000-01-02T00:00:00Z"
+   },
+   "after": "writing/remove-branch-named-by-encrypted.after.eh3d",
+   "sha256": {
+    "before": "cb954b367f375777bfe682a208285743a9dfd00cc078c36714b57a7b4a613342",
+    "after": "1b1e2df87e04aaa09ef75fa915751e54eb9fb60465a46b125cc7be17d0019c55"
+   }
+  },
+  {
+   "name": "refuse-other-program",
+   "description": "The branch belongs to another program",
+   "before": "writing/refuse-other-program.before.eh3d",
+   "operation": {
+    "do": "write",
+    "branch": "laser",
+    "app": "cnc",
+    "app_version": "0.2.0",
+    "format": "1.0",
+    "files": {
+     "a.txt": "620a"
+    },
+    "modified": "2000-01-02T00:00:00Z"
+   },
+   "refused": "EH3D-PKG-017",
+   "sha256": {
+    "before": "a6d044f5b24275318c2e8e9bd5a4f039d55e85d987a7166046c13fa5fb44bfc5"
+   }
+  },
+  {
+   "name": "refuse-create-other-program",
+   "description": "A new branch that is that of another program",
+   "before": "writing/refuse-create-other-program.before.eh3d",
+   "operation": {
+    "do": "write",
+    "branch": "pcb",
+    "app": "cnc",
+    "app_version": "0.2.0",
+    "format": "1.0",
+    "files": {
+     "a.txt": "620a"
+    },
+    "modified": "2000-01-02T00:00:00Z"
+   },
+   "refused": "EH3D-PKG-017",
+   "sha256": {
+    "before": "ba5a4784e46a3a87a2af82d6feab532ee62302ccd3dbb0e66fd27c21fc313ef2"
+   }
+  },
+  {
+   "name": "refuse-create-other-docs",
+   "description": "The documents of another program",
+   "before": "writing/refuse-create-other-docs.before.eh3d",
+   "operation": {
+    "do": "write",
+    "branch": "docs/pcb",
+    "app": "cnc",
+    "app_version": "0.2.0",
+    "format": "1.0",
+    "files": {
+     "a.txt": "620a"
+    },
+    "modified": "2000-01-02T00:00:00Z"
+   },
+   "refused": "EH3D-PKG-017",
+   "sha256": {
+    "before": "ba5a4784e46a3a87a2af82d6feab532ee62302ccd3dbb0e66fd27c21fc313ef2"
+   }
+  },
+  {
+   "name": "refuse-remove-absent",
+   "description": "The branch to remove is not there",
+   "before": "writing/refuse-remove-absent.before.eh3d",
+   "operation": {
+    "do": "remove",
+    "branch": "cnc",
+    "app": "cnc",
+    "app_version": "0.2.0",
+    "format": "1.0",
+    "files": {
+     "a.txt": "620a"
+    },
+    "modified": "2000-01-02T00:00:00Z"
+   },
+   "refused": "EH3D-PKG-015",
+   "sha256": {
+    "before": "a6d044f5b24275318c2e8e9bd5a4f039d55e85d987a7166046c13fa5fb44bfc5"
+   }
+  },
+  {
+   "name": "refuse-remove-named-by-sealed",
+   "description": "A sealed branch refers to the branch to remove",
+   "before": "writing/refuse-remove-named-by-sealed.before.eh3d",
+   "operation": {
+    "do": "remove",
+    "branch": "cnc",
+    "app": "cnc",
+    "app_version": "0.2.0",
+    "format": "1.0",
+    "files": {
+     "a.txt": "620a"
+    },
+    "modified": "2000-01-02T00:00:00Z"
+   },
+   "refused": "EH3D-PKG-020",
+   "sha256": {
+    "before": "a986db01956318d0f07ccd4c5aad06a84dac632fb9120574c8412926b1b3c0ff"
+   }
+  },
+  {
+   "name": "refuse-sealed-project",
+   "description": "The project is sealed",
+   "before": "writing/refuse-sealed-project.before.eh3d",
+   "operation": {
+    "do": "write",
+    "branch": "cnc",
+    "app": "cnc",
+    "app_version": "0.2.0",
+    "format": "1.0",
+    "files": {
+     "a.txt": "620a"
+    },
+    "modified": "2000-01-02T00:00:00Z"
+   },
+   "refused": "EH3D-PKG-020",
+   "sha256": {
+    "before": "2189ae85a3d4c1af8399c1f0cd9617d6d4487cb2da913c948fe0f5e187f64dc9"
+   }
+  },
+  {
+   "name": "refuse-sealed-branch",
+   "description": "The branch is sealed",
+   "before": "writing/refuse-sealed-branch.before.eh3d",
+   "operation": {
+    "do": "write",
+    "branch": "cnc",
+    "app": "cnc",
+    "app_version": "0.2.0",
+    "format": "1.0",
+    "files": {
+     "a.txt": "620a"
+    },
+    "modified": "2000-01-02T00:00:00Z"
+   },
+   "refused": "EH3D-PKG-020",
+   "sha256": {
+    "before": "43f3e8a2218588d7dacdd12553697e8c8e76670964715f542347b82b55789e67"
+   }
+  },
+  {
+   "name": "refuse-newer-major",
+   "description": "The branch has another major",
+   "before": "writing/refuse-newer-major.before.eh3d",
+   "operation": {
+    "do": "write",
+    "branch": "cnc",
+    "app": "cnc",
+    "app_version": "0.2.0",
+    "format": "1.0",
+    "files": {
+     "a.txt": "620a"
+    },
+    "modified": "2000-01-02T00:00:00Z"
+   },
+   "refused": "EH3D-PKG-024",
+   "sha256": {
+    "before": "76f8489ca19bf5a894143bf2d6048c4bc8651e114ea66dc6932812468eeb3b70"
+   }
+  },
+  {
+   "name": "refuse-clear-over-encrypted",
+   "description": "A clear branch over an encrypted one",
+   "before": "writing/refuse-clear-over-encrypted.before.eh3d",
+   "operation": {
+    "do": "write",
+    "branch": "cnc",
+    "app": "cnc",
+    "app_version": "0.2.0",
+    "format": "1.0",
+    "files": {
+     "a.txt": "620a"
+    },
+    "modified": "2000-01-02T00:00:00Z"
+   },
+   "refused": "EH3D-PKG-023",
+   "sha256": {
+    "before": "176c33603044a724fc98b7f0d095ec352659fca2bfbc9019b7f40533fbf53857"
+   }
+  },
+  {
+   "name": "refuse-unreadable-record",
+   "description": "The record of the branch cannot be read",
+   "before": "writing/refuse-unreadable-record.before.eh3d",
+   "operation": {
+    "do": "write",
+    "branch": "cnc",
+    "app": "cnc",
+    "app_version": "0.2.0",
+    "format": "1.0",
+    "files": {
+     "a.txt": "620a"
+    },
+    "modified": "2000-01-02T00:00:00Z"
+   },
+   "refused": "EH3D-PKG-015",
+   "sha256": {
+    "before": "da1d8b67c4085f4529a3ade466f2dfe1592535c569088a305c49b7f53bd2dbfd"
+   }
+  },
+  {
+   "name": "refuse-damaged-project",
+   "description": "The integrity of the project fails",
+   "before": "writing/refuse-damaged-project.before.eh3d",
+   "operation": {
+    "do": "write",
+    "branch": "cnc",
+    "app": "cnc",
+    "app_version": "0.2.0",
+    "format": "1.0",
+    "files": {
+     "a.txt": "620a"
+    },
+    "modified": "2000-01-02T00:00:00Z"
+   },
+   "refused": "EH3D-PKG-010",
+   "sha256": {
+    "before": "e9d4ae46cc630713eaa756d5dd87a25c2076e33f95023a8aa6ee4ffce06b3594"
+   }
+  },
+  {
+   "name": "refuse-bad-name",
+   "description": "A name that leaves the branch",
+   "before": "writing/refuse-bad-name.before.eh3d",
+   "operation": {
+    "do": "write",
+    "branch": "cnc",
+    "app": "cnc",
+    "app_version": "0.2.0",
+    "format": "1.0",
+    "files": {
+     "../b.txt": "62"
+    },
+    "modified": "2000-01-02T00:00:00Z"
+   },
+   "refused": "EH3D-PKG-001",
+   "sha256": {
+    "before": "ba5a4784e46a3a87a2af82d6feab532ee62302ccd3dbb0e66fd27c21fc313ef2"
+   }
+  },
+  {
+   "name": "refuse-name-not-portable",
+   "description": "A new name that some systems cannot hold",
+   "before": "writing/refuse-name-not-portable.before.eh3d",
+   "operation": {
+    "do": "write",
+    "branch": "cnc",
+    "app": "cnc",
+    "app_version": "0.2.0",
+    "format": "1.0",
+    "files": {
+     "what?.txt": "62"
+    },
+    "modified": "2000-01-02T00:00:00Z"
+   },
+   "refused": "EH3D-PKG-001",
+   "sha256": {
+    "before": "ba5a4784e46a3a87a2af82d6feab532ee62302ccd3dbb0e66fd27c21fc313ef2"
+   }
+  }
+ ]
+}

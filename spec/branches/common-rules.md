@@ -30,11 +30,12 @@ A program handles major 1 of its branch. Every 1.x is read and what is not known
 This rule is for the text files of `key = value` lines that a program reads from a project: `settings/machine.cfg`, `settings/laser.cfg`, `settings/materials.cfg`, `settings/objects.cfg`, `settings/slice.txt`, `profiles/printer.txt`, `settings/tools.txt` and `settings/motion.txt`.
 
 * A reader MUST NOT refuse such a file because of a key it does not know. It leaves the key out and SHOULD tell the person.
-* A writer that writes the file of a project again SHOULD keep the lines of those keys.
-* Everything else is as the chapter of the format says: a known key with a bad value, a line that is not of the format, an unknown section and an unknown column of a table.
+* Since 1.2 the same holds for a **section** it does not know: it leaves out its lines and SHOULD tell the person. Programs released before refuse the file, so a writer MUST NOT put in a project a section that was added after 1.1, unless the section says that the work cannot be read without it.
+* A writer that writes the file of a project again SHOULD keep the lines of those keys and sections.
+* Everything else is as the chapter of the format says: a known key with a bad value, a line that is not of the format and an unknown column of a table.
 * The rule does not cover a file of the person on disk, also one that was taken out of a project: a program MAY refuse an unknown key there, for example a misspelled limit.
 * Nothing here loosens a limit: a project can only make the limits of the person stricter, and it holds no secret.
 
 ## Secrets
 
-A project is passed on. A program MUST NOT put into it a token or a credential of a server or machine link.
+A project is passed on. A program MUST NOT put into it a token, a password or a credential of a server, a node or a machine link, whatever the key is called and also when it stands in a comment. A chapter of a format names the keys known today; a key that is not in its list is no exception.

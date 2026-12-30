@@ -5,7 +5,7 @@ The mechanical design (enclosure). No program record.
 | File | Content |
 | --- | --- |
 | `project.phoenixproj` | The design, byte for byte as the program saves it. |
-| `board/outline2d.json` | Copy of the board the box was made from, with a reference to `pcb` (artifact `outline2d`, version 1). |
+| `board/outline2d.json` | Copy of the board the box was made from, with a reference to `pcb` (artifact `outline2d`, version 1 or 2). |
 | `export/solid.stl`, `export/panels.dxf`, `export/panels.svg` | Files handed to other programs. |
 | `mounts2d.json` | The artifact `mounts2d`, version 1. |
 | `origin/<name>`, `origin/report.json` | Original of an import and its report. |

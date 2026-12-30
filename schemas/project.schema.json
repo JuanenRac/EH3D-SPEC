@@ -6,7 +6,7 @@
   "properties": {
     "schema": {"type": "integer", "const": 1},
     "format_version": {"type": "string", "pattern": "^1\\.[0-9]{1,9}\\.[0-9]{1,9}$"},
-    "container_version": {"type": "string", "pattern": "^1\\.[0-9]+$"},
+    "container_version": {"type": "string", "pattern": "^1\\.[0-9]{1,9}$"},
     "id": {"type": "string", "minLength": 1, "maxLength": 128},
     "name": {"type": "string", "minLength": 1},
     "units": {"type": "string"},
@@ -20,10 +20,21 @@
         "properties": {
           "id": {"type": "string", "pattern": "^(docs/)?[a-z0-9]([a-z0-9-]{0,30}[a-z0-9])?$"},
           "app": {"type": "string"},
-          "format": {"type": "string"},
+          "format": {"type": "string", "pattern": "^[0-9]{1,9}\\.[0-9]{1,9}$"},
           "app_version": {"type": "string"},
           "content_hash": {"type": "string", "pattern": "^[0-9a-f]{64}$"},
           "record_hash": {"type": ["string", "null"], "pattern": "^[0-9a-f]{64}$"}
+        }
+      }
+    },
+    "extensions": {
+      "type": ["array", "null"],
+      "items": {
+        "type": "object",
+        "required": ["id", "content_hash"],
+        "properties": {
+          "id": {"type": "string", "pattern": "^x-[a-z0-9-]{0,29}[a-z0-9]$"},
+          "content_hash": {"type": "string", "pattern": "^[0-9a-f]{64}$"}
         }
       }
     },

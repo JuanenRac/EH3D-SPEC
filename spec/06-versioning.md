@@ -4,8 +4,8 @@
 
 | Number | Where | This version |
 | --- | --- | --- |
-| Specification | this repository (`CHANGELOG.md`) | 1.1 |
-| Format of the file | `format_version` | `1.1.0` |
+| Specification | this repository (`CHANGELOG.md`) | 1.2 |
+| Format of the file | `format_version` | `1.2.0` |
 | Container rules | `container_version` | `1.0` |
 | Format of a branch | `branch.json` `format` | per branch, chapter 7 |
 
@@ -19,7 +19,7 @@ The record schema (`schema`) numbers each JSON record. The program version (`app
 
 * new optional members in records, and new keys in text files whose readers ignore what they do not know;
 * new branch names, artifact names, attachment kinds, document kinds, words of `danger` and languages of texts: readers of version 1.0 ignore or keep what they do not know;
-* new diagnostic codes;
+* new diagnostic codes; a new code for a file that a conforming writer of an earlier version could have made is a warning;
 * new optional files in a branch;
 * a new minor of a branch format or of the file format;
 * since 1.1, a stricter reading: a reader may refuse or report a file that **no conforming writer of an earlier version produces** (chapter 1.4). The change says so in `CHANGELOG.md` and has a vector. A rule that would refuse a file a conforming writer could have written is a major change.
@@ -45,7 +45,7 @@ The record schema (`schema`) numbers each JSON record. The program version (`app
 
 ## 6.5 Third parties
 
-Data of your own goes in a branch `x-<name>`; it is kept by every writer and never interpreted. It needs no registration. A name without `x-` is reserved for this registry.
+Data of your own goes in a branch `x-<name>`; it is kept by every writer and never interpreted. It needs no registration. A name without `x-` is reserved for this registry, and since 1.2 so is the name of a member of a record (2.2).
 
 ## 6.6 From 1.0 to 1.1
 
@@ -58,3 +58,18 @@ Data of your own goes in a branch `x-<name>`; it is kept by every writer and nev
 | An entry above 256 MiB in a new branch | The **whole file** is refused (`011`): a 1.1 writer never makes one |
 
 A 1.0 file is a valid 1.1 file, except one that breaks a rule of chapter 1.4. No conforming writer makes such a file. Nothing has to be migrated.
+
+## 6.7 From 1.1 to 1.2
+
+| A 1.1 implementation with a 1.2 file | Result |
+| --- | --- |
+| `extensions` in `project.json` | Unknown member: kept and signed; not checked |
+| `preview` in `common/meta/meta.json` | Unknown member: kept; the picture is a file of `common` like any other |
+| `extension.json` in an extension | A file of the extension |
+| `format_version` 1.2.0 | Read (6.3) |
+
+A 1.1 file is a valid 1.2 file and nothing has to be migrated. What keeps the rules of 1.1 passes in 1.2: the new findings `027` to `033` are warnings.
+
+A file that already broke a written rule of 1.1, and that a reader let pass, may now get the code of that rule. No conforming writer makes one. `tools/validate.py` of 1.1 did not see: a ZIP64 extra field only in a local header (`005`, 1.2), an address of an attachment above 2048 bytes, or one of a file inside that has a user, white space or a control character (`015`, 3.4), and a line feed at the end of a text whose pattern does not allow it (`015`, 1.4). It refused one address that is right, with an `@` after the host part.
+
+A 1.1 writer that changes an extension and signs the project again leaves an old `extensions` list behind: a 1.2 reader reports `029` (4.7).

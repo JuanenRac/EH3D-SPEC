@@ -6,6 +6,7 @@
 The output is the same bytes on every computer: the entries use uncompressed
 deflate blocks, fixed times and a fixed, public test key.
 """
+import itertools
 import json
 import os
 import shutil
@@ -17,6 +18,7 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import branch_crypto
 import canonical
 import ed25519
+import validate
 
 ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "vectors")
 # A test key that is public on purpose. It protects nothing.
@@ -49,8 +51,8 @@ def zip_bytes(entries, change=None, count=None, tail=b""):
         header = struct.pack("<5H3I", 20, own["flags"], own["method"], 0, 0x0021, own["crc"], own["packed_size"],
                              own["size"])
         offset = len(body)
-        local = item.get("local_name", raw)
-        body += b"PK\x03\x04" + header + struct.pack("<2H", len(local), 0) + local + packed
+        local, spare = item.get("local_name", raw), item.get("local_extra", b"")
+        body += b"PK\x03\x04" + header + struct.pack("<2H", len(local), len(spare)) + local + spare + packed
         body += item.get("descriptor", b"")
         directory += b"PK\x01\x02" + struct.pack("<H", 0x0314) + common
         directory += struct.pack("<5H2I", len(raw), len(item["extra"]), 0, 0, 0, item["external"], offset)
@@ -179,7 +181,7 @@ def attachment_branch():
     index = {"schema": 1, "attachments": [
         {"sha256": digest, "name": "note.txt", "size": len(content), "kind": "text", "storage": "inside",
          "components": [{"reference": "R1"}]},
-        {"sha256": canonical.sha256(b"https://example.com/datasheet.pdf"), "name": "datasheet.pdf", "kind": "pdf",
+        {"sha256": canonical.sha256(b"synthetic datasheet\n"), "name": "datasheet.pdf", "kind": "pdf",
          "storage": "link", "url": "https://example.com/datasheet.pdf"}]}
     return {"attachments": {"files": {"index.json": pretty(index), "blobs/%s/00000" % digest: content}}}
 
@@ -595,7 +597,477 @@ def password_cases():
         if not opens:
             case["code"] = "EH3D-PKG-023"
         cases.append(case)
+    # the right password over files that nothing opens
+    stored = bytes.fromhex(cases[1]["stored"])
+    for name, changed in (("file-too-short", stored[:40]), ("file-of-another-version", b"\x02" + stored[1:])):
+        cases.append(dict(cases[1], name=name, stored=changed.hex(), opens=False, code="EH3D-PKG-023"))
     return cases
+
+
+def altered_signature(kind, message, public=None):
+    """A signature that verifiers judge differently (chapter 4.1); only a strict one gives the same answer always."""
+    public = public or PUBLIC
+    secret = ed25519.secret_scalar(SEED)
+    # any number does for r: the vectors have to be the same bytes every time
+    r = int.from_bytes(bytes(range(32)), "little") % ed25519.L
+    if kind == "s-not-reduced":
+        good = ed25519.sign(SEED, message)
+        return good[:32] + (int.from_bytes(good[32:], "little") + ed25519.L).to_bytes(32, "little")
+    if kind == "r-small-order":
+        point, r = NEUTRAL, 0
+    elif kind == "r-not-canonical":
+        point, r = NEUTRAL_AGAIN, 0
+    elif kind == "needs-cofactor":
+        point = ed25519.multiple_plus(r, ed25519.point_of_order_8())
+    else:
+        point = ed25519.multiple_plus(r)
+    k = ed25519.challenge(point, public, message)
+    return point + ((r + k * secret) % ed25519.L).to_bytes(32, "little")
+
+
+# the neutral point, and another writing of it with a coordinate that is not below the prime of the field
+NEUTRAL = (1).to_bytes(32, "little")
+NEUTRAL_AGAIN = (ed25519.P + 1).to_bytes(32, "little")
+
+
+def signature_cases():
+    """The cases of vectors/signatures.json: key, message, signature and the answer of chapter 4.1."""
+    message = b"synthetic message\n"
+    torsion = ed25519.point_of_order_8()
+    mixed = ed25519.multiple_plus(ed25519.secret_scalar(SEED), torsion)
+
+    def with_challenge(public, multiple):
+        """A message whose challenge under `public` is a multiple of 8, or is not."""
+        point = altered_signature("plain", message)[:32]
+        return next(text for text in (b"synthetic message %d\n" % number for number in itertools.count())
+                    if (ed25519.challenge(point, public, text) % 8 == 0) == multiple)
+
+    # with the neutral point as key, or one of order 8 and a challenge that is a multiple of 8, R = [S]B is enough
+    r = 5
+    alone = ed25519.multiple_plus(r) + r.to_bytes(32, "little")
+    low = next(text for text in (b"synthetic message %d\n" % number for number in itertools.count())
+               if ed25519.challenge(alone[:32], torsion, text) % 8 == 0)
+    whole, part = with_challenge(mixed, True), with_challenge(mixed, False)
+    good = ed25519.sign(SEED, message)
+    rows = [("good", "A normal signature", PUBLIC, message, good, True),
+            ("other-message", "The message was changed", PUBLIC, message + b"x", good, False)]
+    rows += [(name, description, PUBLIC, message, altered_signature(name, message), False) for name, description in (
+        ("s-not-reduced", "S plus the order of the group"),
+        ("r-small-order", "R is the neutral point"),
+        ("r-not-canonical", "R is the neutral point with a coordinate that is not below the prime"),
+        ("needs-cofactor", "R has a part of order 8: only the equation with the cofactor holds"))]
+    rows += [("key-neutral", "The key is the neutral point", NEUTRAL, message, alone, False),
+             ("key-order-8", "The key is a point of order 8", torsion, low, alone, False),
+             ("key-not-canonical", "The key has a coordinate that is not below the prime", NEUTRAL_AGAIN, message, alone,
+              False),
+             ("key-mixed-order", "The key has a part of order 8 that this message cancels: both equations hold", mixed,
+              whole, altered_signature("plain", whole, mixed), True),
+             ("key-mixed-order-needs-cofactor", "The same key, and only the equation with the cofactor holds", mixed,
+              part, altered_signature("plain", part, mixed), False)]
+    return [{"name": name, "description": description, "public_key": public.hex(), "message": text.hex(),
+             "signature": signature.hex(), "valid": valid} for name, description, public, text, signature, valid in rows]
+
+
+GOOD_COST = {"kdf": "argon2id-v19", "m": 65536, "t": 3, "p": 1, "salt": "0" * 32}
+
+
+def encryption_records():
+    """The cases `record_cases` of encryption.json: (name, description, record, whether a password can open it)."""
+    def record(algorithm="xchacha20-poly1305", **changes):
+        return {"algorithm": algorithm, "key_id": "test", "parameters": dict(GOOD_COST, **changes)}
+
+    bare = record()
+    del bare["parameters"]
+    yield "encryption-smallest-cost", "The smallest cost of the key derivation", record(m=16, t=1, p=2), True
+    yield "encryption-largest-cost", "The largest cost of the key derivation", record(m=1048576, t=4, p=16), True
+    yield "encryption-unknown-algorithm", "Another algorithm", record("later"), False
+    yield "encryption-without-parameters", "No parameters", bare, False
+    yield "encryption-unknown-derivation", "Another key derivation", record(kdf="later"), False
+    yield "encryption-memory-too-small", "Less than 8 KiB of memory for each lane", record(m=15, p=2), False
+    yield "encryption-memory-too-large", "More than 1 GiB of memory", record(m=1048577, t=1), False
+    yield "encryption-work-too-large", "More than 4 GiB of memory times passes", record(m=1048576, t=5), False
+    yield "encryption-no-passes", "No passes", record(t=0), False
+    yield "encryption-too-many-lanes", "17 lanes", record(p=17), False
+    yield "encryption-cost-as-text", "A cost that is a text", record(m="65536"), False
+    yield "encryption-salt-not-digits", "A salt that is not hexadecimal", record(salt="zz"), False
+    yield "encryption-salt-upper-case", "A salt in upper case", record(salt="AB" * 16), False
+
+
+def record_cases():
+    cases = []
+    for name, description, record, opens in encryption_records():
+        case = {"name": name, "description": description, "encryption": record, "accepted": opens}
+        if not opens:
+            case["code"] = "EH3D-PKG-015"
+        cases.append(case)
+    return cases
+
+
+def one_reading_vectors(ok, refused, finding):
+    """What two readers could take in two ways before version 1.2 said it."""
+    good = seal_entries(project())
+    yield refused("zip64-extra-local", "A ZIP64 extra field only in the local header", zip_bytes(good, change={
+        "project.json": {"local_extra": struct.pack("<2H2Q", 1, 16, 1, 1)}}), 5)
+    entries = seal_entries(project(extra={"x-a/a.txt": b"a\n"}))
+    for name, entry, branch in (("data-after-stream", "x-a/a.txt", "x-a"),
+                                ("data-after-stream-of-a-record", "project.json", None)):
+        yield ok(name, "Bytes after the end of the compressed data of %s" % entry, zip_bytes(entries, change={
+            entry: {"packed": deflate_stored(dict(entries)[entry]) + b"hidden" * 5}}), [["EH3D-PKG-033", branch]])
+
+    def marked(entry):
+        files = project({"cnc": {"files": {"a.txt": b"a\n"}}})
+        files[entry] = b"\xef\xbb\xbf" + files[entry]
+        return build(files)
+
+    yield refused("byte-order-mark-project", "A byte order mark before project.json", marked("project.json"), 15)
+    yield finding("byte-order-mark-branch", "A byte order mark before branch.json", marked("cnc/branch.json"),
+                  [(15, "cnc")])
+    entries = seal_entries(project())
+    entries[-1] = ("integrity.json", b"\xef\xbb\xbf" + entries[-1][1])
+    yield refused("byte-order-mark-integrity", "A byte order mark before integrity.json", zip_bytes(entries), 10)
+
+    def rounded(written, read):
+        """A record signed with the number `read`, in whose text the number is then `written`."""
+        files = project({"cnc": {"files": {"a.txt": b"a\n"}, "record": {"later": read}}}, sign=("cnc",))
+        before, after = b'"later":%d' % read, b'"later":' + written
+        files["cnc/branch.json"] = files["cnc/branch.json"].replace(before, after)
+        return build(files)
+
+    wrong = [(21, "cnc")]
+    yield ok("signed-integer-exact", "A signed record with the integer 2 to the 53rd", rounded(b"9007199254740992", 2 ** 53),
+             pubkey=True, require_signed=["cnc"])
+    yield ok("signed-number-with-a-point", "The same number written with a point, which is read as the nearest double",
+             rounded(b"9007199254740993.0", 2 ** 53), pubkey=True, require_signed=["cnc"])
+    yield finding("signed-integer-not-exact", "A signed record with an integer that no double holds",
+                  rounded(b"9007199254740993", 2 ** 53), wrong, pubkey=True)
+    yield finding("signed-integer-not-exact-long", "The same with an integer above 64 bits",
+                  rounded(b"36893488147419103233", 2 ** 65), wrong, pubkey=True)
+
+    for kind, description in (("s-not-reduced", "A signature whose S is not below the order of the group"),
+                              ("r-small-order", "A signature whose R is the neutral point"),
+                              ("r-not-canonical", "A signature whose R is not canonical"),
+                              ("needs-cofactor", "A signature that only the equation with the cofactor accepts")):
+        files = project({"cnc": {"files": {"a.txt": b"a\n"}}}, sign=("cnc",))
+        record = json.loads(files["cnc/branch.json"])
+        message = canonical.signing_message("eh3d-branch-signature-v1", record)
+        record["signature"]["value"] = altered_signature(kind, message).hex()
+        files["cnc/branch.json"] = js(record)
+        yield finding("signature-" + kind, description, build(files), wrong, pubkey=True)
+
+    def in_parts(first, second, digest=None):
+        digest = digest or canonical.sha256(first + second)
+        index = {"schema": 1, "attachments": [{"sha256": digest, "name": "note.txt", "size": len(first + second),
+                                               "kind": "text", "storage": "inside"}]}
+        return build(project({"attachments": {"files": {
+            "index.json": pretty(index), "blobs/%s/00000" % digest: first, "blobs/%s/00001" % digest: second}}}))
+
+    def link(url):
+        index = {"schema": 1, "attachments": [{"sha256": canonical.sha256(b"synthetic document\n"),
+                                               "name": "a.pdf", "kind": "pdf", "storage": "link", "url": url}]}
+        return build(project({"attachments": {"files": {"index.json": pretty(index)}}}))
+
+    other, wrong = [["EH3D-PKG-032", "attachments"]], [(15, "attachments")]
+    yield ok("attachment-in-parts", "An attachment in two parts", in_parts(b"synthetic ", b"attachment\n"))
+    yield ok("attachment-in-parts-other-content", "Two parts that together are not the content of the identifier",
+             in_parts(b"synthetic ", b"attachment\n", "1" * 64), other)
+    yield ok("attachment-link", "A link, identified by the hash of a document that is not in the file",
+             link("https://example.com/a.pdf"))
+    yield ok("attachment-url-with-at-later", "An @ after the host part of an address",
+             link("https://example.com?x=@"))
+    yield ok("attachment-url-without-host", "An address without a host", link("https:///a.pdf"))
+    longest = "https://example.com/" + "\u00f1" * 1014
+    yield ok("attachment-url-longest", "An address of 2048 bytes", link(longest))
+    yield finding("attachment-url-too-long", "An address of 2049 bytes and 1035 characters", link(longest + "a"), wrong)
+    yield finding("attachment-inside-url-with-user", "A file inside with a user in its address",
+                  attachment_index(url="https://user@example.com/a"), wrong)
+    yield finding("production-operator-line-feed", "An operator with a line feed at the end", build(project(
+        {"production": production_branch(operator="OP-07\n")})), [(15, "production")])
+
+    def hidden(record, content=b"\x01" + bytes(40)):
+        return build(project({"cad": {"files": {"a.bin": content}, "record": {"encryption": record}}}))
+
+    closed = [["EH3D-PKG-031", "cad"]]
+    for name, description, record, opens in encryption_records():
+        yield ok(name, description, hidden(record), [] if opens else closed)
+    record = {"algorithm": "xchacha20-poly1305", "key_id": "test", "parameters": GOOD_COST}
+    yield ok("encrypted-file-too-short", "An encrypted file of 40 bytes", hidden(record, b"\x01" + bytes(39)), closed)
+    yield ok("encrypted-file-other-version", "An encrypted file that does not start with 01",
+             hidden(record, b"\x02" + bytes(40)), closed)
+
+
+def png(size=0):
+    """The start of a PNG file, padded: enough for a check that only looks at the kind of the file."""
+    return b"\x89PNG\r\n\x1a\n" + bytes(size)
+
+
+def later_vectors(ok, finding):
+    """What version 1.2 adds: names, preview, extensions and records that agree with each other."""
+    def named(*names):
+        return build(project({"cnc": {"files": {"a.txt": b"a\n"}}}, extra={name: b"x\n" for name in names}))
+
+    for name, description, entries in (
+            ("name-for-windows", "A name with a character Windows does not take", ("x-a/what?.txt",)),
+            ("name-turned-round", "A name with a character that turns the text round", ("x-a/photo\u202egnp.exe",)),
+            ("name-invisible", "A name with a character nobody sees", ("x-a/no\u200bte.txt",)),
+            ("name-filler", "A name with a letter that has no shape", ("x-a/a\u3164.txt",)),
+            ("file-and-folder", "A name that is a file and a folder", ("x-a/part", "x-a/Part/one.txt"))):
+        yield ok(name, description, named(*entries), [["EH3D-PKG-027", "x-a"]])
+    yield ok("name-in-any-script", "Names in several scripts, with joiners and accents",
+             named("x-a/\u90e8\u54c1.txt", "x-a/\u0645\u06cc\u200c\u062e\u0648\u0627\u0647\u0645.txt",
+                   "x-a/pi\u00e8ce.txt"))
+
+    def preview(name="preview/board.png", data=None, stored=None):
+        files = {"meta/meta.json": pretty({"schema": 1, "title": {"en": "Synthetic"}, "preview": name}),
+                 stored or name: png() if data is None else data}
+        return build(project({"common": {"files": files}}))
+
+    shaped = dict(outline(), version=2,
+                  cutouts=[[[1000000, 1000000], [3000000, 1000000], [3000000, 3000000]]],
+                  keepouts=[{"kind": "place", "side": "top", "height": 5000000,
+                             "outline": [[9000000, 0], [12000000, 0], [12000000, 4000000]]}])
+    yield ok("outline-with-cutouts", "outline2d version 2, with a cutout and a keep-out", build(project(
+        {"pcb": {"files": {"board.json": js(board()), "outline2d.json": js(shaped)}}})))
+
+    unusable = [["EH3D-PKG-030", "common"]]
+    yield ok("preview", "A picture of the project", preview())
+    yield ok("preview-missing", "A preview that is not in the file", preview(stored="preview/other.png"),
+                  unusable)
+    yield ok("preview-other-kind", "A preview whose content is not of its extension",
+                  preview("preview/board.png", b"<svg/>\n"), unusable)
+    yield ok("preview-active", "A preview of a kind that is not a plain picture",
+                  preview("preview/board.svg", b"<svg/>\n"), unusable)
+    yield ok("preview-too-large", "A preview above 2 MiB", preview(data=png(2 * 1024 * 1024)), unusable)
+    yield ok("preview-not-a-name", "A preview member of somebody else, from before it had a meaning",
+             build(project({"common": {"files": {"meta/meta.json": pretty({"preview": {"width": 3}})}}})), unusable)
+    yield ok("attachment-name-unsafe", "The name of an attachment that not every program takes",
+             attachment_index(name="a, b.txt"), [["EH3D-PKG-027", "attachments"]])
+    yield finding("reference-list-null", "null in the place of a list", build(project(
+        {"cnc": {"files": {"a.txt": b"a\n"}, "record": {"depends": None}}})), [(15, "cnc")])
+
+    unset = dict.fromkeys(("license", "revision", "customer", "preview"))
+    yield ok("null-in-optional-members", "null in optional members that are no list and no text", build(project(
+        {"common": {"files": {"meta/meta.json": pretty(unset)}},
+         "cnc": {"files": {"a.txt": b"a\n"},
+                 "record": dict.fromkeys(("seal", "signature", "encryption", "project_id"))}},
+        record=dict.fromkeys(("created", "modified", "seal", "signature")))))
+    yield finding("text-null", "null in the place of a text in several languages", build(project(
+        {"common": {"files": {"meta/meta.json": pretty({"title": None})}}})), [(15, "common")])
+
+    note = {"extension.json": pretty({"schema": 1, "name": {"en": "Synthetic extension"}, "vendor": "Example",
+                                      "homepage": "https://example.com/"}), "data.bin": b"\x01"}
+    yield ok("extension-described", "An extension that says what it is", build(project({"x-other": {"files": note}})))
+    yield ok("extension-record-not-judged", "The record of an extension is never a finding",
+             build(project({"x-other": {"files": {"extension.json": b"{\n"}}})))
+
+    def covered(sign=True, stated=None, change=None):
+        listed = [{"id": "x-other", "content_hash": canonical.content_hash(note)}] if stated is None else stated
+        files = project({"cnc": {"files": {"a.txt": b"a\n"}}, "x-other": {"files": note}},
+                        record={"extensions": listed}, sign_project=sign)
+        files.update(change or {})
+        return build(files)
+
+    yield ok("extensions-signed", "A project signature that covers the extensions", covered(), pubkey=True,
+             require_project=True)
+    yield ok("extensions-unsigned", "extensions is not judged without a signature", covered(False, stated=[]))
+    stale = [["EH3D-PKG-029", None]]
+    yield ok("extensions-changed", "An extension changed under the signature",
+             covered(change={"x-other/data.bin": b"\x02"}), stale, pubkey=True)
+    yield ok("extensions-added", "An extension added under the signature",
+             covered(change={"x-later/a.bin": b"\x02"}), stale, pubkey=True)
+    yield ok("extensions-removed", "A writer of 1.1 left the extension out, kept the member and signed again",
+             build(project({"cnc": {"files": {"a.txt": b"a\n"}}}, record={
+                 "extensions": [{"id": "x-other", "content_hash": "1" * 64}]}, sign_project=True)), stale,
+             pubkey=True, require_project=True)
+    yield ok("extensions-of-somebody-else", "A member of that name that is no list, from before it had a meaning",
+             build(project({"cnc": {"files": {"a.txt": b"a\n"}}}, record={"extensions": {}}, sign_project=True)),
+             stale, pubkey=True)
+
+    def tested(target="mcu"):
+        branch = test_branch()
+        record = json.loads(branch["files"]["test.json"])
+        record["steps"].append({"id": "boot", "title": {"en": "Boot"}, "kind": "program",
+                                "firmware": {"target": target, "image": "app"}})
+        return {"files": {"test.json": pretty(record)}}
+
+    def lot(steps, result="pass", version=1, programmed=None, built=None, verified=(True,), plan=None):
+        unit = {"serial": "SN1", "result": result}
+        if steps is not None:
+            unit["test"] = {"plan": "node-test", "version": version, "steps": steps}
+        if programmed:
+            unit["programmed"] = [{"target": "mcu", "image": "app", "sha256": programmed, "verified": good}
+                                  for good in verified]
+        record = {"schema": 1, "lot": "lot-1", "project_id": HEAD_ID, "quantity": 1}
+        if built or plan:
+            record["built_from"] = {key: value for key, value in (("firmware", built), ("test", plan)) if value}
+        return {"files": {"lots/lot-1/lot.json": pretty(record), "lots/lot-1/units.jsonl": js(unit)}}
+
+    def together(**branches):
+        return build(project(branches))
+
+    rail, boot = {"id": "rail", "pass": True, "value": 3.3}, {"id": "boot", "pass": True}
+    image = canonical.sha256(firmware_branch()["files"]["images/mcu/app.bin"])
+    built = canonical.content_hash(firmware_branch()["files"])
+    apart = [["EH3D-PKG-028", "production"]]
+    yield ok("lot-agrees", "A lot that agrees with the plan and the images", together(
+        firmware=firmware_branch(), test=tested(), production=lot([rail, boot], programmed=image, built=built)))
+    yield ok("lot-of-another-plan", "A lot tested with another version of the plan is not compared", together(
+        test=tested(), production=lot([], version=2)))
+    yield ok("lot-of-other-images", "A lot built from other images is not compared", together(
+        firmware=firmware_branch(), production=lot([rail], programmed="1" * 64, built="2" * 64)))
+    yield ok("lot-failed-unit", "A unit that failed may lack steps", together(
+        test=tested(), production=lot([rail], result="fail")))
+    yield ok("test-firmware-unknown", "A step whose test firmware is not in the file", together(
+        firmware=firmware_branch(), test=tested("other")), [["EH3D-PKG-028", "test"]])
+    yield ok("lot-pass-without-step", "A unit passed without a required step", together(
+        test=tested(), production=lot([rail])), apart)
+    yield ok("lot-pass-outside-limits", "A step passed with a value outside its limits", together(
+        test=test_branch(), production=lot([dict(rail, value=5)])), apart)
+    yield ok("lot-unknown-step", "A result of a step that the plan does not have", together(
+        test=test_branch(), production=lot([rail, {"id": "other", "pass": True}])), apart)
+    yield ok("lot-other-image", "A unit programmed with an image the branch does not have", together(
+        firmware=firmware_branch(), production=lot([rail], programmed="1" * 64, built=built)), apart)
+
+    yield ok("lot-pass-without-test", "A unit passed without any result of the plan", together(
+        test=test_branch(), production=lot(None)), apart)
+    yield ok("lot-of-another-plan-without-test", "A unit without results, of a lot that says it had another plan",
+             together(test=test_branch(), production=lot(None, plan="1" * 64)))
+    yield ok("lot-last-result-fails", "A step that passed and failed later", together(
+        test=test_branch(), production=lot([rail, dict(rail, **{"pass": False, "value": 5})])), apart)
+    yield ok("lot-last-result-passes", "A unit that was repaired: the last result of each step counts", together(
+        firmware=firmware_branch(), test=test_branch(), production=lot(
+            [dict(rail, **{"pass": False, "value": 5}), rail], programmed=image, built=built, verified=(False, True))))
+    yield ok("lot-pass-without-number", "A step with limits passed without a number", together(
+        test=test_branch(), production=lot([{"id": "rail", "pass": True}])), apart)
+    yield ok("lot-pass-number-as-text", "A step with limits passed with a number written as text", together(
+        test=test_branch(), production=lot([dict(rail, value="3.3")])), apart)
+    yield ok("lot-pass-not-verified", "A unit passed with an image that was not verified", together(
+        firmware=firmware_branch(), production=lot(None, programmed=image, built=built, verified=(False,))), apart)
+
+    def manual(**others):
+        branch = product_branch()
+        record = json.loads(branch["files"]["product.json"])
+        record["manuals"] = [{"lang": "en", "path": "docs/project/manual.pdf"}]
+        branch["files"]["product.json"] = pretty(record)
+        return build(project(dict({"product": branch}, **others)))
+
+    yield ok("manual-missing", "A manual that is not in the file", manual(), [["EH3D-PKG-028", "product"]])
+    yield ok("manual-left-out-of-a-package", "A package may leave the manual out",
+             manual(common=release_branch("ems", ())))
+
+
+def writing_cases():
+    """The cases of chapter 11.3: (name, description, before, operation, expected bytes or code)."""
+    new = {"format_version": "1.2.0"}
+    when = "2000-01-02T00:00:00Z"
+
+    def make(branches, record=None, **options):
+        return build(project(branches, record=dict(new, **(record or {})), **options))
+
+    def cnc(text=b"a\n", app_version="0.1.0", **record):
+        return {"files": {"a.txt": text, "later/kept.bin": b"\x00\x01"}, "record": dict(record, app_version=app_version)}
+
+    def put(branch="cnc", files=None, **changes):
+        operation = {"do": "write", "branch": branch, "app": "cnc", "app_version": "0.2.0", "format": "1.0",
+                     "files": {name: data.hex() for name, data in (files or {"a.txt": b"b\n"}).items()},
+                     "modified": when}
+        operation.update(changes)
+        return operation
+
+    after = {"modified": when}
+    others = {"later": {"files": {"data.bin": b"\x00\x01"}}, "x-other": {"files": {"note.txt": b"kept\n"}}}
+    unknown = {"later": {"value": [1, {"deep": True}]}}
+    yield ("write", "A file of the branch changes", make({"cnc": cnc()}), put(),
+           make({"cnc": cnc(b"b\n", "0.2.0")}, after))
+    yield ("write-new-branch", "The branch was not there", make({"pcb": pcb_branch()}), put(),
+           make({"pcb": pcb_branch(), "cnc": {"files": {"a.txt": b"b\n"}, "record": {"app_version": "0.2.0"}}}, after))
+    yield ("write-delete-file", "A file of the branch goes, unknown files stay",
+           make({"cnc": {"files": dict(cnc()["files"], **{"b.txt": b"b\n"})}}), put(delete=["a.txt"], files={"c.txt": b"c\n"}),
+           make({"cnc": {"files": {"b.txt": b"b\n", "c.txt": b"c\n", "later/kept.bin": b"\x00\x01"},
+                         "record": {"app_version": "0.2.0"}}}, after))
+    yield ("write-keeps-unknown", "Unknown members, branches, extensions and the audit log stay",
+           make(dict(others, cnc=cnc(**unknown)), unknown, extra={"audit/log.jsonl": b"{}\n"}), put(),
+           make(dict(others, cnc=cnc(b"b\n", "0.2.0", **unknown)), dict(after, **unknown),
+                extra={"audit/log.jsonl": b"{}\n"}))
+    yield ("write-keeps-newer-minor", "A branch of a newer minor keeps its number", make({"cnc": cnc(format="1.3")}),
+           put(), make({"cnc": cnc(b"b\n", "0.2.0", format="1.3")}, after))
+    yield ("write-keeps-format-version", "A project of a newer minor keeps its number",
+           make({"cnc": cnc()}, {"format_version": "1.9.0"}), put(),
+           make({"cnc": cnc(b"b\n", "0.2.0")}, dict(after, format_version="1.9.0")))
+    two_signed = {"cnc": cnc(), "laser": {"files": {"l.txt": b"l\n"}}}
+    yield ("write-drops-signatures", "The signatures of the project and the branch go, that of another branch stays",
+           make(two_signed, sign=("cnc", "laser"), sign_project=True), put(),
+           make(dict(two_signed, cnc=cnc(b"b\n", "0.2.0")), after, sign=("laser",)))
+    yield ("write-updates-record-hash", "record_hash follows the new record", make({"cnc": cnc()}, bind_records=True),
+           put(), make({"cnc": cnc(b"b\n", "0.2.0")}, after, bind_records=True))
+    source = {"files": {"a.txt": b"a\n"}}
+    derived = {"files": {"l.txt": b"l\n"}, "depends": [("cnc", "file", ["l.txt"])]}
+    old = canonical.content_hash(source["files"])
+    stale = [{"branch": "cnc", "hash": old, "format": "1.0", "artifact": "file", "artifact_version": 1,
+              "uses": ["l.txt"]}]
+    yield ("write-leaves-derived-data", "Data made from the branch is not touched and is out of date (019)",
+           make({"cnc": source, "laser": derived}), put(),
+           make({"cnc": {"files": {"a.txt": b"b\n"}, "record": {"app_version": "0.2.0"}},
+                 "laser": {"files": derived["files"], "record": {"depends": stale}}}, after))
+    yield ("remove-branch", "The references to the branch go with it, and the signature of their record",
+           make({"cnc": source, "laser": derived}, sign=("laser",)), put(do="remove", files={}),
+           make({"laser": {"files": derived["files"]}}, after))
+    noted = {"files": {"note.txt": b"a\n"}, "record": {"app": "pcb"}}
+    yield ("write-shared-branch", "A shared branch is written by any program, which puts its name",
+           make({"common": noted}), put("common", files={"note.txt": b"b\n"}),
+           make({"common": {"files": {"note.txt": b"b\n"}, "record": {"app": "cnc", "app_version": "0.2.0"}}}, after))
+    seal = {"seal": {"by": "test", "at": "2000-01-01"}}
+    encryption = {"encryption": {"algorithm": "xchacha20-poly1305", "key_id": "test", "parameters": {
+        "kdf": "argon2id-v19", "m": 65536, "t": 3, "p": 1, "salt": "0" * 32}}}
+    hidden = {"files": {"l.txt": b"\x01" + bytes(56)}, "record": encryption}
+    yield ("remove-branch-named-by-encrypted", "The reference of an encrypted branch goes too: its record is in clear",
+           make({"cnc": source, "laser": dict(hidden, depends=derived["depends"])}, sign=("laser",)),
+           put(do="remove", files={}), make({"laser": hidden}, after))
+    broken = project({"cnc": cnc()})
+    broken["cnc/branch.json"] = b"{\n"
+    damaged = zip_bytes(seal_entries(project({"cnc": cnc()}), wrong=("cnc/a.txt",)))
+    for name, description, before, operation, number in (
+            ("refuse-other-program", "The branch belongs to another program", make({"laser": derived_free()}),
+             put("laser"), 17),
+            ("refuse-create-other-program", "A new branch that is that of another program", make({"cnc": cnc()}),
+             put("pcb"), 17),
+            ("refuse-create-other-docs", "The documents of another program", make({"cnc": cnc()}),
+             put("docs/pcb"), 17),
+            ("refuse-remove-absent", "The branch to remove is not there", make({"laser": derived_free()}),
+             put(do="remove", files={}), 15),
+            ("refuse-remove-named-by-sealed", "A sealed branch refers to the branch to remove", make(
+                {"cnc": source, "laser": dict(derived, record=seal)}), put(do="remove", files={}), 20),
+            ("refuse-sealed-project", "The project is sealed", make({"cnc": cnc()}, seal), put(), 20),
+            ("refuse-sealed-branch", "The branch is sealed", make({"cnc": cnc(**seal)}), put(), 20),
+            ("refuse-newer-major", "The branch has another major", make({"cnc": cnc(format="2.0")}), put(), 24),
+            ("refuse-clear-over-encrypted", "A clear branch over an encrypted one", make(
+                {"cnc": {"files": {"a.txt": b"\x01" + bytes(56)}, "record": encryption}}), put(), 23),
+            ("refuse-unreadable-record", "The record of the branch cannot be read", build(broken), put(), 15),
+            ("refuse-damaged-project", "The integrity of the project fails", damaged, put(), 10),
+            ("refuse-bad-name", "A name that leaves the branch", make({"cnc": cnc()}), put(files={"../b.txt": b"b"}), 1),
+            ("refuse-name-not-portable", "A new name that some systems cannot hold", make({"cnc": cnc()}),
+             put(files={"what?.txt": b"b"}), 1)):
+        yield (name, description, before, operation, "EH3D-PKG-%03d" % number)
+
+
+def derived_free():
+    return {"files": {"l.txt": b"l\n"}}
+
+
+def writing_files():
+    """The files of vectors/writing and the list of vectors/writing.json."""
+    files, cases = {}, []
+    for name, description, before, operation, expected in writing_cases():
+        case = {"name": name, "description": description, "before": "writing/%s.before.eh3d" % name,
+                "operation": operation}
+        files[case["before"]] = before
+        if isinstance(expected, str):
+            case["refused"] = expected
+        else:
+            case["after"] = "writing/%s.after.eh3d" % name
+            files[case["after"]] = expected
+        case["sha256"] = {key: canonical.sha256(files[case[key]]) for key in ("before", "after") if key in case}
+        cases.append(case)
+    return files, cases
 
 
 def vectors():
@@ -670,6 +1142,8 @@ def vectors():
     yield from fabrication_vectors(ok, finding)
     yield from export_vectors(ok, finding)
     yield from strict_vectors(ok, refused, finding)
+    yield from later_vectors(ok, finding)
+    yield from one_reading_vectors(ok, refused, finding)
 
     good = seal_entries(base)
     yield refused("data-after-end", "Bytes after the end record", zip_bytes(good, tail=b"x"), 7)
@@ -783,6 +1257,14 @@ def vectors():
     yield refused("version-with-other-digits", "format_version written with digits outside ASCII",
                   build(project(record={"format_version": "\uff11.0.0"})), 15)
     yield refused("schema-not-integer", "schema of project.json is true", build(project(record={"schema": True})), 15)
+    fraction = project()
+    fraction["project.json"] = fraction["project.json"].replace(b'"schema":1', b'"schema":1.0')
+    yield refused("schema-with-a-point", "schema of project.json is 1.0, which is not written as an integer",
+                  build(fraction), 15)
+    unlisted = project()
+    unlisted["project.json"] = js({key: value for key, value in json.loads(unlisted["project.json"]).items()
+                                   if key != "branches"})
+    yield refused("no-branches", "project.json without its list of branches", build(unlisted), 15)
     yield refused("created-not-text", "created is a number", build(project(record={"created": 5})), 15)
 
     def record_of(name, description, changes, codes=(15,)):
@@ -932,8 +1414,24 @@ def vectors():
                   [(22, None)], require_project=True)
 
 
+def parts_needed(blob, opened, findings, options):
+    """The fewest parts of chapter 11.1 that give the listed result."""
+    keys = {KEY_ID: PUBLIC} if options.get("pubkey") else {}
+    for count in range(len(validate.PARTS) + 1):
+        for parts in itertools.combinations(validate.PARTS, count):
+            try:
+                found = validate.open_project(blob, keys, options.get("require_signed", ()),
+                                              options.get("require_project", False), parts)
+                result = "ok", {tuple(item) for item in found}
+            except validate.Refused as error:
+                result = error.code, set()
+            if result == (opened, {tuple(item) for item in findings}):
+                return list(parts)
+    raise ValueError("no parts give the result listed")
+
+
 def main():
-    for group in ("valid", "invalid"):
+    for group in ("valid", "invalid", "writing"):
         shutil.rmtree(os.path.join(ROOT, group), ignore_errors=True)
         os.makedirs(os.path.join(ROOT, group))
     with open(os.path.join(ROOT, "test-key.pub"), "w", encoding="ascii", newline="\n") as handle:
@@ -945,17 +1443,28 @@ def main():
             handle.write(blob)
         entry = {"file": path, "description": description, "open": opened, "findings": findings,
                  "sha256": canonical.sha256(blob)}
+        entry["parts"] = parts_needed(blob, opened, findings, options)
         if options:
             entry["options"] = options
         listing.append(entry)
     with open(os.path.join(ROOT, "vectors.json"), "w", encoding="utf-8", newline="\n") as handle:
-        json.dump({"specification": "1.1", "vectors": listing}, handle, indent=1)
+        json.dump({"specification": "1.2", "vectors": listing}, handle, indent=1)
         handle.write("\n")
     with open(os.path.join(ROOT, "encryption.json"), "w", encoding="utf-8", newline="\n") as handle:
-        json.dump({"specification": "1.1", "cases": encryption_cases(), "password_cases": password_cases()},
-                  handle, indent=1)
+        json.dump({"specification": "1.2", "cases": encryption_cases(), "password_cases": password_cases(),
+                   "record_cases": record_cases()}, handle, indent=1)
         handle.write("\n")
-    print("%d vectors written" % len(listing))
+    with open(os.path.join(ROOT, "signatures.json"), "w", encoding="utf-8", newline="\n") as handle:
+        json.dump({"specification": "1.2", "cases": signature_cases()}, handle, indent=1)
+        handle.write("\n")
+    files, cases = writing_files()
+    for path, blob in files.items():
+        with open(os.path.join(ROOT, path), "wb") as handle:
+            handle.write(blob)
+    with open(os.path.join(ROOT, "writing.json"), "w", encoding="utf-8", newline="\n") as handle:
+        json.dump({"specification": "1.2", "cases": cases}, handle, indent=1)
+        handle.write("\n")
+    print("%d vectors and %d writing cases written" % (len(listing), len(cases)))
     return 0
 
 

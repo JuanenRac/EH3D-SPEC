@@ -1,6 +1,6 @@
 # 5. Limits and diagnostic codes
 
-## 5.1 Limits of a `.eh3d` file (version 1.1)
+## 5.1 Limits of a `.eh3d` file (version 1.2)
 
 | Limit | Value | Code |
 | --- | --- | --- |
@@ -17,13 +17,17 @@
 
 The branches `code`, `firmware`, `assembly`, `test`, `production` and `product` have the general limit of 256 MiB per entry, because a reader of version 1.0 applies it to them.
 
+The picture `preview` of `common/meta/meta.json` has at most 2 MiB; more is the warning `030` and not a refusal (chapter 3.1).
+
+`units.jsonl`, `issues.jsonl` and `signature.json` of a lot, `extension.json` and `inventory.cdx.json` have the general limit. A reader that reads them into memory SHOULD set a lower limit of its own, not below 16 MiB, and say what it did not read.
+
 A size is that of the entry uncompressed, as it is stored (an encrypted file with its 41 bytes). Every limit applies when the file is opened, also to entries the reader does not read.
 
 A reader MUST enforce the size limits on the announced sizes before decompressing and again while decompressing; an entry that gives another size than announced is `007`. The time and memory budget is a property of a reader and not of a file.
 
 ## 5.2 Codes
 
-A code never changes its meaning. A code is never reused. All are errors except `019`, which is a warning.
+A code never changes its meaning. A code is never reused. All are errors except `019` and `027` to `033`, which are warnings: they never make a file fail.
 
 | Code | Title | When |
 | --- | --- | --- |
@@ -31,7 +35,7 @@ A code never changes its meaning. A code is never reused. All are errors except 
 | `EH3D-PKG-002` | Duplicate entry name | Also differing only in case or normalisation |
 | `EH3D-PKG-003` | Link, device or special entry | |
 | `EH3D-PKG-004` | Explicit directory entry | |
-| `EH3D-PKG-005` | ZIP64 records not allowed | |
+| `EH3D-PKG-005` | ZIP64 records not allowed | Also a ZIP64 extra field in a local header |
 | `EH3D-PKG-006` | Encrypted entry or compression method not allowed | |
 | `EH3D-PKG-007` | Damaged archive | Also data after the end, several disks, CRC or size mismatch, a local header or data descriptor that differs, entries that overlap |
 | `EH3D-PKG-008` | General-purpose flags not allowed | |
@@ -45,7 +49,7 @@ A code never changes its meaning. A code is never reused. All are errors except 
 | `EH3D-PKG-016` | Branch content hash differs from its record | |
 | `EH3D-PKG-017` | Write to a branch of another application refused | Writing only |
 | `EH3D-PKG-018` | Reference between branches invalid or dangling | |
-| `EH3D-PKG-019` | Derived data out of date | Warning |
+| `EH3D-PKG-019` | Derived data out of date | Warning (2.7) |
 | `EH3D-PKG-020` | Branch or project sealed read-only | Writing only |
 | `EH3D-PKG-021` | Signature does not verify | |
 | `EH3D-PKG-022` | Signature required but missing or its key unknown | |
@@ -53,6 +57,13 @@ A code never changes its meaning. A code is never reused. All are errors except 
 | `EH3D-PKG-024` | Branch format version newer than supported | |
 | `EH3D-PKG-025` | File changed on disk since it was read | Writing only |
 | `EH3D-PKG-026` | Signature there already and its replacement not agreed | Writing only |
+| `EH3D-PKG-027` | Name that some systems cannot hold or that misleads | Warning, since 1.2 (1.5, 3.4) |
+| `EH3D-PKG-028` | Records of manufacture that do not agree | Warning, since 1.2 (10.8) |
+| `EH3D-PKG-029` | Extensions are not those the project signature names | Warning, since 1.2 (4.7) |
+| `EH3D-PKG-030` | Preview that cannot be used | Warning, since 1.2 (3.1) |
+| `EH3D-PKG-031` | Encryption that this version cannot open | Warning, since 1.2 (4.2); to decrypt it is refused with `015` |
+| `EH3D-PKG-032` | Attachment inside whose identifier is not that of its content | Warning, since 1.2 (3.4); to hand it over it is refused with `015` |
+| `EH3D-PKG-033` | Bytes after the end of the compressed data of an entry | Warning, since 1.2 (1.2) |
 
 ## 5.3 Refusals and findings
 

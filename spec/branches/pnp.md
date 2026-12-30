@@ -11,4 +11,4 @@ Pick and place. Program record `pnp.json` (`common-rules.md`).
 
 An import keeps one original per kind in `origin/<kind>/<name>` with `origin/<kind>/report.json` (`kind`: `parts`, `bom`, `feeders`), and `origin/report.json` is the report of the last import.
 
-The tables and `machine.cfg` are specified in [`../formats/pnp.md`](../formats/pnp.md). `machine.cfg` MUST NOT set `server_token` or `server_station_key`.
+The tables and `machine.cfg` are specified in [`../formats/pnp.md`](../formats/pnp.md). `machine.cfg` MUST NOT set `server_token`, `server_station_key`, `node_head_token` or `node_feeder_token`.

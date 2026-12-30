@@ -1,5 +1,5 @@
 {
- "specification": "1.1",
+ "specification": "1.2",
  "cases": [
   {
    "branch": "cad",
@@ -102,6 +102,250 @@
    "stored": "01030405060708090a0b0c0d0e0f101112131415161718191a5ccb8c5108f4adfaf1877135ea7d1d2621e78dd0c631590b5e39",
    "opens": false,
    "code": "EH3D-PKG-023"
+  },
+  {
+   "name": "file-too-short",
+   "written": "public test password n\u0303",
+   "typed": "public test password n\u0303",
+   "salt": "21212121212121212121212121212121",
+   "m": 64,
+   "t": 1,
+   "p": 1,
+   "branch": "cad",
+   "file": "a.txt",
+   "plain": "73796e7468657469630a",
+   "stored": "010102030405060708090a0b0c0d0e0f10111213141516171893a6537c8f9cd6c01766168c6dee20",
+   "opens": false,
+   "code": "EH3D-PKG-023"
+  },
+  {
+   "name": "file-of-another-version",
+   "written": "public test password n\u0303",
+   "typed": "public test password n\u0303",
+   "salt": "21212121212121212121212121212121",
+   "m": 64,
+   "t": 1,
+   "p": 1,
+   "branch": "cad",
+   "file": "a.txt",
+   "plain": "73796e7468657469630a",
+   "stored": "020102030405060708090a0b0c0d0e0f10111213141516171893a6537c8f9cd6c01766168c6dee204786b09a78eab5cd4ae353",
+   "opens": false,
+   "code": "EH3D-PKG-023"
+  }
+ ],
+ "record_cases": [
+  {
+   "name": "encryption-smallest-cost",
+   "description": "The smallest cost of the key derivation",
+   "encryption": {
+    "algorithm": "xchacha20-poly1305",
+    "key_id": "test",
+    "parameters": {
+     "kdf": "argon2id-v19",
+     "m": 16,
+     "t": 1,
+     "p": 2,
+     "salt": "00000000000000000000000000000000"
+    }
+   },
+   "accepted": true
+  },
+  {
+   "name": "encryption-largest-cost",
+   "description": "The largest cost of the key derivation",
+   "encryption": {
+    "algorithm": "xchacha20-poly1305",
+    "key_id": "test",
+    "parameters": {
+     "kdf": "argon2id-v19",
+     "m": 1048576,
+     "t": 4,
+     "p": 16,
+     "salt": "00000000000000000000000000000000"
+    }
+   },
+   "accepted": true
+  },
+  {
+   "name": "encryption-unknown-algorithm",
+   "description": "Another algorithm",
+   "encryption": {
+    "algorithm": "later",
+    "key_id": "test",
+    "parameters": {
+     "kdf": "argon2id-v19",
+     "m": 65536,
+     "t": 3,
+     "p": 1,
+     "salt": "00000000000000000000000000000000"
+    }
+   },
+   "accepted": false,
+   "code": "EH3D-PKG-015"
+  },
+  {
+   "name": "encryption-without-parameters",
+   "description": "No parameters",
+   "encryption": {
+    "algorithm": "xchacha20-poly1305",
+    "key_id": "test"
+   },
+   "accepted": false,
+   "code": "EH3D-PKG-015"
+  },
+  {
+   "name": "encryption-unknown-derivation",
+   "description": "Another key derivation",
+   "encryption": {
+    "algorithm": "xchacha20-poly1305",
+    "key_id": "test",
+    "parameters": {
+     "kdf": "later",
+     "m": 65536,
+     "t": 3,
+     "p": 1,
+     "salt": "00000000000000000000000000000000"
+    }
+   },
+   "accepted": false,
+   "code": "EH3D-PKG-015"
+  },
+  {
+   "name": "encryption-memory-too-small",
+   "description": "Less than 8 KiB of memory for each lane",
+   "encryption": {
+    "algorithm": "xchacha20-poly1305",
+    "key_id": "test",
+    "parameters": {
+     "kdf": "argon2id-v19",
+     "m": 15,
+     "t": 3,
+     "p": 2,
+     "salt": "00000000000000000000000000000000"
+    }
+   },
+   "accepted": false,
+   "code": "EH3D-PKG-015"
+  },
+  {
+   "name": "encryption-memory-too-large",
+   "description": "More than 1 GiB of memory",
+   "encryption": {
+    "algorithm": "xchacha20-poly1305",
+    "key_id": "test",
+    "parameters": {
+     "kdf": "argon2id-v19",
+     "m": 1048577,
+     "t": 1,
+     "p": 1,
+     "salt": "00000000000000000000000000000000"
+    }
+   },
+   "accepted": false,
+   "code": "EH3D-PKG-015"
+  },
+  {
+   "name": "encryption-work-too-large",
+   "description": "More than 4 GiB of memory times passes",
+   "encryption": {
+    "algorithm": "xchacha20-poly1305",
+    "key_id": "test",
+    "parameters": {
+     "kdf": "argon2id-v19",
+     "m": 1048576,
+     "t": 5,
+     "p": 1,
+     "salt": "00000000000000000000000000000000"
+    }
+   },
+   "accepted": false,
+   "code": "EH3D-PKG-015"
+  },
+  {
+   "name": "encryption-no-passes",
+   "description": "No passes",
+   "encryption": {
+    "algorithm": "xchacha20-poly1305",
+    "key_id": "test",
+    "parameters": {
+     "kdf": "argon2id-v19",
+     "m": 65536,
+     "t": 0,
+     "p": 1,
+     "salt": "00000000000000000000000000000000"
+    }
+   },
+   "accepted": false,
+   "code": "EH3D-PKG-015"
+  },
+  {
+   "name": "encryption-too-many-lanes",
+   "description": "17 lanes",
+   "encryption": {
+    "algorithm": "xchacha20-poly1305",
+    "key_id": "test",
+    "parameters": {
+     "kdf": "argon2id-v19",
+     "m": 65536,
+     "t": 3,
+     "p": 17,
+     "salt": "00000000000000000000000000000000"
+    }
+   },
+   "accepted": false,
+   "code": "EH3D-PKG-015"
+  },
+  {
+   "name": "encryption-cost-as-text",
+   "description": "A cost that is a text",
+   "encryption": {
+    "algorithm": "xchacha20-poly1305",
+    "key_id": "test",
+    "parameters": {
+     "kdf": "argon2id-v19",
+     "m": "65536",
+     "t": 3,
+     "p": 1,
+     "salt": "00000000000000000000000000000000"
+    }
+   },
+   "accepted": false,
+   "code": "EH3D-PKG-015"
+  },
+  {
+   "name": "encryption-salt-not-digits",
+   "description": "A salt that is not hexadecimal",
+   "encryption": {
+    "algorithm": "xchacha20-poly1305",
+    "key_id": "test",
+    "parameters": {
+     "kdf": "argon2id-v19",
+     "m": 65536,
+     "t": 3,
+     "p": 1,
+     "salt": "zz"
+    }
+   },
+   "accepted": false,
+   "code": "EH3D-PKG-015"
+  },
+  {
+   "name": "encryption-salt-upper-case",
+   "description": "A salt in upper case",
+   "encryption": {
+    "algorithm": "xchacha20-poly1305",
+    "key_id": "test",
+    "parameters": {
+     "kdf": "argon2id-v19",
+     "m": 65536,
+     "t": 3,
+     "p": 1,
+     "salt": "ABABABABABABABABABABABABABABABAB"
+    }
+   },
+   "accepted": false,
+   "code": "EH3D-PKG-015"
   }
  ]
 }

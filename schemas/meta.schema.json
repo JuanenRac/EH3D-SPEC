@@ -9,6 +9,7 @@
     "authors": {"type": "array", "items": {"type": "object", "required": ["name"], "properties": {"name": {"type": "string", "minLength": 1}, "contact": {"type": ["string", "null"]}}}},
     "license": {"type": ["string", "null"], "pattern": "^[A-Za-z0-9 .+()-]{1,128}$"},
     "tags": {"type": "array", "items": {"type": "string"}},
+    "preview": {"type": ["string", "null"], "minLength": 1},
     "revision": {"type": ["string", "null"]},
     "customer": {"type": ["string", "null"]},
     "standards": {"type": "array", "items": {"type": "string"}},

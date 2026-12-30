@@ -1,6 +1,7 @@
 # EH3D-SPEC - tests/test_validate.py
 # Copyright (C) 2026 JuanenRac (Electro Hobby 3D) <electrohobby3d@gmail.com>
 # GPL-3.0-or-later - see LICENSE
+import contextlib
 import glob
 import io
 import json
@@ -8,6 +9,7 @@ import os
 import random
 import re
 import sys
+import tempfile
 import unittest
 import zipfile
 
@@ -17,9 +19,11 @@ sys.path.insert(0, os.path.join(ROOT, "tools"))
 import branch_crypto  # noqa: E402
 import canonical  # noqa: E402
 import ed25519  # noqa: E402
+import make_registry  # noqa: E402
 import make_vectors  # noqa: E402
 import schema_check  # noqa: E402
 import validate  # noqa: E402
+import write  # noqa: E402
 
 VECTORS = os.path.join(ROOT, "vectors")
 with open(os.path.join(VECTORS, "vectors.json"), encoding="utf-8") as handle:
@@ -28,6 +32,13 @@ with open(os.path.join(VECTORS, "vectors.json"), encoding="utf-8") as handle:
 SCHEMA_OF = [
     (r"project.json", "project"), (r"integrity.json", "integrity"), (r"branch.json", "branch"),
 ]
+
+# Members written by somebody else before they had a meaning: a reader warns, and the schema, which is what a
+# writer writes, refuses that member and no other.
+OF_SOMEBODY_ELSE = {
+    ("valid/preview-not-a-name.eh3d", "common/meta/meta.json"): "$.preview",
+    ("valid/extensions-of-somebody-else.eh3d", "project.json"): "$.extensions",
+}
 
 
 def schema(name):
@@ -61,7 +72,7 @@ def schema_for(entry):
 
 
 class Vectors(unittest.TestCase):
-    def run_vector(self, vector):
+    def run_vector(self, vector, parts=validate.PARTS):
         with open(os.path.join(VECTORS, vector["file"]), "rb") as handle:
             blob = handle.read()
         options = vector.get("options", {})
@@ -71,7 +82,7 @@ class Vectors(unittest.TestCase):
             keys[key_id] = key
         try:
             found = validate.open_project(blob, keys, options.get("require_signed", ()),
-                                          options.get("require_project", False))
+                                          options.get("require_project", False), parts)
         except validate.Refused as error:
             return error.code, []
         return "ok", sorted(([c, b] for c, b in found), key=str)
@@ -83,9 +94,18 @@ class Vectors(unittest.TestCase):
                 self.assertEqual(opened, vector["open"])
                 self.assertEqual(found, sorted(vector["findings"], key=str))
 
+    def test_the_parts_named_are_enough(self):
+        """A reader that has only the parts a vector names gives the same result (chapter 11.1)."""
+        for vector in LIST:
+            with self.subTest(vector["file"]):
+                self.assertLessEqual(set(vector["parts"]), set(validate.PARTS))
+                self.assertEqual(self.run_vector(vector, tuple(vector["parts"])),
+                                 (vector["open"], sorted(vector["findings"], key=str)))
+        self.assertGreater(sum(not vector["parts"] for vector in LIST), 100)
+
     def test_vectors_are_reproducible(self):
         built = {"%s/%s.eh3d" % (v[0], v[1]): v[3] for v in make_vectors.vectors()}
-        on_disk = {os.path.relpath(p, VECTORS).replace(os.sep, "/") for p in glob.glob(VECTORS + "/*/*.eh3d")}
+        on_disk = {os.path.relpath(p, VECTORS).replace(os.sep, "/") for p in glob.glob(VECTORS + "/*valid/*.eh3d")}
         self.assertEqual(set(built), on_disk)
         for vector in LIST:
             self.assertEqual(canonical.sha256(built[vector["file"]]), vector["sha256"], vector["file"])
@@ -100,7 +120,14 @@ class Vectors(unittest.TestCase):
                     name = schema_for(entry)
                     if name:
                         value = json.loads(archive.read(entry))
-                        self.assertEqual(schema_check.errors(schema(name), value), [], vector["file"] + " " + entry)
+                        wrong = schema_check.errors(schema(name), value)
+                        member = OF_SOMEBODY_ELSE.get((vector["file"], entry))
+                        if wrong and ["EH3D-PKG-031", "cad"] in vector["findings"] and entry == "cad/branch.json":
+                            member = "$.encryption"
+                        if member:
+                            self.assertEqual([error.split(":")[0] for error in wrong], [member], vector["file"])
+                        else:
+                            self.assertEqual(wrong, [], vector["file"] + " " + entry)
                         checked.add(name)
                     for stem, shape in (("/units.jsonl", "production-unit"), ("/issues.jsonl", "production-issue")):
                         if entry.startswith("production/lots/") and entry.endswith(stem):
@@ -113,11 +140,107 @@ class Vectors(unittest.TestCase):
                             checked.add("audit-line")
         self.assertGreaterEqual(len(checked), 24)
 
+    def test_the_end_of_a_pattern_is_the_end_of_the_text(self):
+        shape = {"type": "string", "pattern": "^[a-z]+$"}
+        self.assertEqual(schema_check.errors(shape, "abc"), [])
+        self.assertEqual(schema_check.errors(shape, "abc\n"), ["$: pattern"])
+
     def test_every_schema_uses_only_checked_keywords(self):
         for path in glob.glob(os.path.join(ROOT, "schemas", "*.json")):
             with open(path, encoding="utf-8") as handle:
                 loaded = json.load(handle)
             schema_check.errors(loaded, {}, loaded)
+
+
+class Writing(unittest.TestCase):
+    """The writing rules, with the cases of vectors/writing.json."""
+
+    def setUp(self):
+        with open(os.path.join(VECTORS, "writing.json"), encoding="utf-8") as handle:
+            self.cases = json.load(handle)["cases"]
+
+    def blob(self, name):
+        with open(os.path.join(VECTORS, name), "rb") as handle:
+            return handle.read()
+
+    def test_the_small_writer_passes_every_case(self):
+        for case in self.cases:
+            with self.subTest(case["name"]):
+                if "refused" in case:
+                    with self.assertRaises(validate.Refused) as raised:
+                        write.apply(self.blob(case["before"]), case["operation"])
+                    self.assertEqual(raised.exception.code, case["refused"])
+                else:
+                    result = write.apply(self.blob(case["before"]), case["operation"])
+                    self.assertEqual(write.differences(result, self.blob(case["after"])), [])
+
+    def test_a_writer_that_breaks_a_rule_is_noticed(self):
+        """The file before, given back as it is, is never the right answer."""
+        for case in self.cases:
+            if "after" in case:
+                with self.subTest(case["name"]):
+                    self.assertNotEqual(write.differences(self.blob(case["before"]), self.blob(case["after"])), [])
+
+    def test_cases_are_reproducible_and_listed_in_chapter_9(self):
+        files, cases = make_vectors.writing_files()
+        self.assertEqual(cases, self.cases)
+        on_disk = {os.path.relpath(p, VECTORS).replace(os.sep, "/") for p in glob.glob(VECTORS + "/writing/*")}
+        self.assertEqual(set(files), on_disk)
+        for name, blob in files.items():
+            self.assertEqual(blob, self.blob(name), name)
+        with open(os.path.join(ROOT, "spec", "09-traceability.md"), encoding="utf-8") as handle:
+            table = handle.read().split("## 2.8 Writing", 1)[1].split("\n## ", 1)[0]
+        named = set(re.findall("`((?:write|refuse|remove)(?:-[a-z]+)*)`", table))
+        self.assertEqual(named, {case["name"] for case in cases})
+
+
+class Registry(unittest.TestCase):
+    def test_the_file_is_that_of_the_chapters(self):
+        with open(make_registry.PATH, encoding="utf-8") as handle:
+            text = handle.read()
+        self.assertEqual(text, make_registry.text())
+        codes = json.loads(text)["codes"]
+        self.assertEqual([item["code"] for item in codes], ["EH3D-PKG-%03d" % n for n in range(1, len(codes) + 1)])
+        self.assertEqual({int(item["code"][-3:]) for item in codes if item["level"] == "warning"}, validate.WARNINGS)
+
+
+class Output(unittest.TestCase):
+    def answer(self, name):
+        out = io.StringIO()
+        with contextlib.redirect_stdout(out):
+            status = validate.main([os.path.join(VECTORS, name + ".eh3d"), "--json"])
+        return status, json.loads(out.getvalue())
+
+    def test_json_of_the_three_kinds_of_answer(self):
+        status, answer = self.answer("valid/name-for-windows")
+        self.assertEqual((status, answer["open"], answer["pass"]), (0, "ok", True))
+        self.assertEqual(answer["findings"], [{"code": "EH3D-PKG-027", "level": "warning", "branch": "x-a"}])
+        status, answer = self.answer("invalid/branch-hash")
+        self.assertEqual((status, answer["open"], answer["pass"]), (2, "ok", False))
+        status, answer = self.answer("invalid/truncated")
+        self.assertEqual((status, answer["open"], answer["pass"]), (2, "EH3D-PKG-007", False))
+
+
+class SafeNames(unittest.TestCase):
+    def test_the_name_a_writer_gives_to_an_attachment(self):
+        for name in ("note.txt", "R\u00e9sum\u00e9 v2 (final).pdf", "\u90e8\u54c1.pdf", "archive.tar.gz", "console.txt"):
+            self.assertTrue(validate.safe_file_name(name), name)
+        for name in ("CON", "con.txt", "COM0", "a:b.txt", "a, b.txt", "a;b", "what?.txt", "line\nfeed", "dot.", " a", "a ",
+                     "-rf", ".hidden", "photo\u202egnp.exe", "a\u3164", "a\u200d"):
+            self.assertFalse(validate.safe_file_name(name), name)
+
+    def test_a_name_the_console_cannot_print_is_no_failure(self):
+        blob = make_vectors.build(make_vectors.project({"x-a": {"files": {"\u90e8\u54c1/CON": b"x"}}}))
+        with tempfile.TemporaryDirectory() as folder:
+            path = os.path.join(folder, "a.eh3d")
+            with open(path, "wb") as handle:
+                handle.write(blob)
+            raw = io.BytesIO()
+            out = io.TextIOWrapper(raw, encoding="cp1252")
+            with contextlib.redirect_stdout(out):
+                self.assertEqual(validate.main([path]), 2)
+            out.flush()
+            self.assertIn(b"EH3D-PKG-001", raw.getvalue())
 
 
 class Traceability(unittest.TestCase):
@@ -163,6 +286,77 @@ class Encryption(unittest.TestCase):
                 self.assertEqual(plain, bytes.fromhex(case["plain"]) if case["opens"] else None)
 
 
+    def test_records_are_accepted_or_refused_as_the_file_says(self):
+        with open(os.path.join(VECTORS, "encryption.json"), encoding="utf-8") as handle:
+            cases = json.load(handle)["record_cases"]
+        self.assertEqual(cases, make_vectors.record_cases())
+        shape = schema("branch")
+        beyond = set()
+        for case in cases:
+            with self.subTest(case["name"]):
+                fits = not schema_check.errors(shape["$defs"]["encryption"], case["encryption"], shape)
+                if case["accepted"]:
+                    branch_crypto.parameters(case["encryption"])
+                    self.assertTrue(fits)
+                else:
+                    self.assertEqual(case["code"], "EH3D-PKG-015")
+                    self.assertRaises(ValueError, branch_crypto.parameters, case["encryption"])
+                    if fits:
+                        beyond.add(case["name"])
+        # two numbers that are right apart and not together are more than a schema can say
+        self.assertEqual(beyond, {"encryption-memory-too-small", "encryption-work-too-large"})
+
+
+class Signatures(unittest.TestCase):
+    def test_every_case_has_the_answer_of_the_file(self):
+        with open(os.path.join(VECTORS, "signatures.json"), encoding="utf-8") as handle:
+            cases = json.load(handle)["cases"]
+        self.assertEqual(cases, make_vectors.signature_cases())
+        for case in cases:
+            with self.subTest(case["name"]):
+                public, message, signature = (bytes.fromhex(case[key]) for key in ("public_key", "message", "signature"))
+                self.assertEqual(ed25519.verify(public, message, signature), case["valid"])
+
+    def test_a_point_of_order_8(self):
+        point = ed25519.point_of_order_8()
+        for wrong in (point, make_vectors.NEUTRAL):
+            self.assertTrue(ed25519._small_order(ed25519._decompress(wrong)))
+        self.assertFalse(ed25519._small_order(ed25519._decompress(make_vectors.PUBLIC)))
+
+
+class Texts(unittest.TestCase):
+    """What the texts say twice, or in eight languages, agrees."""
+
+    def read(self, *parts):
+        with open(os.path.join(ROOT, *parts), encoding="utf-8") as handle:
+            return handle.read()
+
+    def test_the_readme_files_have_the_same_parts(self):
+        def shape(text):
+            sections = re.split("^## ", text, flags=re.M)[1:]
+            commands = re.search("```\n(.*?)```", text, re.S)[1]
+            status = next(part for part in sections if "\U0001f7e2" in part)
+            named = [set(re.findall("`(vectors/[a-z]+\\.json|--json|parts|options)`", part)) for part in sections]
+            return len(sections), commands, re.findall("[\U0001f7e1\U0001f7e2]", status), named
+
+        english = shape(self.read("README.md"))
+        for path in glob.glob(os.path.join(ROOT, "README_*.md")):
+            with self.subTest(os.path.basename(path)):
+                self.assertEqual(shape(self.read(path)), english)
+
+    def test_the_reference_reader_is_a_fixed_commit(self):
+        self.assertRegex(self.read("tools", "reader_ref.txt"), "\\A[0-9a-f]{40}\n\\Z")
+        workflow = self.read(".github", "workflows", "ci.yml")
+        self.assertIn("${READER_REF:-$(cat tools/reader_ref.txt)}", workflow)
+        self.assertNotIn("default: main", workflow)
+
+    def test_the_waiting_times_of_cnc_are_compared_in_one_unit(self):
+        rows = re.findall(r"^\| (\d+) \| (\d+) \| (taken|reported) \|$", self.read("spec", "formats", "cnc.md"), re.M)
+        self.assertGreaterEqual(len(rows), 4)
+        for wait, busy, result in rows:
+            self.assertEqual(result == "taken", int(wait) >= 1000 * int(busy), (wait, busy))
+
+
 class Hostile(unittest.TestCase):
     """Damage from a fixed rule: the validator answers, and never with another exception."""
 
@@ -174,7 +368,10 @@ class Hostile(unittest.TestCase):
 
     def test_changed_and_cut_archives(self):
         source = random.Random(20260001)
-        seeds = [open(os.path.join(VECTORS, v["file"]), "rb").read() for v in LIST]
+        seeds = []
+        for vector in LIST:
+            with open(os.path.join(VECTORS, vector["file"]), "rb") as handle:
+                seeds.append(handle.read())
         for round_ in range(3000):
             blob = bytearray(source.choice(seeds))
             for _ in range(source.randint(1, 4)):
@@ -188,7 +385,13 @@ class Hostile(unittest.TestCase):
         source = random.Random(20260002)
         values = [None, True, -1, 0, 1, 2 ** 64, 1.5, "", "x", "1.0", "\ud800", [], [1], {}, {"a": 1}]
         base = make_vectors.project(dict(make_vectors.two(), **make_vectors.docs_branches(),
-                                         **make_vectors.attachment_branch(), **{"cnc": {"files": {"a.txt": b"a"}}}))
+                                         **make_vectors.attachment_branch(), **{"cnc": {"files": {"a.txt": b"a"}}},
+                                         firmware=make_vectors.firmware_branch(), test=make_vectors.test_branch(),
+                                         production=make_vectors.production_branch(sign=False),
+                                         product=make_vectors.product_branch()),
+                                    # an algorithm nobody has: the list is judged and nothing is computed
+                                    record={"extensions": [{"id": "x-a", "content_hash": "0" * 64}],
+                                            "signature": {"algorithm": "later", "key_id": "x", "value": "x"}})
         records = [name for name in base if name.endswith(".json")]
 
         def places(value):
@@ -211,6 +414,16 @@ class Hostile(unittest.TestCase):
             holder, key = source.choice(found)
             holder[key] = source.choice(values)
             files[name] = json.dumps(record).encode("ascii")
+            if name != "project.json":
+                # the hashes follow, so that the records of the branches are read and compared
+                branch = validate.classify(name)[0]
+                content = {n[len(branch) + 1:]: d for n, d in files.items() if n.startswith(branch + "/")}
+                content.pop("branch.json", None)
+                head = json.loads(files["project.json"])
+                for item in head["branches"]:
+                    if item["id"] == branch:
+                        item["content_hash"] = canonical.content_hash(content)
+                files["project.json"] = canonical.data(head)
             with self.subTest(round=round_, record=name, member=key, value=holder[key]):
                 self.answer(make_vectors.build(files))
 
