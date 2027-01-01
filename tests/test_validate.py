@@ -110,6 +110,19 @@ class Vectors(unittest.TestCase):
         for vector in LIST:
             self.assertEqual(canonical.sha256(built[vector["file"]]), vector["sha256"], vector["file"])
 
+    def test_a_minor_later_than_the_published_one_is_read(self):
+        with open(os.path.join(ROOT, "CHANGELOG.md"), encoding="utf-8") as handle:
+            published = tuple(int(part) for part in re.search(r"^## \[(\d+)\.(\d+)\.\d+\]", handle.read(), re.M).groups())
+        later = []
+        for vector in LIST:
+            if vector["file"].startswith("valid/") and not vector["findings"]:
+                with zipfile.ZipFile(os.path.join(VECTORS, vector["file"])) as archive:
+                    if "project.json" in archive.namelist():
+                        major, minor = json.loads(archive.read("project.json"))["format_version"].split(".")[:2]
+                        if int(major) == published[0] and int(minor) > published[1]:
+                            later.append(vector["file"])
+        self.assertIn("valid/future-minor.eh3d", later)
+
     def test_records_of_valid_vectors_fit_the_schemas(self):
         checked = set()
         for vector in LIST:

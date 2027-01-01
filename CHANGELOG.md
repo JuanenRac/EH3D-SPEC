@@ -4,6 +4,10 @@ All notable changes to this project are documented here.
 
 ## [Unreleased]
 
+### Added
+
+- Vector `future-minor`: a project whose `format_version` is a minor later than the current one is read. The older vector `newer-minor` uses 1.1.0, which is no longer newer than the format; no existing vector changes.
+
 ## [1.2.0] - Version 1.2 of the format
 
 Version 1.2 of the format: names that every system can hold, extensions under the signature, records that agree with each other and cases for writers. A 1.1 file is a valid 1.2 file and nothing has to be migrated.

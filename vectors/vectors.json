@@ -106,6 +106,14 @@
    "parts": []
   },
   {
+   "file": "valid/future-minor.eh3d",
+   "description": "format_version 1.9.0, a minor later than this one, with unknown members is read",
+   "open": "ok",
+   "findings": [],
+   "sha256": "d3db468dee29c3d236626a37047b44f04b0ef9918db52234b6aaf62669f4244f",
+   "parts": []
+  },
+  {
    "file": "valid/unknown-members.eh3d",
    "description": "Unknown members in the records",
    "open": "ok",
