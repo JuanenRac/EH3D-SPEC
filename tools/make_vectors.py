@@ -815,6 +815,8 @@ def later_vectors(ok, finding):
     yield ok("name-in-any-script", "Names in several scripts, with joiners and accents",
              named("x-a/\u90e8\u54c1.txt", "x-a/\u0645\u06cc\u200c\u062e\u0648\u0627\u0647\u0645.txt",
                    "x-a/pi\u00e8ce.txt"))
+    yield ok("name-with-a-final-sigma", "Two names that stay two: the full lower-casing ends the first in a final sigma",
+             named("x-a/A\u03a3", "x-a/a\u03c3"))
 
     def preview(name="preview/board.png", data=None, stored=None):
         files = {"meta/meta.json": pretty({"schema": 1, "title": {"en": "Synthetic"}, "preview": name}),

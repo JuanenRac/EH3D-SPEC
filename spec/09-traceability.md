@@ -21,6 +21,7 @@ Each rule of the specification that a file can break, or that says a file must o
 | No link, device or special entry | `003` | `symbolic-link`, `device-entry` |
 | No directory entry | `004` | `directory-entry`, `directory-attribute` |
 | No name twice | `002` | `duplicate-name`, `duplicate-name-not-ascii` |
+| Lower-casing is the full mapping: a capital sigma at the end of a word is not the other small sigma | - | `name-with-a-final-sigma` |
 | Local header name | `007` | `local-name-mismatch` |
 | Nothing after the compressed data (version 1.2) | `033` | `data-after-stream`, `data-after-stream-of-a-record` |
 | Name rules | `001` | `parent-path`, `backslash`, `reserved-name`, `reserved-superscript`, `trailing-dot`, `trailing-space`, `name-not-nfc`, `name-too-long`, `colon`, `control-character`, `empty-part`, `leading-slash` |

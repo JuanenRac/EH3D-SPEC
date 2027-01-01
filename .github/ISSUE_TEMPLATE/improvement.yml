@@ -1,0 +1,27 @@
+# EH3D-SPEC - .github/ISSUE_TEMPLATE/improvement.yml
+# Copyright (C) 2026 JuanenRac (Electro Hobby 3D) <electrohobby3d@gmail.com>
+# GPL-3.0-or-later - see LICENSE
+name: Change of the specification
+description: Propose a bounded change of the format, as chapter 6 asks.
+title: "[Proposal]: "
+labels: ["enhancement"]
+body:
+  - type: textarea
+    id: problem
+    attributes:
+      label: Problem to solve
+    validations:
+      required: true
+  - type: textarea
+    id: proposal
+    attributes:
+      label: Proposed rule, records and codes
+    validations:
+      required: true
+  - type: textarea
+    id: compatibility
+    attributes:
+      label: Compatibility
+      description: What happens to files that exist and to programs of earlier versions.
+    validations:
+      required: true

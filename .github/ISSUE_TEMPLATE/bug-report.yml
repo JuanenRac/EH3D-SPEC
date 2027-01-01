@@ -1,0 +1,35 @@
+# EH3D-SPEC - .github/ISSUE_TEMPLATE/bug-report.yml
+# Copyright (C) 2026 JuanenRac (Electro Hobby 3D) <electrohobby3d@gmail.com>
+# GPL-3.0-or-later - see LICENSE
+name: Defect of the specification or of its tools
+description: Report a rule that two programs can read differently, or a validator, writer or vector that does not do what the text says.
+title: "[Bug]: "
+labels: ["bug"]
+body:
+  - type: input
+    id: rule
+    attributes:
+      label: Chapter, schema, tool or vector
+      placeholder: spec/01-container.md 1.2
+    validations:
+      required: true
+  - type: textarea
+    id: reproduction
+    attributes:
+      label: Steps or file that show it
+      description: Use a made-up project. Never attach a real project, a key or a password.
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: Expected and actual result
+    validations:
+      required: true
+  - type: checkboxes
+    id: checks
+    attributes:
+      label: Safety checks
+      options:
+        - label: I removed credentials, personal data and non-public documentation.
+          required: true

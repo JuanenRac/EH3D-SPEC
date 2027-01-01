@@ -1,0 +1,26 @@
+# EH3D-SPEC - .github/ISSUE_TEMPLATE/documentation.yml
+# Copyright (C) 2026 JuanenRac (Electro Hobby 3D) <electrohobby3d@gmail.com>
+# GPL-3.0-or-later - see LICENSE
+name: Documentation correction
+description: Report a missing, stale, unclear or broken public documentation item.
+title: "[Docs]: "
+labels: ["documentation"]
+body:
+  - type: input
+    id: file
+    attributes:
+      label: File
+      placeholder: spec/04-security.md
+    validations:
+      required: true
+  - type: textarea
+    id: issue
+    attributes:
+      label: What is incorrect or missing?
+    validations:
+      required: true
+  - type: textarea
+    id: correction
+    attributes:
+      label: Proposed correction
+      description: Mention the README translations that must stay synchronized.

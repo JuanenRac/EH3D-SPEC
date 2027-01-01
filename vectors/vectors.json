@@ -952,6 +952,14 @@
    "parts": []
   },
   {
+   "file": "valid/name-with-a-final-sigma.eh3d",
+   "description": "Two names that stay two: the full lower-casing ends the first in a final sigma",
+   "open": "ok",
+   "findings": [],
+   "sha256": "685b54d240b2797fcb3aae2c14adde3f2cf030d530683ad0cc57290196f4011c",
+   "parts": []
+  },
+  {
    "file": "valid/outline-with-cutouts.eh3d",
    "description": "outline2d version 2, with a cutout and a keep-out",
    "open": "ok",
