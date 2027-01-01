@@ -7,6 +7,8 @@ All notable changes to this project are documented here.
 ### Added
 
 - Vector `future-minor`: a project whose `format_version` is a minor later than the current one is read. The older vector `newer-minor` uses 1.1.0, which is no longer newer than the format; no existing vector changes.
+- Vector `name-with-a-final-sigma`: two names that stay two, because the full lower-casing of chapter 1.2 ends the first in a final sigma; a reader that lower-cases letter by letter takes them for one. No existing vector changes.
+- Dependabot for the actions of the workflow, and templates for pull requests and issues.
 
 ## [1.2.0] - Version 1.2 of the format
 

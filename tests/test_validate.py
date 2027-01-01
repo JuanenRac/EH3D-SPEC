@@ -357,6 +357,16 @@ class Texts(unittest.TestCase):
             with self.subTest(os.path.basename(path)):
                 self.assertEqual(shape(self.read(path)), english)
 
+    def test_the_repository_has_dependabot_and_the_templates(self):
+        self.assertIn("package-ecosystem: github-actions", self.read(".github", "dependabot.yml"))
+        shown = [(".github", "PULL_REQUEST_TEMPLATE.md")] + [
+            (".github", "ISSUE_TEMPLATE", name + ".yml")
+            for name in ("bug-report", "config", "documentation", "improvement")]
+        for parts in shown:
+            with self.subTest(parts[-1]):
+                # the licence file of this repository has no extension
+                self.assertNotIn("LICENSE.md", self.read(*parts))
+
     def test_the_reference_reader_is_a_fixed_commit(self):
         self.assertRegex(self.read("tools", "reader_ref.txt"), "\\A[0-9a-f]{40}\n\\Z")
         workflow = self.read(".github", "workflows", "ci.yml")
