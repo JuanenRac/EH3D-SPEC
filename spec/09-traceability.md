@@ -42,7 +42,7 @@ Each rule of the specification that a file can break, or that says a file must o
 | `null` in an optional member is read as absent | - | `null-in-optional-members` |
 | `null` in the place of a list or of a text | `015` | `reference-list-null`, `text-null` |
 | Versions of the file and of the record | `013` | `newer-major`, `older-major`, `newer-schema`, `newer-container` |
-| Newer minor and patch are read | - | `newer-minor`, `newer-patch` |
+| Newer minor and patch are read | - | `newer-minor`, `newer-patch`, `future-minor` |
 | `integrity.json` there, complete and true | `010` | `no-integrity`, `wrong-digest`, `unlisted-entry`, `integrity-algorithm`, `integrity-missing-entry`, `integrity-lists-itself`, `integrity-size-differs`, `integrity-size-not-integer` |
 | CRC and size of an entry | `007` | `crc-mismatch`, `size-mismatch` |
 | Index of branches against the file | `015` | `not-in-index` |

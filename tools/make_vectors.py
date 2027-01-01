@@ -1105,6 +1105,8 @@ def vectors():
                             "at": "2000-01-01T00:00:00Z", "branch": "pcb"})
     yield ok("audit-log", "With audit/log.jsonl", build(project({"pcb": pcb_branch()}, extra={"audit/log.jsonl": audit})))
     yield ok("newer-patch", "format_version 1.0.9 is read", build(project(record={"format_version": "1.0.9"})))
+    yield ok("future-minor", "format_version 1.9.0, a minor later than this one, with unknown members is read",
+             build(project(record={"format_version": "1.9.0", "added_later": {"k": 1}})))
     yield ok("unknown-members", "Unknown members in the records", build(project(
         {"cnc": {"files": {"a.txt": b"a\n"}, "record": {"later": {"value": 1}}}}, record={"later": [1, 2]})))
     loose = project()
